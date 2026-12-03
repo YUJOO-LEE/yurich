@@ -5,6 +5,7 @@ export const sidebarLabels: Partial<Record<Locale, Record<string, string>>> = {
     'save-and-restore-html': 'HTML forms and drafts',
     'commands-and-state': 'Commands and state',
   },
+  ko: { 'commands-and-state': '서식 명령과 상태' },
   hi: { 'save-and-restore-html': 'HTML और ड्राफ़्ट' },
   'pt-br': {
     'save-and-restore-html': 'HTML e rascunhos',
@@ -23,7 +24,7 @@ export const sidebarLabels: Partial<Record<Locale, Record<string, string>>> = {
     'save-and-restore-html': 'HTML und Entwürfe',
     history: 'Rückgängig / Wiederholen',
     'commands-and-state': 'Befehle und Status',
-    'editor-instance': 'Lesen, Ersetzen, Rückgängig',
+    'editor-instance': 'Dokument & Verlauf',
     serializers: 'Andere Elemente serialisieren',
   },
   ru: {
