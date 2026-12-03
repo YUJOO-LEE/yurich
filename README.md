@@ -5,11 +5,11 @@
 
 A headless rich text editor for React built on native `contentEditable` + Selection API.
 
-[Try the live demo](https://leeyujoo.com/yurich/)
+[Overview](https://leeyujoo.com/yurich/overview/) | [Quick start](https://leeyujoo.com/yurich/#quick-start) | [Live demo](https://leeyujoo.com/yurich/#live-demo) | [API reference](https://leeyujoo.com/yurich/api/)
 
 ## Why yurich?
 
-- **Zero dependencies** — Only React as a peer dependency. No ProseMirror, no Slate, no heavy document model.
+- **Zero runtime dependencies** — React and React DOM are peer dependencies.
 - **Native contentEditable** — Uses the browser's built-in editing with the Selection API directly. Does **not** use `document.execCommand`.
 - **HTML-native model** — The DOM *is* the document. No separate document model to sync.
 - **Schema from extensions** — The extensions you enable define which tags exist. Everything else is removed on paste, on load, and in the output.
@@ -52,6 +52,7 @@ function ToolbarButton({ command, label, children }: {
   const active = useIsActive(editor, command);
   return (
     <button
+      type="button"
       aria-pressed={active}
       aria-label={label}
       onMouseDown={e => e.preventDefault()}
@@ -140,7 +141,7 @@ Creates an editor instance that lives as long as the component.
 | `sanitize` | `boolean` | `true` | Sanitize the output of `getHTML()` and `onChange`. Read once. |
 | `historyLimit` | `number` | `100` | Max undo steps. Read once. |
 
-`onChange` and `onChangeJSON` are called at most once per animation frame, and only when the content actually changed.
+`onChange` and `onChangeJSON` are called at most once per animation frame. Loading HTML with `setHTML(html, { history: false })` can call them even when the HTML is unchanged.
 
 ### `EditorInstance`
 
@@ -380,14 +381,19 @@ Use Node.js 24 LTS and [pnpm 12.25.1](https://pnpm.io/installation) for local de
 
 ```bash
 pnpm install
-pnpm dev         # demo
-pnpm build:demo  # static demo build
+pnpm dev         # documentation and live demo
+pnpm build:demo  # static documentation site
 pnpm lint
 pnpm typecheck
 pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emulation
 ```
 
 The first test run needs the browsers: `pnpm exec playwright install`.
+
+Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
+The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.
+
+The docs build emits `sitemap.xml`, localized `llms.txt` indexes, and Markdown versions of every document. These files use the package homepage for canonical URLs and the package manifest for the documented version.
 
 ## License
 

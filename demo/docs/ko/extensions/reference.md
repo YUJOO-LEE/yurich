@@ -1,0 +1,15 @@
+# 확장 필드 레퍼런스 {#reference}
+
+`Extension` 객체를 작성할 때 사용할 수 있는 필드입니다. 속성 검증과 명령을 함께 등록하는 예는 [확장 객체 정의하기](/yurich/extensions/extension-object/)에 있습니다.
+
+| 필드 | 용도 |
+| --- | --- |
+| `name` | 고유한 확장 이름 |
+| `marks` | 인라인 태그, JSON 유형, 별칭, 속성 규칙 |
+| `blocks` | 블록 태그, JSON 유형, 별칭, 고정 JSON 속성 |
+| `blockStyles` | 허용할 블록 CSS 속성과 값 |
+| `commands` | 명령 이름을 에디터와 값을 받는 함수에 연결 |
+| `keyboardShortcuts` | 키 조합을 명령에 연결 |
+| `isActive` | 현재 선택 영역에서 활성 여부 반환 |
+
+속성 규칙은 유지할 값 또는 `null`을 반환합니다. `setMark`, `setBlock`, `setBlockStyle` 같은 공개 메서드를 사용할 수 있습니다. DOM을 직접 편집해야 한다면 `editor.change(edit)`로 감싸 문서를 정규화하고 이력에 기록하세요. 전체 메서드는 [확장 API](https://github.com/YUJOO-LEE/yurich#custom-extensions)를 참고하세요.

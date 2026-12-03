@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const openHarness = async (page: Page): Promise<void> => {
   await page.goto('/tests/harness/');
@@ -36,7 +36,6 @@ type Point = { text: string; at: 'start' | 'end' | number; nth?: number };
 const point = (value: string | Point, fallback: 'start' | 'end'): Point =>
   typeof value === 'string' ? { text: value, at: fallback } : value;
 
-/** Selects from the start of `from` to the end of `to`, both located by their text. */
 export const select = async (
   page: Page,
   from: string | Point,
@@ -75,21 +74,21 @@ export const execute = async (page: Page, command: string, value?: unknown, id =
   await settle(page);
 };
 
-export const paste = async (
-  page: Page,
-  data: { html?: string; text?: string },
-  id = 'a',
-): Promise<void> => {
-  await page.evaluate(([sel, payload]) => {
-    const { html: htmlData, text } = payload as { html?: string; text?: string };
+type ClipboardContent = { html?: string; text?: string };
+
+export const pasteInto = (editor: Locator, data: ClipboardContent): Promise<void> =>
+  editor.evaluate((element, { html: htmlData, text }) => {
     const transfer = new DataTransfer();
     if (htmlData !== undefined) transfer.setData('text/html', htmlData);
     if (text !== undefined) transfer.setData('text/plain', text);
     const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
     // Firefox hides the data of a constructed clipboard event from page scripts
     Object.defineProperty(event, 'clipboardData', { value: transfer });
-    document.querySelector(sel as string)!.dispatchEvent(event);
-  }, [editorSelector(id), data] as const);
+    element.dispatchEvent(event);
+  }, data);
+
+export const paste = async (page: Page, data: ClipboardContent, id = 'a'): Promise<void> => {
+  await pasteInto(page.locator(editorSelector(id)), data);
   await settle(page);
 };
 

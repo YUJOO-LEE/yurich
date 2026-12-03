@@ -36,10 +36,7 @@ const parseNode = (node: Node, marks: MarkJSON[], schema: Schema, isRoot = false
   }
 
   const blockSpec = schema.blocks.get(tag);
-  if (!blockSpec) {
-    // e.g. <span>: carries no meaning of its own, but its content does
-    return children(node.childNodes, marks);
-  }
+  if (!blockSpec) return children(node.childNodes, marks);
 
   const nodeJSON: NodeJSON = { type: blockSpec.type };
   const attrs: Record<string, unknown> = { ...blockSpec.attrs };

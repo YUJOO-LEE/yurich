@@ -1,17 +1,12 @@
-import type { DocumentJSON, EditorInstance, EditorOptions, MarkSpec, NodeJSON } from './types';
+import type { DocumentJSON, EditorInstance, EditorOptions, MarkSpec } from './types';
 import { createSchema } from './schema';
 import { createHistory, type HistoryTarget } from './history';
-import { normalize } from './normalize';
-import { sanitizeHTML, sanitizeNodes } from './sanitize';
-import { nodeToJSON } from './serialize';
 import { getRange, restoreSelection, saveSelection, type SelectionPath } from './selection';
 import { applyMark, isMarkActive, removeMark, toggleMark } from './marks';
-import { getBlockStyle, isBlockActive, prepareBackspaceLift, setBlock, setBlockStyle } from './blocks';
+import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
 import { isListActive, toggleList } from './lists';
-import { insertHTML, insertText } from './clipboard';
-import { parseKeyEvent, resolveShortcut } from './keymap';
-
-type BlockCache = { raw?: string; html?: string; json?: NodeJSON[] };
+import { createEditableDocument, type EditableDocument } from './editable-document';
+import { bindEditorEvents } from './editor-events';
 
 const sameBlocks = (a: string[], b: string[]): boolean =>
   a.length === b.length && a.every((block, index) => block === b[index]);
@@ -21,17 +16,13 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
   let schema = createSchema(options.extensions);
   const history = createHistory(options.historyLimit ?? 100);
 
-  let root: HTMLElement | null = null;
-  let observer: MutationObserver | null = null;
+  let content: EditableDocument | null = null;
   let composing = false;
   let changeDepth = 0;
   let revision = 0;
   let changeFrame: number | null = null;
   const listeners = new Set<() => void>();
 
-  let cache = new WeakMap<Node, BlockCache>();
-  const dirty = new Set<Node>();
-  let mutated = false;
   let recordedBlocks: string[] = [];
   let lastSelection: SelectionPath | null = null;
 
@@ -49,46 +40,10 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     });
   };
 
-  const cached = (node: Node): BlockCache => {
-    let entry = cache.get(node);
-    if (!entry) {
-      entry = {};
-      cache.set(node, entry);
-    }
-    return entry;
-  };
-
-  const collect = (records: MutationRecord[]): void => {
-    if (!root) return;
-    for (const record of records) {
-      mutated = true;
-      if (record.target === root) {
-        record.addedNodes.forEach(node => dirty.add(node));
-        continue;
-      }
-      let top: Node | null = record.target;
-      while (top && top.parentNode !== root) top = top.parentNode;
-      if (top) {
-        dirty.add(top);
-        cache.delete(top);
-      }
-    }
-  };
-
-  const rawBlocks = (el: HTMLElement): string[] =>
-    Array.from(el.children, child => (cached(child).raw ??= child.outerHTML));
-
   const flush = (typed = false): void => {
-    if (!root || !observer) return;
-    collect(observer.takeRecords());
-    if (!mutated || composing) return;
-
-    normalize(root, schema, dirty);
-    collect(observer.takeRecords());
-    dirty.clear();
-    mutated = false;
-
-    const blocks = rawBlocks(root);
+    if (!content?.normalizeChanges(schema, composing)) return;
+    const { root } = content;
+    const blocks = content.rawBlocks();
     const selection = saveSelection(root);
     if (!sameBlocks(blocks, recordedBlocks)) {
       history.record({ blocks, before: lastSelection, after: selection }, typed);
@@ -100,28 +55,11 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
   };
 
   const apply = (target: HistoryTarget | null): void => {
-    if (!target || !root || !observer) return;
+    if (!target || !content) return;
+    const { root } = content;
     const { blocks } = target;
-
-    let start = 0;
-    while (start < recordedBlocks.length && start < blocks.length && recordedBlocks[start] === blocks[start]) start++;
-    let oldEnd = recordedBlocks.length;
-    let newEnd = blocks.length;
-    while (oldEnd > start && newEnd > start && recordedBlocks[oldEnd - 1] === blocks[newEnd - 1]) {
-      oldEnd--;
-      newEnd--;
-    }
-
-    const nodes = Array.from(root.children);
-    const template = document.createElement('template');
-    template.innerHTML = sanitizeHTML(blocks.slice(start, newEnd).join(''), schema);
-    nodes.slice(start, oldEnd).forEach(node => node.remove());
-    root.insertBefore(template.content, nodes[oldEnd] ?? null);
-
-    collect(observer.takeRecords());
-    dirty.clear();
-    mutated = false;
-    recordedBlocks = rawBlocks(root);
+    content.replaceBlocks(recordedBlocks, blocks, schema);
+    recordedBlocks = content.rawBlocks();
 
     restoreSelection(root, target.selection, sameBlocks(recordedBlocks, blocks) ? undefined : blocks.join(''));
     lastSelection = saveSelection(root);
@@ -132,6 +70,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
   const handleSelectionChange = (() => {
     let wasInside = false;
     return (): void => {
+      const root = content?.root;
       const isInside = !!root && getRange(root) !== null;
       if (root && isInside) lastSelection = saveSelection(root);
       // Leaving the editor must also be reported, or toolbar buttons stay pressed
@@ -140,90 +79,30 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     };
   })();
 
-  const handleKeyDown = (e: KeyboardEvent): void => {
-    // Editing the DOM under an IME composition corrupts it
-    if (e.isComposing) return;
-
-    const mod = e.metaKey || e.ctrlKey;
-    // Shift or Caps Lock reports the key as 'Z'
-    const key = e.key.toLowerCase();
-    if (mod && (key === 'z' || key === 'y')) {
-      e.preventDefault();
-      if (key === 'z' && !e.shiftKey) editor.history.undo();
-      else editor.history.redo();
-      return;
-    }
-
-    const command = resolveShortcut(options.extensions, parseKeyEvent(e));
-    if (command) {
-      e.preventDefault();
-      editor.execute(command);
-    }
-  };
-
-  const handlePaste = (e: ClipboardEvent): void => {
-    e.preventDefault();
-    const html = e.clipboardData?.getData('text/html');
-    const text = e.clipboardData?.getData('text/plain');
-
-    editor.change(() => {
-      const range = root && getRange(root);
-      if (!root || !range) return;
-      if (html) insertHTML(root, range, sanitizeHTML(html, schema), schema);
-      else if (text) insertText(root, range, text);
-    });
-  };
-
-  const load = (el: HTMLElement, html: string): void => {
-    el.innerHTML = sanitizeHTML(html, schema);
-    normalize(el, schema, Array.from(el.childNodes));
-    recordedBlocks = rawBlocks(el);
+  const load = (editable: EditableDocument, html: string): void => {
+    editable.loadHTML(html, schema);
+    recordedBlocks = editable.rawBlocks();
     history.reset(recordedBlocks);
     lastSelection = null;
   };
 
-  const createRoot = (): HTMLElement => {
+  const createDocument = (): EditableDocument => {
     const el = document.createElement('div');
     el.contentEditable = 'true';
     el.setAttribute('role', 'textbox');
     el.setAttribute('aria-multiline', 'true');
     el.tabIndex = 0;
 
-    load(el, options.initialValue ?? '');
-
-    el.addEventListener('keydown', handleKeyDown);
-    el.addEventListener('beforeinput', e => {
-      if (e.inputType !== 'deleteContentBackward' || !e.cancelable || e.defaultPrevented) return;
-      if (composing || e.isComposing) return;
-      flush(true);
-      const range = getRange(el);
-      const lift = range && prepareBackspaceLift(el, range, schema);
-      if (!lift) return;
-      const start = range.startContainer;
-      e.preventDefault();
-      editor.change(() => {
-        const line = lift();
-        if (line) window.getSelection()?.collapse(line.contains(start) ? start : line, 0);
-      });
+    const editable = createEditableDocument(el, () => flush(true));
+    load(editable, options.initialValue ?? '');
+    bindEditorEvents(el, editor, {
+      get schema() { return schema; },
+      get composing() { return composing; },
+      setComposing(value) { composing = value; },
+      flushTyping: () => flush(true),
     });
-    el.addEventListener('paste', handlePaste);
-    // Dropped content would bypass the sanitizer
-    el.addEventListener('drop', e => e.preventDefault());
-    el.addEventListener('compositionstart', () => {
-      composing = true;
-    });
-    el.addEventListener('compositionend', () => {
-      composing = false;
-      flush(true);
-    });
-
-    // Typing, paste, commands, IME and the app's own DOM edits are all noticed here and nowhere else
-    observer = new MutationObserver(records => {
-      collect(records);
-      flush(true);
-    });
-    observer.observe(el, { childList: true, subtree: true, characterData: true, attributes: true });
-    return el;
+    editable.observe();
+    return editable;
   };
 
   const markSpec = (tag: string): MarkSpec | null => {
@@ -233,19 +112,27 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
 
   const edit = (run: (el: HTMLElement, range: Range) => void): void => {
     editor.change(() => {
+      const root = content?.root;
       const range = root && getRange(root);
       if (root && range) run(root, range);
     });
   };
 
   const query = <T>(fallback: T, run: (el: HTMLElement, range: Range) => T): T => {
+    const root = content?.root;
     const range = root && getRange(root);
     return root && range ? run(root, range) : fallback;
   };
 
+  const editRoot = (run: (root: HTMLElement) => void): void => {
+    editor.change(() => {
+      if (content) run(content.root);
+    });
+  };
+
   const editor: EditorInstance = {
     get el() {
-      return root;
+      return content?.root ?? null;
     },
     get extensions() {
       return options.extensions;
@@ -268,13 +155,13 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     mount(host) {
-      root ??= createRoot();
-      host.append(root);
+      content ??= createDocument();
+      host.append(content.root);
       document.addEventListener('selectionchange', handleSelectionChange);
     },
 
     unmount() {
-      root?.remove();
+      content?.root.remove();
       document.removeEventListener('selectionchange', handleSelectionChange);
     },
 
@@ -295,7 +182,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
       options = { ...options, ...next };
       if (extensionsChanged) {
         schema = createSchema(options.extensions);
-        cache = new WeakMap();
+        content?.invalidateCache();
       }
     },
 
@@ -318,7 +205,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     isActive(commandOrName, value) {
-      if (!root || !getRange(root)) return false;
+      if (!content || !getRange(content.root)) return false;
       const ext =
         options.extensions.find(e => e.commands?.[commandOrName] && e.isActive) ??
         options.extensions.find(e => e.name === commandOrName && e.isActive);
@@ -326,52 +213,44 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     getHTML() {
-      if (!root) return '';
+      if (!content) return '';
       flush();
-      if (options.sanitize === false) return root.innerHTML;
-      return Array.from(root.children, child =>
-        (cached(child).html ??= sanitizeNodes([child], schema))).join('');
+      return content.getHTML(schema, options.sanitize !== false);
     },
 
     getJSON(): DocumentJSON {
-      if (!root) return { type: 'doc', content: [] };
+      if (!content) return { type: 'doc', content: [] };
       flush();
-      return {
-        type: 'doc',
-        content: Array.from(root.children).flatMap(child =>
-          (cached(child).json ??= nodeToJSON(child, schema))),
-      };
+      return content.getJSON(schema);
     },
 
     setHTML(html, { history: keepHistory = true } = {}) {
-      if (!root || !observer) {
+      if (!content) {
         options = { ...options, initialValue: html };
         return;
       }
 
       flush();
       if (keepHistory) {
-        root.innerHTML = sanitizeHTML(html, schema);
+        content.replaceHTML(html, schema);
         flush();
         return;
       }
 
-      load(root, html);
-      observer.takeRecords();
-      dirty.clear();
-      mutated = false;
+      load(content, html);
+      content.discardChanges();
       notify();
       scheduleChange();
     },
 
     change(run) {
-      if (!root || composing) return;
+      if (!content || composing) return;
       if (changeDepth > 0) {
         run();
         return;
       }
       flush();
-      lastSelection = saveSelection(root) ?? lastSelection;
+      lastSelection = saveSelection(content.root) ?? lastSelection;
       changeDepth++;
       try {
         run();
@@ -399,25 +278,25 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     setBlock(tag) {
-      editor.change(() => root && setBlock(root, schema, tag));
+      editRoot(root => setBlock(root, schema, tag));
     },
     toggleBlock(tag) {
-      editor.change(() => root && setBlock(root, schema, tag, true));
+      editRoot(root => setBlock(root, schema, tag, true));
     },
     isBlockActive(tag) {
-      return root ? isBlockActive(root, schema, tag) : false;
+      return content ? isBlockActive(content.root, schema, tag) : false;
     },
     toggleList(tag) {
-      editor.change(() => root && toggleList(root, schema, tag));
+      editRoot(root => toggleList(root, schema, tag));
     },
     isListActive(tag) {
-      return root ? isListActive(root, schema, tag) : false;
+      return content ? isListActive(content.root, schema, tag) : false;
     },
     setBlockStyle(property, value) {
-      editor.change(() => root && setBlockStyle(root, schema, property, value));
+      editRoot(root => setBlockStyle(root, schema, property, value));
     },
     getBlockStyle(property) {
-      return root ? getBlockStyle(root, schema, property) : null;
+      return content ? getBlockStyle(content.root, schema, property) : null;
     },
   };
 

@@ -1,0 +1,63 @@
+# Возможности {#features}
+
+Абзацы и переносы строк доступны по умолчанию. Зарегистрируйте расширения для нужных форматов, например полужирного начертания, списков и ссылок. Эти же правила действуют при загрузке, вставке и экспорте.
+
+## Строчные форматы {#inline-formatting}
+
+| Расширение | Команда | Сочетание клавиш |
+| --- | --- | --- |
+| [`Bold`](/yurich/features/bold/) | `toggleBold` | `Mod+B` |
+| [`Italic`](/yurich/features/italic/) | `toggleItalic` | `Mod+I` |
+| [`Underline`](/yurich/features/underline/) | `toggleUnderline` | `Mod+U` |
+| [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
+| [`Code`](/yurich/features/code/) | `toggleCode` | |
+| [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+
+`Mod` означает Command в macOS и Control в Windows и Linux. Для переключения строчного формата выделите текст. Если формат есть только у части выделения, команда применит его ко всему выделенному тексту.
+
+Передайте `{ href: 'https://example.com' }` в `editor.execute('setLink', value)`. При наличии выделения выбранный текст станет ссылкой. Если есть только курсор, URL будет вставлен как текст ссылки. `removeLink` убирает ссылку в выделении или под курсором. Допустимы префиксы `http://`, `https://` и `mailto:`.
+
+## Блоки и списки {#blocks-and-lists}
+
+| Расширение | Команда | Результат |
+| --- | --- | --- |
+| [`Heading`](/yurich/features/heading/) | `setHeading` с числом от 1 до 6, `removeHeading` | Заголовок или абзац |
+| [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Нумерованный список |
+| [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Маркированный список |
+| [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Цитата |
+| [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Блок с сохранением пробелов |
+
+Команды блоков применяются к выбранным блокам. Команды списков изменяют выбранные элементы и при необходимости разделяют список. При преобразовании элемента в заголовок, цитату или блок кода он выходит из списка.
+
+## Выравнивание текста {#text-alignment}
+
+Подключите [`TextAlign`](/yurich/features/text-align/) и вызовите `alignLeft`, `alignCenter`, `alignRight` или `alignJustify`. Выравнивание сохраняется в `text-align` в HTML и в `attrs.textAlign` в JSON.
+
+## Редактирование и история {#editing-and-history}
+
+[Отмена и повтор](/yurich/features/history/), [Вставка и схема](/yurich/features/clipboard/), [Составной ввод IME](/yurich/features/ime/)
+
+- Редактор использует браузерный ввод и приостанавливает нормализацию, пока IME формирует символы.
+- Вставленный HTML фильтруется по активной схеме. Обычный текст остаётся текстом. Перетаскивание содержимого в редактор отключено.
+- Используйте `editor.history.undo()` и `editor.history.redo()` или `Mod+Z`, `Mod+Shift+Z` и `Mod+Y`. Вместе с содержимым восстанавливается выделение.
+- `useCanUndo(editor)` и `useCanRedo(editor)` синхронизируют состояние кнопок истории.
+
+## HTML и JSON {#html-and-json}
+
+[Экспорт HTML и JSON](/yurich/features/html-and-json/)
+
+- Читайте HTML через `editor.getHTML()` или `onChange`, загружайте через `initialValue` или `editor.setHTML(html)`.
+- `editor.getJSON()` и `onChangeJSON` предоставляют структурированный результат. Обращайтесь с возвращённым JSON как с неизменяемым значением. Публичный API загружает HTML.
+- `toHTML(element, extensions)` и `toJSON(element, extensions)` сериализуют элемент DOM по правилам заданных расширений.
+
+Полный пример см. в разделе [Сохранение и восстановление HTML](/yurich/#save-and-restore-html).
+
+## Интеграция с React {#react-integration}
+
+[Реактивное состояние в React](/yurich/features/react-state/)
+
+- Создайте редактор через `useEditor`, передайте его в `EditorProvider` и смонтируйте поле редактирования через `EditorContent`.
+- Внутри провайдера `useEditorContext` даёт доступ к редактору, а `useIsActive` позволяет обновлять состояние кнопок. `useEditorState` подписывается на вычисленное из редактора значение.
+- Для стилей используйте `className`, для доступного имени или описания — `ariaLabel` либо `ariaDescribedBy`.
+
+Чтобы добавить форматы, блоки или команды, см. [Пользовательские расширения](/yurich/extensions/). Сигнатуры приведены в [справочнике API](/yurich/api/).

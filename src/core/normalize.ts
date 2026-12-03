@@ -113,7 +113,6 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
   }
 };
 
-// The rules every edit may break: only blocks under the root, only schema tags, no mark nested in or next to itself, only items in lists
 export const normalize = (root: HTMLElement, schema: Schema, dirty: Iterable<Node>): void => {
   keepTextSelection(() => {
     const blocks = new Set<Element>(wrapLooseContent(root, schema));

@@ -1,0 +1,136 @@
+# 加粗 {#bold}
+
+启用 `Bold`，将按钮连接到 `toggleBold`，并用 `useIsActive` 读取状态。
+
+选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。再次点击可取消。
+
+快捷键为 `Mod+B`。只有光标时不会改变内容。部分加粗的选区会整体变为粗体。
+
+# 斜体 {#italic}
+
+启用 `Italic` 并调用 `toggleItalic`。用 `onMouseDown` 保留选区。
+
+选中 “Yurich” 并点击 **{{copy:italic}}**。输出为 `<em>Yurich</em>`。
+
+`Mod+I` 也能切换。输入的 `<i>` 会规范化为 `<em>`。
+
+# 下划线 {#underline}
+
+启用 `Underline`，令按钮调用 `toggleUnderline`。
+
+选中 “Yurich” 并点击 **{{copy:underline}}**。结果为 `<u>Yurich</u>`。再次点击可取消。
+
+快捷键是 `Mod+U`。需要点击后跳转时，请使用 `Link`。
+
+# 删除线 {#strikethrough}
+
+启用 `Strikethrough` 并连接 `toggleStrikethrough`。
+
+选中 “Yurich” 并点击 **{{copy:strike}}**。结果为 `<s>Yurich</s>`，文本仍然保留。
+
+快捷键是 `Mod+Shift+S`。输入的 `<del>` 会规范化为 `<s>`。
+
+# 行内代码 {#code}
+
+启用 `Code` 并调用 `toggleCode` 来格式化段落内的短代码。
+
+选中 “fetch()” 并点击 **{{copy:inlineCode}}**。输出包含 `<code>fetch()</code>`。
+
+多行独立代码请使用[代码块](/yurich/zh-cn/features/code-block/)。
+
+# 链接 {#link}
+
+启用 `Link`，调用 `editor.execute('setLink', { href })`。示例打开 URL 输入框并保留选区。
+
+选中 “{{copy:demoLink}}”，点击 **{{copy:addLink}}** 并输入 `https://example.com`。把光标放进链接后，点击 **{{copy:removeLink}}** 来移除链接。
+
+支持 `http://`、`https://` 和 `mailto:`。没有选区时，URL 本身是显示的链接文字。
+
+# 标题 {#heading}
+
+启用 `Heading` 并给 `setHeading` 传入 1 到 6 的数字。
+
+将光标放进 “{{copy:headingSample}}” 并点 **{{copy:headingTwo}}**，会生成 `{{copy:headingResult}}`。**{{copy:paragraph}}** 恢复段落。
+
+多块选择会作用于每个选中块。列表项设为标题后会移出列表。
+
+# 有序列表 {#ordered-list}
+
+启用 `OrderedList` 并调用 `toggleOrderedList`。
+
+选中两个段落并点击 **{{copy:ordered}}**。将生成包含两个 `<li>` 的 `<ol>`。
+
+只有光标时切换当前项。取消中间一项的格式可能会拆分列表。
+
+# 无序列表 {#unordered-list}
+
+启用 `UnorderedList` 并调用 `toggleUnorderedList`。
+
+选中 “{{copy:unorderedFirst}}” 和 “{{copy:unorderedSecond}}” 并点击 **{{copy:unordered}}**。将生成包含两个 `<li>` 的 `<ul>`。
+
+也可启用 `OrderedList`。转换时只改变选中的列表项。
+
+# 引用块 {#blockquote}
+
+启用 `Blockquote` 并调用 `toggleBlockquote`。
+
+把光标放进示例段落，点击 **{{copy:quote}}** 后会得到 `{{copy:quoteResult}}`。
+
+引用样式由应用设置。列表项变成引用时会移出列表。
+
+# 代码块 {#code-block}
+
+启用 `CodeBlock` 并调用 `toggleCodeBlock` 创建 `<pre>`。
+
+在示例段落中点击 **{{copy:codeBlock}}**。结果是 `{{copy:codeBlockResult}}`。
+
+在块中粘贴纯文本会保留换行。语法高亮可由应用提供。
+
+# 文本对齐 {#text-align}
+
+启用 `TextAlign` 并分别连接左、中、右和两端对齐命令。
+
+在示例段落中点击 **{{copy:center}}**。HTML 包含 `style="text-align: center"`，JSON 中的 `attrs.textAlign` 为 `"center"`。
+
+命令可作用于多个选中的块。载入保存的内容时也要启用 `TextAlign`。
+
+# 撤销与重做 {#history}
+
+历史记录内置。用 `useCanUndo` 和 `useCanRedo` 更新按钮状态。
+
+编辑后点击 **{{copy:undo}}**，再点击 **{{copy:redo}}**。内容和选区一并恢复。
+
+`historyLimit` 默认 100。用 `setHTML(html, { history: false })` 加载新文档可重置历史。
+
+# 粘贴与格式 {#clipboard}
+
+通过注册扩展决定保留的格式。粘贴时会按当前文档规则过滤 HTML。
+
+复制下面的示例并粘贴到编辑器。粗体和链接会保留，斜体只保留文字。
+<div class="clipboard-sample"><p data-clipboard-sample><strong>粗体文字</strong> · <em>斜体文字</em> · <a href="https://example.com/">链接</a></p></div>
+
+此示例启用了 `Heading`、`Code` 和 `Link`。复制本节标题到下方的功能链接并粘贴，即可保留标题、行内代码和链接。 纯文本不会被解析为 HTML，拖放被禁用。启用 `Italic` 可保留斜体。
+
+# 输入法组合 {#ime}
+
+使用浏览器的原生 IME，并用 `onChange` 更新 HTML 预览。
+
+输入并确认“你好”，再检查预览。编辑器在组合期间暂停文档规范化。
+
+将预览放在编辑区之外。每次变化后调用 `setHTML` 会替换整个文档。
+
+# 导出 HTML 和 JSON {#html-and-json}
+
+通过 `getHTML()` 保存可重新打开的文档，用 `getJSON()` 读取结构化输出。
+
+点击 **{{copy:export}}**。回调会收到 HTML 和带 `bold` 标记的 JSON。
+
+将 JSON 视为不可变。载入文档请用 HTML，见[保存和恢复](/yurich/zh-cn/#save-and-restore-html)。
+
+# 订阅 React 状态 {#react-state}
+
+用 `useEditorState` 的 selector 读取由编辑器派生的值。
+
+“{{copy:stateSample}}” 长度为 {{copy:stateLength}}。再输入一个字符检查计数更新。
+
+简单指示器返回数字或字符串。用 `useIsActive` 或历史钩子读取专用状态。

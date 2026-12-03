@@ -96,10 +96,8 @@ test('nothing is reported while an IME composition is in progress', async ({ pag
   expect(await getHTML(page)).toBe('<p>안녕하</p>');
 });
 
-test('tapping a toolbar button applies the command to the kept selection', async ({ page, isMobile, browserName }) => {
-  test.skip(!isMobile, 'touch only');
-  // Playwright's emulated WebKit never delivers the tap, even on a plain button
-  test.skip(browserName === 'webkit', 'tap is not delivered in emulated WebKit');
+// Emulated WebKit does not deliver this tap to the toolbar button.
+test('tapping a toolbar button applies the command to the kept selection', { tag: '@mobile-chrome' }, async ({ page }) => {
   await setContent(page, '<p>hello world</p>');
   await select(page, 'world');
   await page.tap(button('toggleBold'));

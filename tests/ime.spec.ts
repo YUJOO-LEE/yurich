@@ -1,9 +1,6 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test';
 import { openHarness, setContent, select, caret, expectHTML, getHTML } from './helpers';
 
-// Only Chromium lets a test drive the browser's own IME pipeline; elsewhere composition can only be simulated
-test.skip(({ browserName }) => browserName !== 'chromium');
-
 test.beforeEach(({ page }) => openHarness(page));
 
 const compose = async (cdp: CDPSession, steps: string[], commit: string): Promise<void> => {

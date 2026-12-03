@@ -1,6 +1,6 @@
 import type { Schema } from './schema';
 import { isBlock } from './schema';
-import { unwrap } from './dom';
+import { topLevelChild, unwrap } from './dom';
 import { wrapLooseContent } from './normalize';
 import { collapseToEnd } from './selection';
 
@@ -22,9 +22,8 @@ const insertInline = (range: Range, fragment: DocumentFragment): void => {
 const insertBlocks = (root: HTMLElement, range: Range, fragment: DocumentFragment, schema: Schema): void => {
   range.deleteContents();
 
-  let top: Node | null = range.startContainer;
-  while (top && top !== root && top.parentNode !== root) top = top.parentNode;
-  if (!top || top === root || !isBlock(top, schema)) {
+  const top = topLevelChild(root, range.startContainer);
+  if (!top || !isBlock(top, schema)) {
     insertInline(range, fragment);
     return;
   }

@@ -1,0 +1,15 @@
+# Référence des extensions {#reference}
+
+Ces champs définissent un objet `Extension`. La page [Définir une extension](/yurich/extensions/extension-object/) présente un exemple de validation d’attribut et de commandes personnalisées.
+
+| Champ | Utilisation |
+| --- | --- |
+| `name` | Nom unique de l’extension |
+| `marks` | Balises en ligne, types JSON, alias et règles d’attributs |
+| `blocks` | Balises de bloc, types JSON, alias et attributs JSON fixes |
+| `blockStyles` | Propriétés et valeurs CSS autorisées sur les blocs |
+| `commands` | Associe les noms aux fonctions qui reçoivent l’éditeur et une valeur |
+| `keyboardShortcuts` | Associe des combinaisons de touches aux commandes |
+| `isActive` | Indique l’état actif pour la sélection actuelle |
+
+Une règle d’attribut renvoie la valeur à garder ou `null`. Utilisez les méthodes publiques comme `setMark`, `setBlock` et `setBlockStyle`. Pour modifier directement le DOM, utilisez `editor.change(edit)` afin de normaliser le résultat et de le consigner dans l’historique. Consultez l’[API des extensions](https://github.com/YUJOO-LEE/yurich#custom-extensions) pour la liste complète.

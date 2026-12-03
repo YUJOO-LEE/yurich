@@ -1,0 +1,21 @@
+# Yurich
+
+> Yurich is a headless rich text editor for React 18+. Install it with npm install yurich. The editable DOM is the document, and enabled extensions define the HTML it keeps.
+
+Use initialValue for the initial HTML and setHTML to load a different document. Read HTML with getHTML or onChange. JSON is available through getJSON and onChangeJSON.
+
+{{packageDetails}}
+
+## Documentation
+
+- [Yurich overview]({{docsUrl}}overview.md): Building a toolbar, storing HTML, setting paste rules, and how commands reach the editor.
+- [Quick start and HTML persistence]({{docsUrl}}quick-start.md): React form integration, toolbar selection, and saving and restoring HTML.
+- [Features]({{docsUrl}}features.md): Built-in extensions, exact command names, editing behavior, and React hooks.
+- [Custom extensions]({{docsUrl}}extensions.md): mark and block factories, custom attributes and commands, and verification.
+- [API reference]({{docsUrl}}api.md): React hooks and components, editor options and methods, and HTML and JSON serializers.
+
+## Optional
+
+- [Live editor]({{docsUrl}}#live-demo): Try the toolbar in the browser.
+- [Source code]({{sourceUrl}})
+- [npm package]({{npmUrl}}): Releases and installation.

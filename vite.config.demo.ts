@@ -1,11 +1,27 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { createDocumentation } from './demo/documentation.ts';
+import { createExampleModules } from './demo/example-modules.ts';
+
+const root = fileURLToPath(new URL('./demo/', import.meta.url));
+const base = '/yurich/';
+const { plugin, input } = createDocumentation(root, base);
 
 export default defineConfig({
-  plugins: [react()],
-  base: '/yurich/',
+  root,
+  // The library test server uses Vite's default cache from the same package root.
+  cacheDir: '../node_modules/.vite-demo',
+  plugins: [react(), createExampleModules(root), plugin],
+  resolve: {
+    alias: { yurich: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+  },
+  base,
+  appType: 'mpa',
   build: {
     target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
-    outDir: 'dist-demo',
+    outDir: fileURLToPath(new URL('./dist-demo/', import.meta.url)),
+    emptyOutDir: true,
+    rolldownOptions: { input },
   },
-})
+});

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import * as glyph from 'lucide-static';
 import {
   useEditor,
   EditorProvider,
@@ -14,118 +16,25 @@ import {
   Code,
   CodeBlock,
   TextAlign,
-  useEditorContext,
-  useIsActive,
-  useCanUndo,
-  useCanRedo,
   mark,
 } from '../src';
-import type { EditorInstance } from '../src';
+import { exampleCopy } from './example-copy';
+import type { Locale } from './locales';
+import { EditorToolbar, HistoryButtons, Icon } from './EditorToolbar';
 import './demo.css';
 
 const Highlight = mark({ name: 'highlight', tag: 'mark' });
+type OutputFormat = 'HTML' | 'JSON';
 
-function ToolbarButton({
-  children,
-  command,
-  commandValue,
-  label,
-}: {
-  children: React.ReactNode;
-  command: string;
-  commandValue?: unknown;
-  label: string;
-}) {
-  const editor = useEditorContext();
-  const active = useIsActive(editor, command, commandValue);
+const outputs = [
+  { format: 'HTML', icon: glyph.Code },
+  { format: 'JSON', icon: glyph.Braces },
+] as const;
 
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={label}
-      onMouseDown={e => e.preventDefault()}
-      onClick={() => editor.execute(command, commandValue)}
-    >
-      {children}
-    </button>
-  );
-}
-
-function LinkButton() {
-  const editor = useEditorContext();
-  const active = useIsActive(editor, 'link');
-
-  const handleClick = () => {
-    if (active) {
-      editor.execute('removeLink');
-    } else {
-      const href = prompt('Enter URL:');
-      if (href) {
-        editor.execute('setLink', { href });
-      }
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onMouseDown={e => e.preventDefault()}
-      onClick={handleClick}
-      aria-pressed={active}
-      tabIndex={-1}
-    >
-      Link
-    </button>
-  );
-}
-
-function HistoryButtons({ editor }: { editor: EditorInstance }) {
-  const canUndo = useCanUndo(editor);
-  const canRedo = useCanRedo(editor);
-
-  return (
-    <>
-      <button type="button" onClick={() => editor.history.undo()} disabled={!canUndo}>
-        Undo
-      </button>
-      <button type="button" onClick={() => editor.history.redo()} disabled={!canRedo}>
-        Redo
-      </button>
-    </>
-  );
-}
-
-function EditorToolbar() {
-  return (
-    <div role="toolbar" aria-label="Text formatting" aria-orientation="horizontal">
-      <ToolbarButton command="toggleBold" label="Bold">B</ToolbarButton>
-      <ToolbarButton command="toggleItalic" label="Italic">I</ToolbarButton>
-      <ToolbarButton command="toggleUnderline" label="Underline">U</ToolbarButton>
-      <ToolbarButton command="toggleStrikethrough" label="Strikethrough">S</ToolbarButton>
-      <span className="demo-toolbar-separator" />
-      <ToolbarButton command="setHeading" commandValue={1} label="Heading 1">H1</ToolbarButton>
-      <ToolbarButton command="setHeading" commandValue={2} label="Heading 2">H2</ToolbarButton>
-      <ToolbarButton command="setHeading" commandValue={3} label="Heading 3">H3</ToolbarButton>
-      <ToolbarButton command="removeHeading" label="Normal text">P</ToolbarButton>
-      <span className="demo-toolbar-separator" />
-      <ToolbarButton command="toggleOrderedList" label="Ordered list">OL</ToolbarButton>
-      <ToolbarButton command="toggleUnorderedList" label="Unordered list">UL</ToolbarButton>
-      <ToolbarButton command="toggleBlockquote" label="Blockquote">Quote</ToolbarButton>
-      <ToolbarButton command="toggleCode" label="Inline code">Code</ToolbarButton>
-      <ToolbarButton command="toggleCodeBlock" label="Code block">Pre</ToolbarButton>
-      <ToolbarButton command="toggleHighlight" label="Highlight">Mark</ToolbarButton>
-      <span className="demo-toolbar-separator" />
-      <LinkButton />
-      <span className="demo-toolbar-separator" />
-      <ToolbarButton command="alignLeft" label="Align left">Left</ToolbarButton>
-      <ToolbarButton command="alignCenter" label="Align center">Center</ToolbarButton>
-      <ToolbarButton command="alignRight" label="Align right">Right</ToolbarButton>
-    </div>
-  );
-}
-
-export function App() {
+export function App({ locale }: { locale: Locale }) {
+  const copy = exampleCopy(locale);
+  const [format, setFormat] = useState<OutputFormat | null>(null);
+  const [output, setOutput] = useState('');
   const editor = useEditor({
     extensions: [
       Bold,
@@ -142,42 +51,47 @@ export function App() {
       TextAlign,
       Highlight,
     ],
-    initialValue: '<p>Hello World! Try editing this text.</p>',
-    onChange: (html) => {
-      console.log('HTML:', html);
-    },
-    onChangeJSON: (json) => {
-      console.log('JSON:', json);
-    },
+    initialValue: [
+      `<h2>${copy.demoTitle}</h2>`,
+      `<p><strong>${copy.demoBold}</strong> <em>${copy.demoItalic}</em></p>`,
+      `<ul><li>${copy.demoLinkLead}<a href="https://leeyujoo.com/yurich/features/">${copy.demoLink}</a></li>`,
+      `<li><code>npm test</code>${copy.demoCodeTail}</li></ul>`,
+    ].join(''),
+    onChange: format === 'HTML' ? setOutput : undefined,
+    onChangeJSON: format === 'JSON' ? json => setOutput(JSON.stringify(json, null, 2)) : undefined,
   });
+
+  function showOutput(next: OutputFormat) {
+    if (format === next) {
+      setFormat(null);
+      return;
+    }
+    setOutput(next === 'HTML' ? editor.getHTML() : JSON.stringify(editor.getJSON(), null, 2));
+    setFormat(next);
+  }
 
   return (
     <div className="demo-container">
-      <header className="demo-header">
-        <h1>yurich Demo</h1>
-        <a href="https://github.com/YUJOO-LEE/yurich" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-      </header>
       <EditorProvider editor={editor}>
-        <div className="demo-editor-wrapper">
-          <div className="demo-toolbar-wrapper">
-            <EditorToolbar />
-          </div>
-          <EditorContent
-            className="demo-editor"
-            ariaLabel="Rich text editor"
-          />
+        <div className="demo-toolbar-wrapper">
+          <EditorToolbar copy={copy} />
+        </div>
+        <div className={'demo-workspace' + (format ? ' demo-workspace-split' : '')}>
+          <EditorContent className="demo-editor" ariaLabel={copy.editor} />
+          {format && <pre className="demo-output" aria-label={format} tabIndex={0}>{output}</pre>}
         </div>
       </EditorProvider>
       <div className="demo-actions">
-        <button type="button" onClick={() => console.log('HTML:', editor.getHTML())}>
-          Log HTML
-        </button>
-        <button type="button" onClick={() => console.log('JSON:', editor.getJSON())}>
-          Log JSON
-        </button>
-        <HistoryButtons editor={editor} />
+        <div className="demo-history" role="group" aria-label={copy.history}>
+          <HistoryButtons editor={editor} copy={copy} />
+        </div>
+        <div className="demo-output-actions" role="group" aria-label={copy.formats}>
+          {outputs.map(({ format: value, icon }) => (
+            <button key={value} type="button" aria-pressed={format === value} onClick={() => showOutput(value)}>
+              <Icon svg={icon} /> {value}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

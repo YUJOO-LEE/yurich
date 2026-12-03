@@ -14,6 +14,12 @@ export const unwrap = (el: Element): void => {
   el.replaceWith(...el.childNodes);
 };
 
+export const topLevelChild = (root: Node, node: Node): Node | null => {
+  let child: Node | null = node;
+  while (child && child !== root && child.parentNode !== root) child = child.parentNode;
+  return child === root ? null : child;
+};
+
 export const isList = (node: Node | null): node is HTMLElement =>
   node instanceof HTMLElement && (node.localName === 'ul' || node.localName === 'ol');
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{pageTitle}}</title>
+    <meta name="description" content="{{description}}" />
+    {{metadata}}
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body class="home-page" data-copy="{{copy}}" data-copied="{{copied}}" data-copy-failed="{{copyFailed}}">
+    <!-- header -->
+    <div class="home-layout" data-docs-layout>
+      <!-- sidebar -->
+      <main id="main-content" class="article-content home-guide">
+        <div class="home-hero">
+          <div class="home-hero-grid">
+            <section class="home-intro" aria-labelledby="home-title">
+              <h1 id="home-title">{{title}}</h1>
+              <p>{{intro}}</p>
+              <div class="home-actions">
+                <a class="home-primary" href="#quick-start">{{quickStartLabel}} {{rightIcon}}</a>
+                <a class="home-secondary" href="#highlights">{{highlightsLabel}}</a>
+              </div>
+            </section>
+            {{liveDemoMarkup}}
+          </div>
+        </div>
+        {{homeHighlights}}
+        <div class="home-install">
+          <section class="home-quick-start" aria-labelledby="quick-start">
+            <div class="home-section-heading">
+              {{quickStartIntro}}
+              {{quickStartCommand}}
+              <a class="home-persistence" href="#save-and-restore-html">{{saveIcon}} {{persistenceLabel}}</a>
+            </div>
+            <div class="home-quick-start-content">{{quickStart}}</div>
+          </section>
+        </div>
+        <div class="home-body">{{body}}</div>
+      </main>
+    </div>
+    <!-- footer -->
+    <script type="module" src="/docs-interactions.ts"></script>
+  </body>
+</html>

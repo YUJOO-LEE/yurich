@@ -1,6 +1,6 @@
 import type { SelectionPath } from './selection';
 
-export type HistoryEntry = {
+type HistoryEntry = {
   /** Raw HTML of each top-level block. Unchanged blocks share their string with the previous entry. */
   blocks: string[];
   before: SelectionPath | null;

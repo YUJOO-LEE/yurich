@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{pageTitle}}</title>
+    <meta name="description" content="{{description}}" />
+    {{metadata}}
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body data-copy="{{copy}}" data-copied="{{copied}}" data-copy-failed="{{copyFailed}}">
+    <!-- header -->
+    <div class="docs-layout" data-docs-layout>
+      <!-- sidebar -->
+      <main id="main-content" class="article-content{{articleStyle}}">
+        {{body}}
+      </main>
+      <nav class="section-nav" aria-label="{{contents}}"{{sectionNavHidden}}>
+        <p>{{contents}}</p>
+        <div class="section-nav-links">{{outline}}</div>
+      </nav>
+    </div>
+    <!-- footer -->
+    <script type="module" src="/docs-interactions.ts"></script>
+  </body>
+</html>

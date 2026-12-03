@@ -10,7 +10,7 @@ export const getRange = (root: HTMLElement): Range | null => {
   return root.contains(range.commonAncestorContainer) ? range : null;
 };
 
-export const selectRange = (range: Range): void => {
+const selectRange = (range: Range): void => {
   const sel = window.getSelection();
   if (!sel) return;
   sel.removeAllRanges();
