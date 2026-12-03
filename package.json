@@ -4,11 +4,14 @@
   "description": "A headless rich text editor for React built on native contentEditable and the Selection API",
   "keywords": [
     "react",
+    "react-editor",
     "rich-text",
+    "rich-text-editor",
     "editor",
     "wysiwyg",
     "contenteditable",
-    "headless"
+    "headless",
+    "ime"
   ],
   "license": "MIT",
   "author": "lee yujoo",

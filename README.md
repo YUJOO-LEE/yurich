@@ -5,6 +5,8 @@
 
 A headless rich text editor for React built on native `contentEditable` + Selection API.
 
+[Try the live demo](https://leeyujoo.com/yurich/)
+
 ## Why yurich?
 
 - **Zero dependencies** — Only React as a peer dependency. No ProseMirror, no Slate, no heavy document model.
