@@ -6,7 +6,7 @@ import { sanitizeHTML, sanitizeNodes } from './sanitize';
 import { nodeToJSON } from './serialize';
 import { getRange, restoreSelection, saveSelection, type SelectionPath } from './selection';
 import { applyMark, isMarkActive, removeMark, toggleMark } from './marks';
-import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
+import { getBlockStyle, isBlockActive, prepareBackspaceLift, setBlock, setBlockStyle } from './blocks';
 import { isListActive, toggleList } from './lists';
 import { insertHTML, insertText } from './clipboard';
 import { parseKeyEvent, resolveShortcut } from './keymap';
@@ -89,12 +89,13 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     mutated = false;
 
     const blocks = rawBlocks(root);
+    const selection = saveSelection(root);
     if (!sameBlocks(blocks, recordedBlocks)) {
-      history.record({ blocks, before: lastSelection, after: saveSelection(root) }, typed);
+      history.record({ blocks, before: lastSelection, after: selection }, typed);
       recordedBlocks = blocks;
       scheduleChange();
     }
-    lastSelection = saveSelection(root) ?? lastSelection;
+    lastSelection = selection ?? lastSelection;
     notify();
   };
 
@@ -122,8 +123,8 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     mutated = false;
     recordedBlocks = rawBlocks(root);
 
-    restoreSelection(root, target.selection);
-    lastSelection = target.selection;
+    restoreSelection(root, target.selection, sameBlocks(recordedBlocks, blocks) ? undefined : blocks.join(''));
+    lastSelection = saveSelection(root);
     notify();
     scheduleChange();
   };
@@ -191,6 +192,20 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     load(el, options.initialValue ?? '');
 
     el.addEventListener('keydown', handleKeyDown);
+    el.addEventListener('beforeinput', e => {
+      if (e.inputType !== 'deleteContentBackward' || !e.cancelable || e.defaultPrevented) return;
+      if (composing || e.isComposing) return;
+      flush(true);
+      const range = getRange(el);
+      const lift = range && prepareBackspaceLift(el, range, schema);
+      if (!lift) return;
+      const start = range.startContainer;
+      e.preventDefault();
+      editor.change(() => {
+        const line = lift();
+        if (line) window.getSelection()?.collapse(line.contains(start) ? start : line, 0);
+      });
+    });
     el.addEventListener('paste', handlePaste);
     // Dropped content would bypass the sanitizer
     el.addEventListener('drop', e => e.preventDefault());
@@ -356,6 +371,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
         return;
       }
       flush();
+      lastSelection = saveSelection(root) ?? lastSelection;
       changeDepth++;
       try {
         run();
@@ -386,7 +402,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
       editor.change(() => root && setBlock(root, schema, tag));
     },
     toggleBlock(tag) {
-      editor.setBlock(editor.isBlockActive(tag) ? 'p' : tag);
+      editor.change(() => root && setBlock(root, schema, tag, true));
     },
     isBlockActive(tag) {
       return root ? isBlockActive(root, schema, tag) : false;

@@ -1,5 +1,6 @@
 import type { Schema } from './schema';
-import { blockRange, liftListItem, selectedBlocks, withBlockSelection } from './blocks';
+import { blockRange, enclosingFormat, selectedBlocks, withBlockSelection } from './blocks';
+import { convertListItem, liftListItems } from './lifting';
 import { getRange } from './selection';
 
 type ListTag = 'ol' | 'ul';
@@ -7,10 +8,13 @@ type ListTag = 'ol' | 'ul';
 const isItemOf = (block: HTMLElement, tag: ListTag): boolean =>
   block.localName === 'li' && block.parentElement?.localName === tag;
 
+const listBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] =>
+  Array.from(new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, 'li') ?? block)));
+
 export const isListActive = (root: HTMLElement, schema: Schema, tag: ListTag): boolean => {
   const range = getRange(root);
   if (!range) return false;
-  const blocks = selectedBlocks(root, range, schema);
+  const blocks = listBlocks(root, range, schema);
   return blocks.length > 0 && blocks.every(block => isItemOf(block, tag));
 };
 
@@ -32,15 +36,15 @@ export const toggleList = (root: HTMLElement, schema: Schema, tag: ListTag): voi
 
   const range = blockRange(root);
   if (!range) return;
-  const blocks = selectedBlocks(root, range, schema);
+  const blocks = listBlocks(root, range, schema);
   const turnOff = blocks.every(block => isItemOf(block, tag));
 
-  withBlockSelection(root, () => {
+  withBlockSelection(root, schema, () => {
+    if (turnOff) return liftListItems(blocks, schema, range.collapsed ? range.startContainer : undefined);
     let last: HTMLElement | null = null;
     for (const block of blocks) {
-      if (turnOff) last = liftListItem(block, 'p');
-      else if (isItemOf(block, tag)) last = block;
-      else last = wrapInList(block.localName === 'li' ? liftListItem(block, 'p') : block, tag);
+      if (isItemOf(block, tag)) last = block;
+      else last = wrapInList(block.localName === 'li' ? convertListItem(block, 'p') : block, tag);
     }
     return last;
   });

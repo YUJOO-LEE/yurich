@@ -41,6 +41,60 @@ test('redo works with Shift and with an uppercase key', async ({ page }) => {
   await expectHTML(page, '<p>abcX</p>');
 });
 
+test('undoing Backspace returns the caret to the empty list item', async ({ page }) => {
+  await setContent(page, '<ul><li>one</li></ul>');
+  await caret(page, 'one');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Backspace');
+  await expectHTML(page, '<ul><li>one</li></ul><p><br></p>');
+  await undoKey(page);
+  await expect(page.locator('.editor-a li')).toHaveCount(2);
+  await page.keyboard.type('two');
+  await expect(page.locator('.editor-a li')).toHaveText(['one', 'two']);
+});
+
+test('history distinguishes the two sides of a soft break at the same text offset', async ({ page }) => {
+  await setContent(page, '<blockquote>a<br><strong>b</strong></blockquote>');
+  await caret(page, 'b', 'start');
+  await execute(page, 'setHeading', 2);
+  await undoKey(page);
+  await expectHTML(page, '<blockquote>a<br><strong>b</strong></blockquote>');
+  const restored = await page.locator('.editor-a strong').evaluate(strong => {
+    const selection = window.getSelection()!;
+    return selection.anchorNode === strong.firstChild && selection.anchorOffset === 0;
+  });
+  expect(restored).toBe(true);
+});
+
+for (const { content, text, offset, expected } of [
+  { content: '<p>a<strong>bb</strong><em>cc</em><u>dd</u></p>', text: 'cc', offset: 1, expected: '<p>abb<em>cXc</em><u>dd</u></p>' },
+  { content: '<p>a<br><strong>bb</strong>cc</p>', text: 'bb', offset: 0, expected: '<p>a<br>Xbbcc</p>' },
+]) {
+  test(`undo remaps the caret inside ${text} after a mark is disabled`, async ({ page }) => {
+    await page.evaluate(html => window.harness.editors.a.setHTML(html, { history: false }), content);
+    await caret(page, text, offset);
+    await execute(page, 'setHeading', 2);
+    await page.evaluate(() => {
+      const editor = window.harness.editors.a;
+      editor.setOptions({ extensions: editor.extensions.filter(ext => !ext.marks?.some(mark => mark.tag === 'strong')) });
+    });
+    await undoKey(page);
+    await page.keyboard.type('X');
+    await expectHTML(page, expected);
+  });
+}
+
+test('undo keeps an element caret boundary when only style syntax is normalized', async ({ page }) => {
+  await setContent(page, '<p style="text-align: center;"><strong>abc</strong></p>');
+  await page.locator('.editor-a p').evaluate(p => window.getSelection()!.collapse(p, 1));
+  await execute(page, 'setHeading', 2);
+  await undoKey(page);
+  expect(await page.locator('.editor-a p').evaluate(p => {
+    const selection = window.getSelection()!;
+    return selection.anchorNode === p && selection.anchorOffset === 1;
+  })).toBe(true);
+});
+
 test('a command is one undo step', async ({ page }) => {
   await setContent(page, '<p>hello world</p>');
   await select(page, 'world');
