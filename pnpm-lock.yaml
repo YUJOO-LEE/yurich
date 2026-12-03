@@ -219,8 +219,8 @@ importers:
         specifier: ^11.12.0
         version: 11.12.0
       lucide-static:
-        specifier: ^1.87.0
-        version: 1.87.0
+        specifier: 1.86.0
+        version: 1.86.0
       marked:
         specifier: ^18.4.0
         version: 18.4.0
@@ -1153,8 +1153,8 @@ packages:
     resolution: {integrity: sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA==}
     engines: {node: '>=10'}
 
-  lucide-static@1.87.0:
-    resolution: {integrity: sha512-PqBn/aXv1MQLE18HqRO9iBzaH7nehke0Yu9B1Js/PFv0penav2j7LcyHr7lf30ssB1cNjW13OkuYmFfOwYGj+g==}
+  lucide-static@1.86.0:
+    resolution: {integrity: sha512-JYsgWSH7cMVc55/EsKp3RmWBU1zPjnAqWDGnBsNbxD2KlZYb1AwbIuYQSxe3Aqy0R8bYSJlZSXkezKWySE6nVQ==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -2380,7 +2380,7 @@ snapshots:
     dependencies:
       yallist: 4.0.0
 
-  lucide-static@1.87.0: {}
+  lucide-static@1.86.0: {}
 
   magic-string@0.30.21:
     dependencies:
