@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   base: '/yurich/',
   build: {
+    target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     outDir: 'dist-demo',
   },
 })

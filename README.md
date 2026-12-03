@@ -376,14 +376,18 @@ The sanitizer rebuilds the content from the schema instead of removing what look
 
 ## Development
 
+Use Node.js 24 LTS and [pnpm 12.25.1](https://pnpm.io/installation) for local development, as in CI.
+
 ```bash
-yarn dev         # demo
-yarn lint
-yarn typecheck
-yarn test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emulation
+pnpm install
+pnpm dev         # demo
+pnpm build:demo  # static demo build
+pnpm lint
+pnpm typecheck
+pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emulation
 ```
 
-The first test run needs the browsers: `yarn playwright install`.
+The first test run needs the browsers: `pnpm exec playwright install`.
 
 ## License
 

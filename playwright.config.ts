@@ -6,7 +6,7 @@ export default defineConfig({
   reporter: 'line',
   use: { baseURL: 'http://localhost:5198' },
   webServer: {
-    command: 'yarn vite --port 5198 --strictPort',
+    command: 'pnpm exec vite --port 5198 --strictPort',
     url: 'http://localhost:5198/tests/harness/',
     reuseExistingServer: !process.env.CI,
   },

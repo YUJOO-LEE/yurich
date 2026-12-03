@@ -6,20 +6,21 @@ import dts from 'vite-plugin-dts'
 
 export default defineConfig({
   plugins: [react(), dts({
-      tsconfigPath: resolve(__dirname, 'tsconfig.app.json'),
+      tsconfigPath: resolve(import.meta.dirname, 'tsconfig.app.json'),
       include: ['src'],
       rollupTypes: true,
       // CommonJS consumers need declarations TypeScript reads as CommonJS
-      afterBuild: () => copyFileSync(resolve(__dirname, 'dist/index.d.ts'), resolve(__dirname, 'dist/index.d.cts')),
+      afterBuild: () => copyFileSync(resolve(import.meta.dirname, 'dist/index.d.ts'), resolve(import.meta.dirname, 'dist/index.d.cts')),
     })],
   build: {
+    target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'TextEditor',
       formats: ['es', 'cjs'],
       fileName: (format) => `index.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
         globals: {
