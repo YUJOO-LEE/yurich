@@ -9,10 +9,13 @@ export const sidebarLabels: Partial<Record<Locale, Record<string, string>>> = {
   hi: { 'save-and-restore-html': 'HTML और ड्राफ़्ट' },
   'pt-br': {
     'save-and-restore-html': 'HTML e rascunhos',
+    'html-and-json': 'Exportar HTML e JSON',
+    mark: 'Criar formato em linha',
     'commands-and-state': 'Comandos e controles',
   },
   ja: {
     'save-and-restore-html': 'HTML 送信と下書き',
+    reference: '拡張フィールド一覧',
     serializers: '他の要素をシリアライズ',
   },
   id: {
@@ -22,20 +25,25 @@ export const sidebarLabels: Partial<Record<Locale, Record<string, string>>> = {
   },
   de: {
     'save-and-restore-html': 'HTML und Entwürfe',
-    history: 'Rückgängig / Wiederholen',
+    history: 'Änderungsverlauf',
+    'html-and-json': 'HTML- und JSON-Export',
+    'react-state': 'Zustand in React',
     'commands-and-state': 'Befehle und Status',
     'editor-instance': 'Dokument & Verlauf',
-    serializers: 'Andere Elemente serialisieren',
+    serializers: 'Elemente serialisieren',
   },
   ru: {
     'save-and-restore-html': 'HTML и черновики',
+    'editing-and-history': 'Правки и история',
     'react-state': 'Состояние в React',
+    mark: 'Строчный формат',
     'react-components': 'Поле редактирования',
     'commands-and-state': 'Команды и состояние',
     'editor-instance': 'Чтение, замена, отмена',
   },
   fr: {
     'save-and-restore-html': 'HTML et brouillons',
+    'html-and-json': 'Export HTML et JSON',
     mark: 'Créer un format en ligne',
     'commands-and-state': 'Commandes et état',
   },

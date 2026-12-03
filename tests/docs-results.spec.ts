@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Locator } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
+import { localeIds } from '../demo/locales';
 import { pasteInto } from './helpers';
 
 let docs: ViteDevServer | undefined;
@@ -761,25 +762,35 @@ test('each page opens its own sidebar section and closes unrelated sections', as
 });
 
 test('sidebar labels fit on one line while the menu scrolls', async ({ page }) => {
-  const width = page.viewportSize()!.width < 864 ? 320 : 1040;
-  await page.setViewportSize({ width, height: 480 });
-  for (const route of ['ko/api/editor-instance/', 'de/api/editor-instance/', 'ru/api/editor-instance/', 'ru/features/link/']) {
-    await page.goto(docsUrl + route);
-    const mobile = width === 320;
+  const mobile = page.viewportSize()!.width < 864;
+  await page.setViewportSize({ width: mobile ? 320 : 1040, height: 480 });
+  const clippedLabels: string[] = [];
+  for (const locale of localeIds) {
+    const prefix = locale === 'en' ? '' : locale + '/';
+    await page.goto(docsUrl + prefix + 'api/editor-instance/');
     if (mobile) await page.locator('.docs-menu > summary').click();
     const scroller = page.locator(mobile ? '.docs-menu nav' : '.docs-sidebar');
+    const navigation = mobile ? scroller : scroller.locator('.desktop-docs-nav');
+    await navigation.locator('button[data-nav-toggle]').evaluateAll(buttons => {
+      for (const button of buttons as HTMLButtonElement[]) {
+        if (button.getAttribute('aria-expanded') === 'false') button.click();
+      }
+    });
+    await expect(navigation.locator('button[data-nav-toggle][aria-expanded="false"]')).toHaveCount(0);
+    await page.evaluate(async () => { await document.fonts.ready; });
     const sizes = await scroller.evaluate(element => ({ content: element.scrollHeight, available: element.clientHeight }));
     expect(sizes.content).toBeGreaterThan(sizes.available);
-    const labels = scroller.locator('.docs-nav :is(a, .docs-nav-toggle) > span:not(.ui-icon):visible');
+    const labels = navigation.locator(':is(a, .docs-nav-toggle) > span:not(.ui-icon):visible');
     const oversized = await labels.evaluateAll(elements => elements.flatMap(element => {
       const range = document.createRange();
       range.selectNodeContents(element);
       const wraps = range.getClientRects().length > 1;
-      const clips = element.scrollWidth > element.clientWidth + 1;
+      const clips = range.getBoundingClientRect().right > element.getBoundingClientRect().right + 0.5;
       return wraps || clips ? [element.textContent] : [];
     }));
-    expect(oversized).toEqual([]);
+    clippedLabels.push(...oversized.map(label => `${locale}: ${label}`));
   }
+  expect(clippedLabels).toEqual([]);
 });
 
 test('sidebar navigation keeps the current guide visible until the next example is ready', async ({ page }) => {
