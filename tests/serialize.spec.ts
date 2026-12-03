@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openHarness, setContent, getHTML, getJSON } from './helpers';
+import { openHarness, setContent, select, execute, getHTML, getJSON } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -33,6 +33,34 @@ test('links keep only safe addresses', async ({ page }) => {
   expect(await toHTML(page,
     '<p><a href="javascript:alert(1)" onclick="x()">x</a><a href="HTTPS://ok.com" target="_blank">y</a><a href="/rel" target="_top">z</a></p>',
   )).toBe('<p><a>x</a><a href="HTTPS://ok.com" target="_blank" rel="noopener noreferrer">y</a><a>z</a></p>');
+});
+
+test('getHTML reparses with literal text and a single href', async ({ page }) => {
+  const text = '<em>literal</em> & "quoted"';
+  const href = 'https://example.invalid/?note="A&B <tag>"';
+  await setContent(page, '<p>&lt;em&gt;literal&lt;/em&gt; &amp; "quoted"</p>');
+  await select(page, text);
+  await execute(page, 'setLink', { href });
+
+  const output = await getHTML(page);
+  const reparsed = await page.evaluate(html => {
+    const view = document.createElement('div');
+    view.innerHTML = html;
+    return {
+      text: view.textContent,
+      href: view.querySelector('a')?.getAttribute('href'),
+      elements: Array.from(view.querySelectorAll('*'), element => ({
+        tag: element.localName,
+        attributes: element.getAttributeNames(),
+      })),
+    };
+  }, output);
+
+  expect(reparsed).toEqual({
+    text,
+    href,
+    elements: [{ tag: 'p', attributes: [] }, { tag: 'a', attributes: ['href'] }],
+  });
 });
 
 test('only text alignment survives from style, and no other attribute', async ({ page }) => {

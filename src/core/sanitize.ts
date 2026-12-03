@@ -1,10 +1,5 @@
 import type { Schema } from './schema';
-
-// Their content is code or fallback markup, not text the author wrote, so it goes with the tag
-const DROPPED_TAGS = new Set([
-  'script', 'style', 'title', 'iframe', 'noscript', 'noembed', 'noframes',
-  'plaintext', 'xmp', 'svg', 'math', 'audio', 'video',
-]);
+import { isDroppedTag, validatedMarkAttributes } from './html-policy';
 
 // Tags that start a new line in HTML. Outside the schema they still mark where a line ends.
 const HTML_BLOCK_SELECTOR = [
@@ -55,16 +50,13 @@ const cleanNode = (node: Node, schema: Schema): Node | null => {
   if (!(node instanceof Element)) return null;
 
   const tag = node.localName;
-  if (DROPPED_TAGS.has(tag)) return null;
+  if (isDroppedTag(tag)) return null;
   if (tag === 'br') return doc.createElement('br');
 
   const mark = schema.marks.get(tag);
   if (mark) {
     const el = doc.createElement(mark.tag);
-    for (const [name, rule] of Object.entries(mark.attrs ?? {})) {
-      const value = rule(node.getAttribute(name), node);
-      if (value !== null) el.setAttribute(name, value);
-    }
+    for (const [name, value] of validatedMarkAttributes(node, mark)) el.setAttribute(name, value);
     cleanChildren(node.childNodes, el, schema);
     return el;
   }

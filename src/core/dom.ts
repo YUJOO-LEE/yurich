@@ -1,8 +1,10 @@
-export const renameElement = (el: Element, tag: string): HTMLElement => {
+export const renameElement = (
+  el: Element,
+  tag: string,
+  attributes = Array.from(el.attributes, ({ name, value }) => [name, value] as const),
+): HTMLElement => {
   const renamed = el.ownerDocument.createElement(tag);
-  for (const attr of Array.from(el.attributes)) {
-    renamed.setAttribute(attr.name, attr.value);
-  }
+  for (const [name, value] of attributes) renamed.setAttribute(name, value);
   renamed.append(...el.childNodes);
   el.replaceWith(renamed);
   return renamed;

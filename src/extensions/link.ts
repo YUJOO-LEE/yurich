@@ -1,6 +1,5 @@
 import type { Extension } from '../core/types';
-
-const isAllowedHref = (href: string): boolean => /^(https?:\/\/|mailto:)/i.test(href);
+import { isAllowedURL } from '../core/html-policy';
 
 export const Link: Extension = {
   name: 'link',
@@ -8,7 +7,7 @@ export const Link: Extension = {
     tag: 'a',
     type: 'link',
     attrs: {
-      href: value => (value && isAllowedHref(value) ? value : null),
+      href: value => (value && isAllowedURL('href', value) ? value : null),
       target: value => (value === '_blank' ? value : null),
       rel: (_, el) => (el.getAttribute('target') === '_blank' ? 'noopener noreferrer' : null),
     },
@@ -16,7 +15,7 @@ export const Link: Extension = {
   commands: {
     setLink: (editor, value) => {
       const href = (value as { href?: string } | undefined)?.href;
-      if (href && isAllowedHref(href)) editor.setMark('a', { href }, href);
+      if (href && isAllowedURL('href', href)) editor.setMark('a', { href }, href);
     },
     removeLink: editor => editor.removeMark('a'),
   },

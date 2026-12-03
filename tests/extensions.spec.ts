@@ -28,3 +28,74 @@ test('a mark keeps only the attributes its rules accept', async ({ page }) => {
   await paste(page, { html: '<cite data-id="x" onclick="steal()" class="c">bad</cite>' });
   expect(await getHTML(page)).toBe('<p><cite>bad</cite>hello <cite data-id="7">world</cite></p>');
 });
+
+test('setMark checks declared attributes before adding or updating a mark', async ({ page }) => {
+  await setContent(page, '<p>hello world</p>');
+  await select(page, 'world');
+  await page.evaluate(() => {
+    window.harness.editors.a.setMark('cite', { 'data-id': 'x', title: 'unlisted' });
+  });
+  await expectHTML(page, '<p>hello <cite>world</cite></p>');
+
+  await execute(page, 'setMention', 7);
+  await expectHTML(page, '<p>hello <cite data-id="7">world</cite></p>');
+  await execute(page, 'setMention', 'x');
+  await expectHTML(page, '<p>hello <cite>world</cite></p>');
+});
+
+test('custom URL attributes are checked on load, edit and export', async ({ page }) => {
+  await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setOptions({ extensions: [...editor.extensions, {
+      name: 'reference',
+      marks: [{ tag: 'q', type: 'reference', aliases: ['span'], attrs: { cite: value => value?.trim() ?? null } }],
+    }] });
+    editor.setHTML('<p><span cite="ftp://example.test/">first</span> second</p>');
+  });
+  await expectHTML(page, '<p><q>first</q> second</p>');
+
+  await select(page, 'second');
+  await page.evaluate(() => {
+    window.harness.editors.a.setMark('q', { cite: ' https://example.test/reference ' });
+  });
+  await expectHTML(page, '<p><q>first</q> <q cite="https://example.test/reference">second</q></p>');
+  expect((await getJSON(page)).content[0].content?.[2].marks).toEqual([
+    { type: 'reference', attrs: { cite: 'https://example.test/reference' } },
+  ]);
+  await page.evaluate(() => {
+    window.harness.editors.a.setMark('q', { cite: 'ftp://example.test/' });
+  });
+  await expectHTML(page, '<p><q>first</q> <q>second</q></p>');
+
+  const exported = await page.evaluate(() => {
+    const { editors, toHTML, toJSON } = window.harness;
+    const fragment = document.createElement('div');
+    fragment.innerHTML = '<p><span cite="ftp://example.test/">reference</span></p>';
+    return { html: toHTML(fragment, editors.a.extensions), json: toJSON(fragment, editors.a.extensions) };
+  });
+  expect(exported.html).toBe('<p><q>reference</q></p>');
+  expect(exported.json.content[0].content?.[0].marks).toEqual([{ type: 'reference' }]);
+
+  await setContent(page, '<p><span cite="ftp://example.test/">reference</span></p>');
+  await expectHTML(page, '<p><q>reference</q></p>');
+});
+
+test('an alias cannot enable a blocked mark or block tag', async ({ page }) => {
+  await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setOptions({ extensions: [...editor.extensions, {
+      name: 'media',
+      marks: [{ tag: 'audio', type: 'audio', aliases: ['span'] }],
+      blocks: [{ tag: 'video', type: 'video', aliases: ['section'] }],
+    }] });
+    editor.setHTML('<p><span>mark text</span></p><section>block text</section>');
+  });
+  await expectHTML(page, '<p>mark text</p><p>block text</p>');
+  await select(page, 'mark text');
+  await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setMark('audio');
+    editor.setBlock('video');
+  });
+  await expectHTML(page, '<p>mark text</p><p>block text</p>');
+});

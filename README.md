@@ -315,14 +315,14 @@ const Mention: Extension = {
 | `keyboardShortcuts` | `Record<string, string>` | Key combo → command name |
 | `isActive` | `(editor, command?, value?) => boolean` | Whether the extension is active at the selection |
 
-Tags are lowercase. An attribute is kept only when the mark declares a rule for it: the rule receives the current value (or `null`) and the element, and returns the value to write or `null` to leave the attribute out.
+Tags are lowercase. An attribute is kept only when the mark declares a rule for it. The rule receives the current value (or `null`) and the element and returns the value to write or `null` to leave the attribute out. For `setMark`, the rule receives an inert element with the proposed attributes and the marked text. The same attribute policy applies to custom extensions and the built-in marks.
 
 **Editor methods for commands**
 
 | Method | Description |
 |---|---|
 | `toggleMark(tag)` | Add the mark to the selection, or remove it when all of the selection has it |
-| `setMark(tag, attrs?, text?)` | Add the mark with attributes. With only a caret, `text` is inserted and marked. |
+| `setMark(tag, attrs?, text?)` | Add or update the mark after validating its attributes. With only a caret, `text` is inserted and marked. |
 | `removeMark(tag)` | Remove the mark from the selection. With only a caret, remove the whole mark around it. |
 | `isMarkActive(tag)` | Whether all of the selected text has the mark |
 | `setBlock(tag)` / `toggleBlock(tag)` | Change the selected blocks to `tag` / toggle between `tag` and paragraph |
@@ -357,9 +357,9 @@ HTML enters the document in four places — `initialValue`, `setHTML`, paste, an
 The sanitizer rebuilds the content from the schema instead of removing what looks dangerous:
 
 - Only the tags of the enabled extensions come out, plus `<p>` and `<br>`.
-- Only declared attributes come out: `href`, `target` and `rel` on links, and `text-align` on blocks with `TextAlign`. No `on*` handlers, `class`, `id` or other styles.
-- Link addresses must start with `http://`, `https://` or `mailto:`. `target` may only be `_blank`, and then `rel="noopener noreferrer"` is set.
-- `<script>`, `<style>`, `<iframe>`, `<svg>`, `<math>`, `<noscript>`, `<title>`, `<audio>`, `<video>` and similar tags are removed together with their content, even when an extension declares them.
+- The built-in extensions allow `href`, `target` and `rel` on links and `text-align` on blocks with `TextAlign`. `target` may only be `_blank`, which sets `rel="noopener noreferrer"`.
+- URL attributes on marks require an absolute `http://` or `https://` URL. `href` also accepts `mailto:`. Event handlers, inline HTML attributes such as `srcdoc`, custom-element upgrades using `is`, and multi-URL attributes such as `srcset` are discarded.
+- Tags such as `<script>`, `<style>`, `<iframe>`, `<svg>`, `<math>`, `<audio>` and `<video>` are removed with their content. The schema rejects these as output tags even when they are reached through an alias. Custom element names cannot be output tags.
 - Other unknown tags are removed but their text is kept. An unknown tag that starts a line in HTML (`<td>`, `<section>`, …) becomes a paragraph.
 - Plain text is pasted as text nodes and never parsed as HTML.
 

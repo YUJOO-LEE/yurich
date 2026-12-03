@@ -7,7 +7,7 @@ export type MarkSpec = {
   type: string;
   /** Other tags read as this mark and rewritten to `tag` */
   aliases?: string[];
-  /** Attributes to keep. A rule returns the value to write, or null to leave the attribute out. */
+  /** Attribute rules for editing and serialization. Return a value to keep it or null to drop it. */
   attrs?: Record<string, AttributeRule>;
 };
 
@@ -73,7 +73,7 @@ export type EditorInstance = {
   /** Runs a DOM edit, then normalizes the document, records history and reports the change */
   change: (edit: () => void) => void;
   toggleMark: (tag: string) => void;
-  /** With only a caret, `text` is inserted and becomes the marked content */
+  /** Validates attributes against the mark spec. With only a caret, inserts and marks `text`. */
   setMark: (tag: string, attrs?: Record<string, string>, text?: string) => void;
   removeMark: (tag: string) => void;
   isMarkActive: (tag: string) => boolean;

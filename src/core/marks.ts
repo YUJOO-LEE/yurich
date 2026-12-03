@@ -1,5 +1,6 @@
 import type { MarkSpec } from './types';
 import { isList, keepTextSelection, unwrap } from './dom';
+import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
 import { selectTextNodes } from './selection';
 
 type Piece = { node: Text; start: number; end: number };
@@ -36,8 +37,24 @@ const isolate = (pieces: Piece[]): Text[] =>
     return start > 0 ? node.splitText(start) : node;
   });
 
-const setAttributes = (el: Element, attrs?: Record<string, string>): void => {
-  for (const [name, value] of Object.entries(attrs ?? {})) el.setAttribute(name, value);
+const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
+  // Rules may inspect other pending attributes, so give them an element in an inert document.
+  const candidate = el.ownerDocument.createElement('template').content.ownerDocument.createElement(spec.tag);
+  candidate.textContent = text;
+  for (const { name, value } of Array.from(el.attributes)) {
+    if (isAllowedAttributeName(name)) candidate.setAttribute(name, value);
+  }
+  for (const [name, value] of Object.entries(attrs)) {
+    if (isAllowedAttributeName(name.toLowerCase())) candidate.setAttribute(name, value);
+  }
+
+  const validated = new Map(validatedMarkAttributes(candidate, spec));
+  for (const name of el.getAttributeNames()) {
+    if (!validated.has(name)) el.removeAttribute(name);
+  }
+  for (const [name, value] of validated) {
+    if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  }
 };
 
 export const isMarkActive = (root: HTMLElement, range: Range, spec: MarkSpec): boolean => {
@@ -64,11 +81,11 @@ export const applyMark = (
   for (const target of targets) {
     const existing = closestMark(target, spec, root);
     if (existing) {
-      setAttributes(existing, attrs);
+      if (attrs) setAttributes(existing, spec, attrs, existing.textContent ?? '');
       continue;
     }
     const wrapper = document.createElement(spec.tag);
-    setAttributes(wrapper, attrs);
+    if (attrs) setAttributes(wrapper, spec, attrs, target.data);
     target.replaceWith(wrapper);
     wrapper.append(target);
   }

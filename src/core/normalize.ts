@@ -1,6 +1,8 @@
 import type { Schema } from './schema';
 import { isBlock } from './schema';
 import { isList, keepTextSelection, renameElement, sameAttributes, unwrap } from './dom';
+import { validatedMarkAttributes } from './html-policy';
+import { sanitizeStyle } from './sanitize';
 
 export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] => {
   const children = Array.from(parent.childNodes);
@@ -69,16 +71,23 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     const tag = el.localName;
     if (tag === 'br') continue;
 
-    const spec = schema.marks.get(tag) ?? schema.blocks.get(tag);
+    const mark = schema.marks.get(tag);
+    const spec = mark ?? schema.blocks.get(tag);
     if (!spec) {
       unwrap(el);
       continue;
     }
 
-    const current = spec.tag === tag ? el : renameElement(el, spec.tag);
+    let current = el;
+    if (spec.tag !== tag) {
+      const style = !mark && sanitizeStyle(el.getAttribute('style'), schema);
+      const attrs = mark ? validatedMarkAttributes(el, mark) : [];
+      if (style) attrs.push(['style', style]);
+      current = renameElement(el, spec.tag, attrs);
+    }
     if (el === top) top = current;
 
-    if (schema.marks.has(tag)) {
+    if (mark) {
       const outer = current.parentElement?.closest(spec.tag);
       if (current.childNodes.length === 0) current.remove();
       else if (outer && outer !== root && root.contains(outer)) unwrap(current);
