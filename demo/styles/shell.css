@@ -215,7 +215,7 @@ code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospac
 .language-menu a[aria-current="page"] { background: var(--accent-soft); }
 
 .docs-layout {
-  --sidebar-width: 16rem;
+  --sidebar-width: 17.5rem;
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 10.5rem;
   align-items: start;
@@ -273,6 +273,7 @@ code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospac
   text-decoration: none;
 }
 .docs-nav :is(a, .docs-nav-toggle) > span:not(.ui-icon) {
+  flex: 1;
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;

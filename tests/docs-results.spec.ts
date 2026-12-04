@@ -784,9 +784,11 @@ test('sidebar labels fit on one line while the menu scrolls', async ({ page }) =
     const oversized = await labels.evaluateAll(elements => elements.flatMap(element => {
       const range = document.createRange();
       range.selectNodeContents(element);
+      const textBounds = range.getBoundingClientRect();
+      const labelBounds = element.getBoundingClientRect();
       const wraps = range.getClientRects().length > 1;
-      const clips = range.getBoundingClientRect().right > element.getBoundingClientRect().right + 0.5;
-      return wraps || clips ? [element.textContent] : [];
+      const clips = textBounds.right > labelBounds.right + 0.5;
+      return wraps || clips ? [`${element.textContent} (${textBounds.width.toFixed(1)}px in ${labelBounds.width.toFixed(1)}px)`] : [];
     }));
     clippedLabels.push(...oversized.map(label => `${locale}: ${label}`));
   }
