@@ -18,6 +18,8 @@ Lies beim Absenden eines Formulars den Editorinhalt mit `getHTML()`. Zum Weiterb
 
 Markiere **{{articleSelection}}** und klicke zuerst auf **{{articleBold}}**, dann auf **{{articleSubmit}}**. Unter **{{articleOutput}}** findest du `<strong>{{articleSelection}}</strong>` im HTML, das an `onSave` übergeben wird.
 
+[Starte das eigenständige Artikelformular]({{articleExampleUrl}}), um Formatierung, HTML-Übermittlung und das Wiederherstellen eines Entwurfs auszuprobieren.
+
 {{example:article}}
 
 ### Einen gespeicherten Entwurf weiterbearbeiten {#restore-a-draft}

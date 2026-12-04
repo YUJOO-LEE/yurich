@@ -1,12 +1,14 @@
 {
   "name": "yurich",
-  "version": "0.1.1",
-  "description": "A headless rich text editor for React built on native contentEditable and the Selection API",
+  "version": "0.1.2",
+  "description": "Headless React rich text editor with custom toolbars, HTML save and restore, and IME support. Built on native contentEditable with zero runtime dependencies.",
   "keywords": [
     "react",
     "react-editor",
+    "react-rich-text-editor",
     "rich-text",
     "rich-text-editor",
+    "html-editor",
     "editor",
     "wysiwyg",
     "contenteditable",
@@ -40,7 +42,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "AI.md"
   ],
   "sideEffects": false,
   "packageManager": "pnpm@12.25.1",

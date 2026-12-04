@@ -18,6 +18,8 @@ npm install yurich
 
 Выделите **{{articleSelection}}** и нажмите **{{articleBold}}**, а затем **{{articleSubmit}}**. В разделе **{{articleOutput}}** найдите `<strong>{{articleSelection}}</strong>` в HTML, переданном в `onSave`.
 
+[Запустите отдельный пример формы статьи]({{articleExampleUrl}}), чтобы попробовать форматирование, отправку HTML и восстановление черновика.
+
 {{example:article}}
 
 ### Продолжить работу с сохранённым черновиком {#restore-a-draft}

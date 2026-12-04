@@ -3,9 +3,17 @@
 [![GitHub](https://img.shields.io/github/stars/YUJOO-LEE/yurich?style=flat)](https://github.com/YUJOO-LEE/yurich)
 [![npm](https://img.shields.io/npm/v/yurich)](https://www.npmjs.com/package/yurich)
 
-A headless rich text editor for React built on native `contentEditable` + Selection API.
+A headless React rich text editor built on native `contentEditable` and the Selection API. Build a toolbar with your own components, save and reopen documents as HTML, and support IME input for Korean, Japanese, and Chinese. Yurich has zero runtime dependencies. React and React DOM 18+ are peer dependencies.
 
-[Overview](https://leeyujoo.com/yurich/overview/) | [Quick start](https://leeyujoo.com/yurich/#quick-start) | [Live demo](https://leeyujoo.com/yurich/#live-demo) | [API reference](https://leeyujoo.com/yurich/api/)
+```sh
+npm install yurich
+```
+
+[Quick start](https://leeyujoo.com/yurich/#quick-start) | [Live demo](https://leeyujoo.com/yurich/#live-demo) | [API reference](https://leeyujoo.com/yurich/api/)
+
+- [Try the article form](https://github.com/YUJOO-LEE/yurich/tree/master/examples/article-form) to apply formatting, submit HTML, and restore a draft.
+- [Keep IME input intact](https://leeyujoo.com/yurich/features/ime/) while showing a live preview in React.
+- [AI integration guide](https://leeyujoo.com/yurich/ai.md) covers the editor APIs, common integration mistakes, and checks to run. The same guide ships as `node_modules/yurich/AI.md`.
 
 ## Why yurich?
 
@@ -16,18 +24,6 @@ A headless rich text editor for React built on native `contentEditable` + Select
 - **Headless** — No default styles or UI. Full control over your toolbar and layout.
 - **Accessible** — ARIA roles and keyboard shortcuts built in.
 - **IME/Composition support** — The document is left alone while a CJK or other IME composition is in progress.
-
-## Installation
-
-```bash
-npm install yurich
-```
-
-React 18+ is a peer dependency:
-
-```bash
-npm install react react-dom
-```
 
 ## Quick Start
 

@@ -97,20 +97,26 @@ test('the AI index leads to versioned Markdown with a link back to the HTML guid
   await expect(publishedText).toHaveJSProperty('href', docsUrl + 'ko/features/link.md');
   await expect(describedBy).toHaveJSProperty('href', docsUrl + 'ko/llms.txt');
 
-  const [index, guide, quickStart] = await Promise.all([
+  const [index, guide, quickStart, aiGuide] = await Promise.all([
     request.get(docsUrl + 'ko/llms.txt'),
     request.get(docsUrl + 'ko/features/link.md'),
     request.get(docsUrl + 'quick-start.md'),
+    request.get(docsUrl + 'ai.md'),
   ]);
   for (const response of [index, guide, quickStart]) {
     expect(response.ok()).toBe(true);
     expect(await response.text()).toContain('Package version: `' + manifest.version + '`');
   }
   expect(await index.text()).toContain('[링크](https://leeyujoo.com/yurich/ko/features/link.md):');
+  expect(await index.text()).toContain('](https://leeyujoo.com/yurich/ai.md)');
+  expect(aiGuide.ok()).toBe(true);
+  expect(aiGuide.headers()['content-type']).toMatch(/^text\/markdown\b/);
+  expect(await aiGuide.text()).toBe(await readFile(new URL('../AI.md', import.meta.url), 'utf8'));
   expect(await guide.text()).toContain('(https://leeyujoo.com/yurich/ko/features/link/)');
   expect(await guide.text()).toContain("editor.execute('setLink', { href })");
   expect(await quickStart.text()).toMatch(/^# Headless rich text editor for React/);
   expect(await quickStart.text()).toContain('npm install yurich');
+  expect(await quickStart.text()).toContain('](https://github.com/YUJOO-LEE/yurich/tree/master/examples/article-form)');
 });
 
 test('the overview connects the editing flow to the live demo and translated docs', async ({ page, request }) => {

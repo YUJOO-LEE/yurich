@@ -23,6 +23,10 @@ export function createDocumentationAssets(site: DocumentationSite, content: Docu
       render: () => llmsSource(locale),
     });
   }
+  assets.set('/ai.md', {
+    contentType: 'text/markdown',
+    render: () => read('../AI.md'),
+  });
   assets.set('/sitemap.xml', {
     contentType: 'application/xml',
     render: () => [
@@ -65,6 +69,7 @@ export function createDocumentationAssets(site: DocumentationSite, content: Docu
       .map(({ label, markdown, intro }) => '- [' + label + '](' + docsUrl + markdown + '): ' + intro);
     return [
       overview,
+      '- [AI integration guide (English)](' + canonicalUrl('/ai.md') + ')',
       '## ' + copy.features,
       guideLinks.join('\n'),
       '## ' + copy.extensions,

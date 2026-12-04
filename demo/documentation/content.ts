@@ -82,6 +82,7 @@ export function createDocumentationContent(site: DocumentationSite) {
     let source = read('docs/' + locale + '/' + filename);
     if (filename === sections.home.markdown) {
       source = interpolate(source, {
+        articleExampleUrl: site.sourceUrl + '/tree/master/examples/article-form',
         articleBold: articleLabels[locale].bold,
         articleSubmit: articleLabels[locale].submit,
         articleSelection: articleSamples[locale][1],

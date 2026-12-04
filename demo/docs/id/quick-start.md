@@ -18,6 +18,8 @@ Saat formulir dikirim, baca isi editor dengan `getHTML()`. Untuk melanjutkan dra
 
 Pilih **{{articleSelection}}**, klik **{{articleBold}}**, lalu **{{articleSubmit}}**. Cari `<strong>{{articleSelection}}</strong>` di **{{articleOutput}}** untuk melihat HTML yang diteruskan ke `onSave`.
 
+[Jalankan contoh formulir artikel]({{articleExampleUrl}}) untuk mencoba pemformatan, pengiriman HTML, dan pemulihan draf sekaligus.
+
 {{example:article}}
 
 ### Lanjutkan mengedit draf tersimpan {#restore-a-draft}

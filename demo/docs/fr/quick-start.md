@@ -18,6 +18,8 @@ Sélectionnez du texte et appuyez sur `Cmd+B` sur macOS ou `Ctrl+B` sur Windows 
 
 Sélectionnez **{{articleSelection}}**, cliquez sur **{{articleBold}}**, puis sur **{{articleSubmit}}**. Dans **{{articleOutput}}**, repérez `<strong>{{articleSelection}}</strong>` dans le HTML transmis à `onSave`.
 
+[Exécutez l’exemple autonome de formulaire d’article]({{articleExampleUrl}}) pour essayer la mise en forme, l’envoi du HTML et la restauration d’un brouillon.
+
 {{example:article}}
 
 ### Reprendre un brouillon enregistré {#restore-a-draft}

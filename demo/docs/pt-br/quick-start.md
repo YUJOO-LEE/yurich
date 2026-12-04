@@ -18,6 +18,8 @@ Ao enviar um formulário, use `getHTML()` para ler o conteúdo do editor. Para r
 
 Selecione **{{articleSelection}}**, clique em **{{articleBold}}** e depois em **{{articleSubmit}}**. Em **{{articleOutput}}**, procure `<strong>{{articleSelection}}</strong>` no HTML enviado para `onSave`.
 
+[Execute o exemplo completo do formulário de artigo]({{articleExampleUrl}}) para experimentar formatação, envio de HTML e restauração de rascunhos.
+
 {{example:article}}
 
 ### Voltar a editar um rascunho salvo {#restore-a-draft}

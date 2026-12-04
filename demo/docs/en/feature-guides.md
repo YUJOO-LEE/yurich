@@ -113,11 +113,11 @@ With `Heading`, `Code`, and `Link` enabled, you can copy this section from its h
 
 # IME composition {#ime}
 
-Use the editor’s native input behavior for composition in Korean, Japanese, Chinese, and other input methods. Observe HTML changes outside the editor with `onChange`.
+Use `onChange` to update a separate HTML preview when typing Korean, Japanese, or Chinese text. If characters split apart mid-composition, check whether app code replaces the editable document during input. `setHTML()` replaces the document, so calling it after every change can also move the caret.
 
-Switch to a Korean IME and type “한글” in the editor. Commit the composition and check the HTML preview. The editor holds normalization while the IME is composing.
+Switch to a Korean IME, type “한글” in the editor, and commit the composition. Check that the editor and HTML output both show “한글”. Yurich defers normalization during composition and reports the committed content to the preview.
 
-Keep the preview separate from the editable DOM. Avoid feeding `onChange` back into `setHTML` after every update, which would replace the active document during editing.
+Keep `initialValue` for the first load. Pass `onChange` the state setter for the separate preview and reserve `setHTML()` for explicit actions like [restoring a saved draft](/yurich/#restore-a-draft).
 
 # HTML and JSON export {#html-and-json}
 

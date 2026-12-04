@@ -18,6 +18,8 @@ npm install yurich
 
 **{{articleSelection}}**을 선택하고 **{{articleBold}}** 버튼을 누른 다음 **{{articleSubmit}}**을 누르세요. **{{articleOutput}}**에서 `onSave`에 전달된 HTML에 `<strong>{{articleSelection}}</strong>`이 들어 있는지 확인하세요.
 
+[게시글 폼 예제를 로컬에서 실행해 보세요]({{articleExampleUrl}}). 서식 적용, HTML 제출, 초안 복원을 한 화면에서 확인할 수 있습니다.
+
 {{example:article}}
 
 ### 저장한 초안 이어서 편집하기 {#restore-a-draft}

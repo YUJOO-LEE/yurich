@@ -18,6 +18,8 @@ npm install yurich
 
 选中**{{articleSelection}}**，点击**{{articleBold}}**，再点击**{{articleSubmit}}**。在**{{articleOutput}}**中查看传给 `onSave` 的 HTML，确认其中有 `<strong>{{articleSelection}}</strong>`。
 
+[运行独立的文章表单示例]({{articleExampleUrl}})，一起体验文本格式设置、HTML 提交和草稿恢复。
+
 {{example:article}}
 
 ### 继续编辑已保存的草稿 {#restore-a-draft}

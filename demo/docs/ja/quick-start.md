@@ -18,6 +18,8 @@ npm install yurich
 
 **{{articleSelection}}** を選択し、**{{articleBold}}**、**{{articleSubmit}}** の順に押します。**{{articleOutput}}** で、`onSave` に渡された HTML に `<strong>{{articleSelection}}</strong>` が含まれていることを確認します。
 
+[記事フォームのサンプルを実行すると]({{articleExampleUrl}})、書式の適用、HTML の送信、下書きの復元をまとめて試せます。
+
 {{example:article}}
 
 ### 保存した下書きの編集を再開する {#restore-a-draft}

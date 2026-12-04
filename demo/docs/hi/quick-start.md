@@ -18,6 +18,8 @@ npm install yurich
 
 **{{articleSelection}}** चुनें, **{{articleBold}}** दबाएँ और फिर **{{articleSubmit}}** पर क्लिक करें। **{{articleOutput}}** में `onSave` को भेजा गया HTML देखें। उसमें `<strong>{{articleSelection}}</strong>` दिखेगा।
 
+फ़ॉर्मैटिंग, HTML सबमिशन और ड्राफ़्ट वापस लाना एक साथ आज़माने के लिए [पूरा फ़ॉर्म उदाहरण चलाएँ]({{articleExampleUrl}})।
+
 {{example:article}}
 
 ### सेव किए गए ड्राफ़्ट में फिर से काम करें {#restore-a-draft}

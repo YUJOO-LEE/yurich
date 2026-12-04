@@ -34,6 +34,8 @@ When a form is submitted, use `getHTML()` to read the editor content. When someo
 
 Select **{{articleSelection}}**, click **{{articleBold}}** and submit with **{{articleSubmit}}**. In **{{articleOutput}}**, look for `<strong>{{articleSelection}}</strong>` in the HTML passed to `onSave`.
 
+[Run the standalone article form]({{articleExampleUrl}}) to try formatting, submission, and draft restoration together.
+
 <!-- example:article -->
 ```tsx
 import {

@@ -1,0 +1,28 @@
+# Integrate Yurich into a React app
+
+Yurich is a headless React 18+ rich text editor built on native `contentEditable`. Use it to build a custom toolbar and edit, save, and reopen HTML documents with extension-defined formatting.
+
+## Start with the installed version
+
+Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Import from `yurich`. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
+
+## Set up the editor
+
+- Call `useEditor({ extensions, initialValue })`, pass the returned instance to `<EditorProvider editor={editor}>`, and render `<EditorContent ariaLabel="Article body" />` inside it. Provide the editable field and toolbar styles in the app.
+- Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. An unregistered command throws at runtime. Only registered formatting is preserved by the document schema.
+- Give formatting buttons `type="button"` inside forms. Preserve the selection on pointer click with `onMouseDown={event => event.preventDefault()}`. Use `useIsActive` to subscribe to formatting state and expose it with `aria-pressed`. Select nonempty text before toggling a mark.
+
+## Save and load content
+
+- `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.
+- Use `onChange(html)` for a preview or deferred persistence outside the editor. Keep that state outside `EditorContent` and avoid calling `setHTML` in the change callback. Replacing the document on each input can interrupt typing and IME composition.
+- Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML when the same document needs to reopen in Yurich. The public loading API accepts HTML.
+
+## Verify the flow
+
+Select a word and click the formatting button. Submit and check the exact HTML, then change the content and restore the draft to confirm the editor returns to the saved HTML. If the app previews content as the user types, compose and commit a word with the target IME and verify that the preview and editor retain the committed text. For a custom extension, also check paste, load, and export with that extension enabled.
+
+- [Runnable article form](https://github.com/YUJOO-LEE/yurich/tree/master/examples/article-form)
+- [React setup and HTML persistence](https://leeyujoo.com/yurich/quick-start.md)
+- [Command names and control state](https://leeyujoo.com/yurich/api/commands-and-state.md)
+- [Extension field reference](https://leeyujoo.com/yurich/extensions/reference.md)

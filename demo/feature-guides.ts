@@ -204,13 +204,13 @@ export function ClipboardEditor() {
 import { EditorContent, EditorProvider, useEditor } from 'yurich';
 
 export function CompositionEditor() {
-  const [html, setHTML] = useState('');
-  const editor = useEditor({ extensions: [], onChange: setHTML });
+  const [previewHTML, setPreviewHTML] = useState('');
+  const editor = useEditor({ extensions: [], onChange: setPreviewHTML });
 
   return (
     <EditorProvider editor={editor}>
       <EditorContent ariaLabel="{{copy:editor}}" />
-      <pre aria-label="HTML">{html}</pre>
+      <pre aria-label="HTML">{previewHTML}</pre>
     </EditorProvider>
   );
 }`,
