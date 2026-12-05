@@ -13,7 +13,7 @@ Absätze und Zeilenumbrüche stehen standardmäßig zur Verfügung. Formate wie 
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod` entspricht auf macOS der Befehlstaste und unter Windows und Linux der Strg-Taste. Inline-Formatierung braucht markierten Text. Wenn nur ein Teil der Auswahl formatiert ist, wird das Format beim Umschalten auf die ganze Auswahl angewandt.
+`Mod` entspricht auf macOS der Befehlstaste und unter Windows und Linux der Strg-Taste. Fett und Kursiv gelten bei einer Auswahl für den markierten Text und am Cursor für neu eingegebenen Text. Für die anderen Inline-Formate markiere zuerst den Text. Wenn nur ein Teil der Auswahl formatiert ist, wird das Format beim Umschalten auf die ganze Auswahl angewandt.
 
 Übergib `{ href: 'https://example.com' }` an `editor.execute('setLink', value)`. Bei markiertem Text wird die Auswahl verlinkt. Ohne Auswahl dient die eingefügte URL als Linktext. `removeLink` entfernt Links in der Auswahl oder am Cursor. Als Präfix sind `http://`, `https://` und `mailto:` erlaubt.
 

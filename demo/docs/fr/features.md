@@ -13,7 +13,7 @@ Les paragraphes et les sauts de ligne sont disponibles par défaut. Déclarez le
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod` correspond à Commande sur macOS et à Ctrl sous Windows et Linux. Sélectionnez du texte pour appliquer une mise en forme en ligne. Si seule une partie de la sélection possède déjà le format, la commande l’applique à toute la sélection.
+`Mod` correspond à Commande sur macOS et à Ctrl sous Windows et Linux. Le gras et l’italique s’appliquent au texte sélectionné ou au texte saisi à la suite du curseur. Pour les autres formats, sélectionnez d’abord le texte. Si seule une partie de la sélection possède déjà le format, la commande l’applique à toute la sélection.
 
 Passez `{ href: 'https://example.com' }` à `editor.execute('setLink', value)`. Si du texte est sélectionné, le lien est appliqué à ce texte. Avec le curseur seul, l’URL est insérée comme texte du lien. `removeLink` retire le lien dans la sélection ou à la position du curseur. Les préfixes acceptés sont `http://`, `https://` et `mailto:`.
 

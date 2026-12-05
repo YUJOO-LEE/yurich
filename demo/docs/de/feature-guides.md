@@ -4,7 +4,7 @@ Füge `Bold` zu `extensions` hinzu, verbinde die Schaltfläche mit `toggleBold` 
 
 Markiere „Yurich“ und klicke auf **{{copy:bold}}**. Das HTML enthält `<strong>Yurich</strong>`. Ein weiterer Klick entfernt die Formatierung.
 
-`Mod+B` führt denselben Befehl aus. Ein Cursor ohne Auswahl ändert das Dokument nicht. Teilweise fett formatierte Auswahlen werden vollständig fett.
+`Mod+B` führt denselben Befehl aus. Setze den Cursor in den Text, drücke `Mod+B` und schreibe weiter. Neu eingegebener Text wird fett. Drücke `Mod+B` erneut, um ohne Fettdruck weiterzuschreiben. Teilweise fett formatierte Auswahlen werden vollständig fett.
 
 # Kursivschrift {#italic}
 
@@ -12,7 +12,7 @@ Aktiviere `Italic` und verbinde den Button mit `toggleItalic`. Erhalte die Auswa
 
 Markiere „Yurich“ und klicke auf **{{copy:italic}}**. Das Ergebnis enthält `<em>Yurich</em>`.
 
-`Mod+I` ist das Tastenkürzel. Eingelesenes `<i>` wird zu `<em>` normalisiert.
+Drücke `Mod+I` am Cursor, um kursiv weiterzuschreiben. Erneutes Drücken schaltet die Kursivschrift für neue Eingaben aus. Eingelesenes `<i>` wird zu `<em>` normalisiert.
 
 # Unterstreichung {#underline}
 

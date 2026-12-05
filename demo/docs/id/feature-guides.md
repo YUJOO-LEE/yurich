@@ -4,7 +4,7 @@ Tambahkan `Bold` ke `extensions` dan hubungkan tombol ke `toggleBold`.
 
 Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`. Klik lagi untuk melepas format.
 
-Pintasan `Mod+B` menjalankan perintah yang sama. Kursor saja tidak mengubah format.
+Pintasan `Mod+B` menjalankan perintah yang sama. Letakkan kursor, tekan `Mod+B`, lalu ketik untuk menambah teks tebal. Tekan lagi untuk melanjutkan tanpa format tebal.
 
 # Miring {#italic}
 
@@ -12,7 +12,7 @@ Aktifkan `Italic` untuk menjalankan `toggleItalic` pada pilihan teks.
 
 Pilih “Yurich” dan klik **{{copy:italic}}** untuk menghasilkan `<em>Yurich</em>`.
 
-Pintasan `Mod+I` juga berlaku. Tag masukan `<i>` dinormalisasi menjadi `<em>`.
+Letakkan kursor dan tekan `Mod+I` untuk mulai mengetik miring. Tekan lagi untuk melanjutkan tanpa format miring. Tag masukan `<i>` dinormalisasi menjadi `<em>`.
 
 # Garis bawah {#underline}
 

@@ -1,5 +1,5 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test';
-import { openHarness, setContent, select, caret, expectHTML, getHTML } from './helpers';
+import { openHarness, setContent, select, caret, execute, expectHTML, getHTML, undoKey, redoKey } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -58,4 +58,42 @@ test('a composed syllable is undone as a whole', async ({ page }) => {
   await page.waitForTimeout(350);
   await page.keyboard.press('ControlOrMeta+z');
   await expectHTML(page, '<p>가</p>');
+});
+
+test('pending bold and italic apply when Korean composition commits and undo with the syllable', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await caret(page, 'Hello');
+  await execute(page, 'toggleBold');
+  await execute(page, 'toggleItalic');
+  const before = await changeCount(page);
+
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  await cdp.send('Input.imeSetComposition', { text: '한', selectionStart: 1, selectionEnd: 1 });
+  await expectHTML(page, '<p>Hello한 World</p>');
+  expect(await changeCount(page)).toBe(before);
+
+  await cdp.send('Input.insertText', { text: '한' });
+  const formatted = page.locator('.editor-a p :is(strong em, em strong)');
+  await expect(formatted).toHaveText('한');
+  await expect.poll(() => changeCount(page)).toBe(before + 1);
+  await undoKey(page);
+  await expectHTML(page, '<p>Hello World</p>');
+  await redoKey(page);
+  await expect(formatted).toHaveText('한');
+});
+
+test('a Korean syllable can be composed without bold inside a bold word', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  const original = '<p><strong>가다</strong></p>';
+  await setContent(page, original);
+  await caret(page, '가다', 1);
+  await execute(page, 'toggleBold');
+
+  await compose(cdp, ['ㄴ', '나'], '나');
+  const edited = '<p><strong>가</strong>나<strong>다</strong></p>';
+  await expectHTML(page, edited);
+  await undoKey(page);
+  await expectHTML(page, original);
+  await redoKey(page);
+  await expectHTML(page, edited);
 });

@@ -9,8 +9,11 @@ import type { EditorInstance } from './types';
 type InputState = {
   readonly schema: Schema;
   readonly composing: boolean;
-  setComposing(value: boolean): void;
+  prepareTyping(): void;
+  formatTyping(text: string): void;
   flushTyping(): void;
+  beginComposition(): void;
+  endComposition(text: string): void;
 };
 
 export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, state: InputState): void => {
@@ -34,8 +37,9 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
   });
 
   root.addEventListener('beforeinput', event => {
-    if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.defaultPrevented) return;
     if (state.composing || event.isComposing) return;
+    state.prepareTyping();
+    if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.defaultPrevented) return;
     state.flushTyping();
     const range = getRange(root);
     if (!range) return;
@@ -47,6 +51,13 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
       const line = lift();
       if (line) window.getSelection()?.collapse(line.contains(start) ? start : line, 0);
     });
+  });
+
+  root.addEventListener('input', event => {
+    if (!(event instanceof InputEvent) || state.composing || event.isComposing) return;
+    if (event.inputType === 'insertText') {
+      state.formatTyping(event.data ?? '');
+    }
   });
 
   root.addEventListener('paste', event => {
@@ -67,9 +78,6 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
 
   // Dropped content would bypass the sanitizer.
   root.addEventListener('drop', event => event.preventDefault());
-  root.addEventListener('compositionstart', () => state.setComposing(true));
-  root.addEventListener('compositionend', () => {
-    state.setComposing(false);
-    state.flushTyping();
-  });
+  root.addEventListener('compositionstart', () => state.beginComposition());
+  root.addEventListener('compositionend', event => state.endComposition(event.data));
 };

@@ -13,7 +13,7 @@ Paragraf dan pemisah baris tersedia secara bawaan. Daftarkan ekstensi untuk form
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod` adalah Command di macOS atau Control di Windows dan Linux. Untuk mengubah format sebaris, pilih teks. Jika hanya sebagian teks yang sudah diformat, perintah menerapkan format ke seluruh pilihan.
+`Mod` adalah Command di macOS atau Control di Windows dan Linux. Tebal dan miring berlaku pada teks yang dipilih atau teks yang diketik setelah kursor. Untuk format sebaris lainnya, pilih teks terlebih dahulu. Jika hanya sebagian teks yang sudah diformat, perintah menerapkan format ke seluruh pilihan.
 
 Kirim `{ href: 'https://example.com' }` ke `editor.execute('setLink', value)`. Tautan diterapkan ke pilihan atau disisipkan sebagai teks URL jika hanya ada kursor. `removeLink` menghapus tautan dari pilihan atau dari posisi kursor. Awalan URL yang didukung adalah `http://`, `https://`, dan `mailto:`.
 

@@ -13,7 +13,7 @@
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod`는 macOS에서 Command, Windows와 Linux에서 Control입니다. 인라인 서식은 텍스트를 선택한 상태에서 전환합니다. 선택 영역 일부만 서식이 적용돼 있으면 전체에 같은 서식이 적용됩니다.
+`Mod`는 macOS에서 Command, Windows와 Linux에서 Control입니다. 굵게와 기울임꼴은 선택한 텍스트에 적용됩니다. 커서만 두고 켜면 이어서 입력하는 글자에 적용됩니다. 다른 인라인 서식을 전환하려면 텍스트를 선택하세요. 선택 영역 일부만 서식이 적용돼 있으면 전체에 같은 서식이 적용됩니다.
 
 `editor.execute('setLink', value)`의 `value`에는 `{ href: 'https://example.com' }`를 전달합니다. 텍스트를 선택했다면 해당 범위에 링크가 적용됩니다. 커서만 있다면 URL을 링크 텍스트로 삽입합니다. `removeLink`는 선택 영역이나 커서가 있는 링크를 해제합니다. `http://`, `https://`, `mailto:`로 시작하는 URL을 지원합니다.
 

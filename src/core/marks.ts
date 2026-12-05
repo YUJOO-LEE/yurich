@@ -1,7 +1,7 @@
 import type { MarkSpec } from './types';
 import { isList, keepTextSelection, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
-import { selectTextNodes } from './selection';
+import { collapseToEnd, selectTextNodes } from './selection';
 
 type Piece = { node: Text; start: number; end: number };
 
@@ -31,11 +31,17 @@ const piecesIn = (root: HTMLElement, range: Range): Piece[] => {
   return pieces;
 };
 
-const isolate = (pieces: Piece[]): Text[] =>
-  pieces.map(({ node, start, end }) => {
-    if (end < node.length) node.splitText(end);
-    return start > 0 ? node.splitText(start) : node;
-  });
+const isolatePiece = ({ node, start, end }: Piece): Text => {
+  if (end < node.length) node.splitText(end);
+  return start > 0 ? node.splitText(start) : node;
+};
+
+const editPieces = (pieces: Piece[], edit: (target: Text) => void): void => {
+  if (pieces.length === 0) return;
+  const targets = pieces.map(isolatePiece);
+  targets.forEach(edit);
+  selectTextNodes(targets[0], targets[targets.length - 1]);
+};
 
 const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
   // Rules may inspect other pending attributes, so give them an element in an inert document.
@@ -57,10 +63,24 @@ const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string
   }
 };
 
-export const isMarkActive = (root: HTMLElement, range: Range, spec: MarkSpec): boolean => {
-  if (range.collapsed) return closestMark(range.startContainer, spec, root) !== null;
-  const pieces = piecesIn(root, range);
-  return pieces.length > 0 && pieces.every(piece => closestMark(piece.node, spec, root));
+const piecesAreMarked = (root: HTMLElement, pieces: Piece[], spec: MarkSpec): boolean =>
+  pieces.length > 0 && pieces.every(piece => closestMark(piece.node, spec, root));
+
+export const isMarkActive = (root: HTMLElement, range: Range, spec: MarkSpec): boolean => range.collapsed
+  ? closestMark(range.startContainer, spec, root) !== null
+  : piecesAreMarked(root, piecesIn(root, range), spec);
+
+const wrapMark = (target: Text, spec: MarkSpec, attrs?: Record<string, string>): void => {
+  const wrapper = target.ownerDocument.createElement(spec.tag);
+  if (attrs) setAttributes(wrapper, spec, attrs, target.data);
+  target.replaceWith(wrapper);
+  wrapper.append(target);
+};
+
+const applyMarkToText = (root: HTMLElement, target: Text, spec: MarkSpec, attrs?: Record<string, string>): void => {
+  const existing = closestMark(target, spec, root);
+  if (!existing) wrapMark(target, spec, attrs);
+  else if (attrs) setAttributes(existing, spec, attrs, existing.textContent ?? '');
 };
 
 export const applyMark = (
@@ -75,22 +95,7 @@ export const applyMark = (
     range.insertNode(document.createTextNode(text));
   }
 
-  const targets = isolate(piecesIn(root, range));
-  if (targets.length === 0) return;
-
-  for (const target of targets) {
-    const existing = closestMark(target, spec, root);
-    if (existing) {
-      if (attrs) setAttributes(existing, spec, attrs, existing.textContent ?? '');
-      continue;
-    }
-    const wrapper = document.createElement(spec.tag);
-    if (attrs) setAttributes(wrapper, spec, attrs, target.data);
-    target.replaceWith(wrapper);
-    wrapper.append(target);
-  }
-
-  selectTextNodes(targets[0], targets[targets.length - 1]);
+  editPieces(piecesIn(root, range), target => applyMarkToText(root, target, spec, attrs));
 };
 
 const liftOut = (mark: HTMLElement, target: Text): void => {
@@ -111,6 +116,12 @@ const liftOut = (mark: HTMLElement, target: Text): void => {
   unwrap(mark);
 };
 
+const clearMark = (root: HTMLElement, target: Text, spec: MarkSpec): void => {
+  for (let mark = closestMark(target, spec, root); mark; mark = closestMark(target, spec, root)) {
+    liftOut(mark, target);
+  }
+};
+
 export const removeMark = (root: HTMLElement, range: Range, spec: MarkSpec): void => {
   if (range.collapsed) {
     const mark = closestMark(range.startContainer, spec, root);
@@ -118,20 +129,44 @@ export const removeMark = (root: HTMLElement, range: Range, spec: MarkSpec): voi
     return;
   }
 
-  const targets = isolate(piecesIn(root, range));
-  if (targets.length === 0) return;
+  editPieces(piecesIn(root, range), target => clearMark(root, target, spec));
+};
 
-  for (const target of targets) {
-    for (let mark = closestMark(target, spec, root); mark; mark = closestMark(target, spec, root)) {
-      liftOut(mark, target);
-    }
+export const formatTypedText = (
+  root: HTMLElement,
+  caret: Range,
+  text: string,
+  marks: ReadonlyMap<MarkSpec, boolean>,
+): void => {
+  const node = caret.startContainer;
+  const end = caret.startOffset;
+  const start = end - text.length;
+  if (!text || !caret.collapsed || !(node instanceof Text) || start < 0) return;
+
+  // Resolve all marks before edits because extensions can share aliases.
+  let changes: [MarkSpec, boolean][] | undefined;
+  for (const entry of marks) {
+    const [spec, enabled] = entry;
+    if (Boolean(closestMark(node, spec, root)) !== enabled) (changes ??= []).push(entry);
   }
+  if (!changes) return;
 
-  selectTextNodes(targets[0], targets[targets.length - 1]);
+  // Browsers can insert non-breaking spaces at the edges of typed text.
+  if (node.data.slice(start, end).replaceAll('\u00a0', ' ') !== text.replaceAll('\u00a0', ' ')) return;
+  const target = isolatePiece({ node, start, end });
+  for (const [spec, enabled] of changes) {
+    if (enabled) wrapMark(target, spec);
+    else clearMark(root, target, spec);
+  }
+  collapseToEnd(target);
 };
 
 export const toggleMark = (root: HTMLElement, range: Range, spec: MarkSpec): void => {
   if (range.collapsed) return;
-  if (isMarkActive(root, range, spec)) removeMark(root, range, spec);
-  else applyMark(root, range, spec);
+  const pieces = piecesIn(root, range);
+  const remove = piecesAreMarked(root, pieces, spec);
+  editPieces(pieces, target => {
+    if (remove) clearMark(root, target, spec);
+    else applyMarkToText(root, target, spec);
+  });
 };

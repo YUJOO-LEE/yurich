@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ExampleDocumentContext, ExampleToolbarContext } from './example-editor';
 
@@ -34,6 +34,9 @@ export function ExamplePreview({ Example, result, readout, toolbar, outputLabel,
   const [html, setHTML] = useState<string | null>(null);
   const [output, setOutput] = useState<string>();
   const ready = !result || html !== null;
+  const example = useMemo(() => (
+    <Example onSave={value => setOutput(typeof value === 'string' ? value : JSON.stringify(value, null, 2))} />
+  ), [Example]);
 
   useEffect(() => {
     if (ready) onReady();
@@ -43,7 +46,7 @@ export function ExamplePreview({ Example, result, readout, toolbar, outputLabel,
     <ExampleDocumentContext.Provider value={result ? setHTML : null}>
       <ReadoutTarget.Provider value={readout}>
         <ExampleToolbarContext.Provider value={toolbar}>
-          <Example onSave={value => setOutput(typeof value === 'string' ? value : JSON.stringify(value, null, 2))} />
+          {example}
         </ExampleToolbarContext.Provider>
         {showHTML && html && <ExampleHTML label={outputLabel}>{html}</ExampleHTML>}
       </ReadoutTarget.Provider>

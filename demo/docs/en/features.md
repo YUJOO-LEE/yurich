@@ -13,7 +13,7 @@ Paragraphs and line breaks work by default. Register extensions for the formats 
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod` is Command on macOS and Control on Windows and Linux. Inline toggles need a selection. A partially formatted selection becomes fully formatted when toggled.
+`Mod` is Command on macOS and Control on Windows and Linux. Bold and italic apply to selected text or, at a caret, to the text you type next. Select text to toggle the other inline formats. A partially formatted selection becomes fully formatted when toggled.
 
 Pass `{ href: 'https://example.com' }` to `editor.execute('setLink', value)`. With selected text, Yurich links the selection. At a caret, it inserts the URL as linked text. `removeLink` clears link formatting and can remove the whole link at a caret. Supported URL prefixes are `http://`, `https://`, and `mailto:`.
 

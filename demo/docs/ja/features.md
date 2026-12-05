@@ -13,7 +13,7 @@
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`、`removeLink` | |
 
-`Mod` は macOS の Command、Windows と Linux の Control です。インライン書式の切り替えには文字の選択が必要です。一部にだけ適用されている書式を切り替えると、選択範囲全体に適用されます。
+`Mod` は macOS の Command、Windows と Linux の Control です。太字と斜体は、選択範囲またはカーソル位置から次に入力する文字に適用されます。他のインライン書式を切り替えるには文字を選択します。一部にだけ適用されている書式を切り替えると、選択範囲全体に適用されます。
 
 `editor.execute('setLink', value)` に `{ href: 'https://example.com' }` を渡します。選択範囲があればその文字にリンクを設定し、カーソルだけの場合は URL をリンク付きの文字として挿入します。`removeLink` は選択範囲やカーソル位置のリンクを解除します。URL は `http://`、`https://`、`mailto:` に対応します。
 

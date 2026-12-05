@@ -2,11 +2,12 @@ import type { DocumentJSON, EditorInstance, EditorOptions, MarkSpec } from './ty
 import { createSchema } from './schema';
 import { createHistory, type HistoryTarget } from './history';
 import { getRange, restoreSelection, saveSelection, type SelectionPath } from './selection';
-import { applyMark, isMarkActive, removeMark, toggleMark } from './marks';
+import { applyMark, removeMark, toggleMark } from './marks';
 import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
 import { isListActive, toggleList } from './lists';
 import { createEditableDocument, type EditableDocument } from './editable-document';
 import { bindEditorEvents } from './editor-events';
+import { createTypingMarks } from './typing-marks';
 
 const sameBlocks = (a: string[], b: string[]): boolean =>
   a.length === b.length && a.every((block, index) => block === b[index]);
@@ -15,6 +16,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
   let options = initialOptions;
   let schema = createSchema(options.extensions);
   const history = createHistory(options.historyLimit ?? 100);
+  const typingMarks = createTypingMarks();
 
   let content: EditableDocument | null = null;
   let composing = false;
@@ -40,13 +42,14 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     });
   };
 
-  const flush = (typed = false): void => {
+  const flush = (source: 'edit' | 'typing' | 'formattedTyping' = 'edit'): void => {
     if (!content?.normalizeChanges(schema, composing)) return;
     const { root } = content;
+    if (source === 'formattedTyping') typingMarks.trackInput(root);
     const blocks = content.rawBlocks();
     const selection = saveSelection(root);
     if (!sameBlocks(blocks, recordedBlocks)) {
-      history.record({ blocks, before: lastSelection, after: selection }, typed);
+      history.record({ blocks, before: lastSelection, after: selection }, source !== 'edit');
       recordedBlocks = blocks;
       scheduleChange();
     }
@@ -56,6 +59,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
 
   const apply = (target: HistoryTarget | null): void => {
     if (!target || !content) return;
+    typingMarks.clear();
     const { root } = content;
     const { blocks } = target;
     content.replaceBlocks(recordedBlocks, blocks, schema);
@@ -71,8 +75,12 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     let wasInside = false;
     return (): void => {
       const root = content?.root;
-      const isInside = !!root && getRange(root) !== null;
-      if (root && isInside) lastSelection = saveSelection(root);
+      const range = root ? getRange(root) : null;
+      const isInside = range !== null;
+      if (!composing) {
+        typingMarks.sync(range);
+        if (root && isInside) lastSelection = saveSelection(root);
+      }
       // Leaving the editor must also be reported, or toolbar buttons stay pressed
       if (isInside || wasInside) notify();
       wasInside = isInside;
@@ -93,13 +101,24 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     el.setAttribute('aria-multiline', 'true');
     el.tabIndex = 0;
 
-    const editable = createEditableDocument(el, () => flush(true));
+    const editable = createEditableDocument(el, () => flush('typing'));
     load(editable, options.initialValue ?? '');
     bindEditorEvents(el, editor, {
       get schema() { return schema; },
       get composing() { return composing; },
-      setComposing(value) { composing = value; },
-      flushTyping: () => flush(true),
+      prepareTyping: () => typingMarks.prepare(el),
+      formatTyping(text) {
+        if (typingMarks.applyToInput(el, text)) flush('formattedTyping');
+      },
+      flushTyping: () => flush('typing'),
+      beginComposition() {
+        typingMarks.prepare(el);
+        composing = true;
+      },
+      endComposition(text) {
+        composing = false;
+        flush(typingMarks.applyToInput(el, text) ? 'formattedTyping' : 'typing');
+      },
     });
     editable.observe();
     return editable;
@@ -161,6 +180,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     unmount() {
+      typingMarks.clear();
       content?.root.remove();
       document.removeEventListener('selectionchange', handleSelectionChange);
     },
@@ -181,6 +201,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
 
       options = { ...options, ...next };
       if (extensionsChanged) {
+        typingMarks.clear();
         schema = createSchema(options.extensions);
         content?.invalidateCache();
       }
@@ -231,6 +252,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
       }
 
       flush();
+      typingMarks.clear();
       if (keepHistory) {
         content.replaceHTML(html, schema);
         flush();
@@ -262,7 +284,15 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
 
     toggleMark(tag) {
       const spec = markSpec(tag);
-      if (spec) edit((el, range) => toggleMark(el, range, spec));
+      if (!spec) return;
+      edit((el, range) => {
+        if (typingMarks.toggle(el, range, spec)) {
+          history.finishTyping();
+          notify();
+          return;
+        }
+        toggleMark(el, range, spec);
+      });
     },
     setMark(tag, attrs, text) {
       const spec = markSpec(tag);
@@ -274,7 +304,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
     isMarkActive(tag) {
       const spec = markSpec(tag);
-      return spec ? query(false, (el, range) => isMarkActive(el, range, spec)) : false;
+      return spec ? query(false, (el, range) => typingMarks.isActive(el, range, spec)) : false;
     },
 
     setBlock(tag) {

@@ -33,6 +33,8 @@ export const createHistory = (limit: number) => {
   };
 
   return {
+    finishTyping: commit,
+
     reset(blocks: string[]): void {
       undoStack = [];
       redoStack = [];

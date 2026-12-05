@@ -13,7 +13,7 @@ Parágrafos e quebras de linha funcionam por padrão. Registre extensões para a
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
 
-`Mod` é Command no macOS e Control no Windows e Linux. Os comandos de formatação em linha exigem uma seleção. Quando somente parte dela está formatada, o comando aplica a formatação à seleção inteira.
+`Mod` é Command no macOS e Control no Windows e Linux. Negrito e itálico se aplicam ao texto selecionado ou ao texto digitado a partir do cursor. Selecione o texto para alternar os outros formatos em linha. Quando somente parte dela está formatada, o comando aplica a formatação à seleção inteira.
 
 Passe `{ href: 'https://example.com' }` a `editor.execute('setLink', value)`. Com texto selecionado, o link é aplicado ao trecho. Com apenas o cursor, a URL é inserida como texto do link. `removeLink` remove o link da seleção ou da posição do cursor. Prefixos aceitos: `http://`, `https://` e `mailto:`.
 

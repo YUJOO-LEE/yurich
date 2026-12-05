@@ -115,7 +115,7 @@ editor.execute('setLink', { href: 'https://example.com' });
 
 ### How commands behave
 
-- A mark command (`toggleBold`, …) needs a selection. With only a caret it does nothing.
+- At a caret, `toggleBold` and `toggleItalic` turn formatting on or off for the text you type next. Moving the caret returns the toolbar to the formatting at the new position. Other inline toggles, such as `toggleUnderline`, apply to selected text.
 - A mark is active only when all of the selected text has it. Toggling a partly bold selection makes all of it bold.
 - Removing a mark from part of a marked run keeps the mark on the rest.
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
@@ -318,7 +318,7 @@ Tags are lowercase. An attribute is kept only when the mark declares a rule for 
 
 | Method | Description |
 |---|---|
-| `toggleMark(tag)` | Add the mark to the selection, or remove it when all of the selection has it |
+| `toggleMark(tag)` | Add the mark to the selection, or remove it when all of the selection has it. At a caret, `strong` and `em` toggle the format for newly typed text. |
 | `setMark(tag, attrs?, text?)` | Add or update the mark after validating its attributes. With only a caret, `text` is inserted and marked. |
 | `removeMark(tag)` | Remove the mark from the selection. With only a caret, remove the whole mark around it. |
 | `isMarkActive(tag)` | Whether all of the selected text has the mark |

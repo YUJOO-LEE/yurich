@@ -228,11 +228,18 @@ test('the extension index leads to separate mark, block, and reference guides', 
   const mobile = await mobileMenu.isVisible();
   if (mobile) await mobileMenu.locator(':scope > summary').click();
   const navigation = mobile ? mobileMenu : page.locator('.desktop-docs-nav');
+  await page.route('**/ko/custom-block', async route => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.continue();
+  }, { times: 1 });
   await navigation.getByRole('link', { name: '커스텀 블록 만들기', exact: true }).click();
   await expect(page).toHaveURL(root + 'block/');
-  await editor.locator('p').first().click();
-  await article.getByRole('button', { name: '안내 블록', exact: true }).click();
-  await expect(article.locator('.rendered-document aside')).toBeVisible();
+  const blockPreview = article.locator('#custom-block-preview');
+  await blockPreview.getByRole('textbox', { name: '편집기' }).locator('p').first().click();
+  const callout = blockPreview.getByRole('button', { name: '안내 블록', exact: true });
+  await callout.click();
+  await expect(callout).toHaveAttribute('aria-pressed', 'true');
+  await expect(blockPreview.locator('.rendered-document aside')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(root + 'mark/');
   await expect(article.getByRole('button', { name: '강조 표시', exact: true })).toBeVisible();
@@ -952,15 +959,27 @@ test('pasting the guide notes retains the heading, inline code, and features lin
 });
 
 test('saving, restoring, and deleting a draft update browser storage', async ({ page }) => {
-  await page.goto(docsUrl + 'ko/#save-and-restore-html');
-  const preview = page.locator('[data-workspace]').filter({ has: page.getByRole('textbox', { name: '편집 중인 초안' }) });
+  const preview = page.locator('#persistence-preview');
   const editor = preview.getByRole('textbox', { name: '편집 중인 초안' });
   const result = preview.getByRole('region', { name: '저장된 HTML', exact: true });
   const save = preview.getByRole('button', { name: '초안 저장', exact: true });
   const restore = preview.getByRole('button', { name: '저장한 초안 불러오기' });
   const remove = preview.getByRole('button', { name: '저장한 초안 삭제' });
   const status = preview.getByRole('status');
-  await expect(editor).toBeVisible();
+
+  const articleModule = '**/ko/article';
+  let releaseArticle!: () => void;
+  const articleCanLoad = new Promise<void>(resolve => { releaseArticle = resolve; });
+  await page.route(articleModule, async route => {
+    await articleCanLoad;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await Promise.all([page.waitForRequest(articleModule), page.goto(docsUrl + 'ko/#save-and-restore-html')]);
+    await expect(editor).toBeVisible();
+  } finally {
+    releaseArticle();
+  }
   await expect(restore).toBeDisabled();
   await expect(remove).toBeDisabled();
   await expect(result).toContainText('저장된 초안이 없습니다.');
@@ -1044,8 +1063,8 @@ test('localized examples use the same phrases in the instructions, controls, edi
   const editor = page.getByRole('textbox', { name: 'エディター' });
   const preview = page.getByRole('region', { name: '適用結果' });
   const format = page.getByRole('button', { name: '見出し 2' });
-  await expect(page.locator('.workspace-instructions').first()).toContainText('見出し 2');
   await editor.getByText('ツールバーは自分で作る', { exact: true }).click();
+  await expect(page.locator('.workspace-instructions').first()).toContainText('見出し 2');
   await format.click();
   await expect(preview.getByRole('heading', { name: 'ツールバーは自分で作る' })).toBeVisible();
   await page.getByRole('tab', { name: 'コード', exact: true }).click();

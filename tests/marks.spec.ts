@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openHarness, setContent, select, caret, execute, expectHTML, html, settle } from './helpers';
+import { openHarness, setContent, select, caret, execute, expectHTML, html, settle, undoKey, redoKey } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -45,11 +45,50 @@ test('removing bold keeps the other marks on the text', async ({ page }) => {
   await expectHTML(page, '<p><strong><em>b</em></strong><em>c</em><strong><em>d</em></strong></p>');
 });
 
-test('bold with only a caret changes nothing', async ({ page }) => {
-  await setContent(page, '<p>abc</p>');
-  await caret(page, 'abc');
+test('the bold toolbar sets the format for typing at a caret without editing the document', async ({ page }) => {
+  await caret(page, 'Hello');
+  const bold = page.locator('#toolbar-a [data-command="toggleBold"]');
+  await bold.click();
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await expectHTML(page, '<p>Hello World</p>');
+  await expect(page.locator('#undo')).toBeDisabled();
+  await page.keyboard.type('ABC');
+  await expectHTML(page, '<p>Hello<strong>ABC</strong> World</p>');
+  await undoKey(page);
+  await expectHTML(page, '<p>Hello World</p>');
+  await redoKey(page);
+  await expectHTML(page, '<p>Hello<strong>ABC</strong> World</p>');
+});
+
+test('bold and italic can be enabled together in an empty editor', async ({ page }) => {
+  await setContent(page, '');
+  await page.locator('.editor-a').click();
+  const mod = await page.evaluate(() => (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Meta' : 'Control'));
+  await page.keyboard.press(`${mod}+b`);
+  await page.keyboard.press(`${mod}+i`);
+  await expect(page.locator('#toolbar-a [data-command="toggleItalic"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.type('ABC');
+  await expect(page.locator('.editor-a p :is(strong em, em strong)')).toHaveText('ABC');
+});
+
+test('turning bold off at a caret leaves the surrounding bold and italic intact', async ({ page }) => {
+  await setContent(page, '<p><em><strong>abc</strong></em></p>');
+  await caret(page, 'abc', 1);
   await execute(page, 'toggleBold');
+  await expect(page.locator('#toolbar-a [data-command="toggleBold"]')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.type('XY');
+  await expectHTML(page, '<p><em><strong>a</strong>XY<strong>bc</strong></em></p>');
+});
+
+test('moving the caret clears pending italic', async ({ page }) => {
+  await setContent(page, '<p>abc</p>');
+  await caret(page, 'abc', 1);
+  await execute(page, 'toggleItalic');
   await expectHTML(page, '<p>abc</p>');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#toolbar-a [data-command="toggleItalic"]')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.type('X');
+  await expectHTML(page, '<p>abXc</p>');
 });
 
 test('a selection ending at the start of the next paragraph does not touch it', async ({ page }) => {

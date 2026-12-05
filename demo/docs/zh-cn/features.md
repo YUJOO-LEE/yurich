@@ -13,7 +13,7 @@
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`、`removeLink` | |
 
-`Mod` 在 macOS 上是 Command，在 Windows 和 Linux 上是 Control。行内格式切换作用于选中的文字。若只有部分选区带有格式，切换后整个选区都会带有该格式。
+`Mod` 在 macOS 上是 Command，在 Windows 和 Linux 上是 Control。粗体和斜体可应用于选中的文字，也可应用于光标处接下来输入的文字。切换其他行内格式前，请先选中文字。若只有部分选区带有格式，切换后整个选区都会带有该格式。
 
 调用 `editor.execute('setLink', value)` 时传入 `{ href: 'https://example.com' }`。有选区时为所选文字添加链接，只有光标时则插入 URL 并将它设为链接。`removeLink` 可以移除选区或光标所在位置的链接。URL 支持 `http://`、`https://` 和 `mailto:` 前缀。
 

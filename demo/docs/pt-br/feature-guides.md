@@ -4,7 +4,7 @@ Adicione `Bold` a `extensions` e ligue o botão a `toggleBold`.
 
 Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`. Clique novamente para remover.
 
-O atalho é `Mod+B`. Sem seleção, nada muda. Se parte já estiver em negrito, toda a seleção é formatada.
+O atalho é `Mod+B`. Posicione o cursor e pressione `Mod+B` para digitar em negrito. Pressione novamente para continuar sem negrito. Se parte já estiver em negrito, toda a seleção é formatada.
 
 # Itálico {#italic}
 
@@ -12,7 +12,7 @@ Ative `Italic` e ligue `toggleItalic` ao botão. Preserve a seleção com `onMou
 
 Selecione “Yurich” e clique em **{{copy:italic}}** para obter `<em>Yurich</em>`.
 
-Use `Mod+I` como atalho. `<i>` no HTML de entrada é normalizado para `<em>`.
+Posicione o cursor e pressione `Mod+I` para digitar em itálico. Pressione novamente para continuar sem itálico. `<i>` no HTML de entrada é normalizado para `<em>`.
 
 # Sublinhado {#underline}
 

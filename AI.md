@@ -10,7 +10,7 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 
 - Call `useEditor({ extensions, initialValue })`, pass the returned instance to `<EditorProvider editor={editor}>`, and render `<EditorContent ariaLabel="Article body" />` inside it. Provide the editable field and toolbar styles in the app.
 - Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. An unregistered command throws at runtime. Only registered formatting is preserved by the document schema.
-- Give formatting buttons `type="button"` inside forms. Preserve the selection on pointer click with `onMouseDown={event => event.preventDefault()}`. Use `useIsActive` to subscribe to formatting state and expose it with `aria-pressed`. Select nonempty text before toggling a mark.
+- Give formatting buttons `type="button"` inside forms. Preserve the selection on pointer click with `onMouseDown={event => event.preventDefault()}`. Use `useIsActive` to subscribe to formatting state and expose it with `aria-pressed`. At a caret, `toggleBold` and `toggleItalic` set the format for the text the user types next.
 
 ## Save and load content
 

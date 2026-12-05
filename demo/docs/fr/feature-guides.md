@@ -4,7 +4,7 @@ Ajoutez `Bold` à `extensions` et reliez le bouton à `toggleBold`. `useIsActive
 
 Sélectionnez « Yurich » et cliquez sur **{{copy:bold}}**. La sortie contient `<strong>Yurich</strong>`. Cliquez à nouveau pour retirer le gras.
 
-Le raccourci est `Mod+B`. Sans sélection, le document ne change pas. Le gras s’applique à toute la sélection si elle n’est formatée qu’en partie.
+Le raccourci est `Mod+B`. Placez le curseur, appuyez sur `Mod+B` et saisissez du texte pour l’écrire en gras. Appuyez de nouveau pour continuer sans gras. Le gras s’applique à toute la sélection si elle n’est formatée qu’en partie.
 
 # Italique {#italic}
 
@@ -12,7 +12,7 @@ Activez `Italic` et reliez le bouton à `toggleItalic`. Conservez la sélection 
 
 Sélectionnez « Yurich » et cliquez sur **{{copy:italic}}** pour obtenir `<em>Yurich</em>`.
 
-Le raccourci est `Mod+I`. Une balise `<i>` à l’entrée est normalisée en `<em>`.
+Placez le curseur et appuyez sur `Mod+I` pour écrire en italique. Appuyez de nouveau pour continuer sans italique. Une balise `<i>` à l’entrée est normalisée en `<em>`.
 
 # Soulignement {#underline}
 

@@ -4,7 +4,7 @@ Import `Bold` from `yurich` and add it to the editor’s `extensions` array. The
 
 Select “Yurich” in the example and click **{{copy:bold}}**. `getHTML()` returns `{{copy:boldResult}}`. Click again with the same selection to remove bold.
 
-`Mod+B` also runs the command. With only a caret, the command leaves the document as it is. When only part of the selection is bold, toggling applies bold to the entire selection.
+At a caret, press `Mod+B` and type to add bold text. Press it again to continue typing without bold. When only part of the selection is bold, toggling applies bold to the entire selection.
 
 # Italic {#italic}
 
@@ -12,7 +12,7 @@ Enable `Italic` to add emphasis to selected text. Connect your button to `toggle
 
 Select “Yurich” and click **{{copy:italic}}**. The selected word is stored as `<em>Yurich</em>`. Click the button again to remove the emphasis.
 
-`Mod+I` runs the same command. Loaded HTML may use `<i>`, which is normalized to `<em>` in output. Other marks on the same text can remain in place.
+At a caret, press `Mod+I` and type to add italic text. Press it again to continue typing without italics. Loaded HTML may use `<i>`, which is normalized to `<em>` in output. Other marks on the same text can remain in place.
 
 # Underline {#underline}
 
