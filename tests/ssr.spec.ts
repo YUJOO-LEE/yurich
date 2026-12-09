@@ -24,3 +24,13 @@ test('renders on the server without a DOM', () => {
   const markup = renderToString(createElement(App));
   expect(markup).toContain('aria-pressed="false"');
 });
+
+test('app-owned Markdown metadata does not enable the optional methods', () => {
+  const options = { extensions: [Bold], markdown: () => { throw new Error('App metadata was invoked'); } };
+  const AppWithMetadata = () => {
+    const editor = useEditor(options);
+    expect('getMarkdown' in editor).toBe(false);
+    return null;
+  };
+  renderToString(createElement(AppWithMetadata));
+});

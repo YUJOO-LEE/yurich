@@ -1,7 +1,7 @@
 import { prepareBackspaceLift } from './blocks';
-import { insertHTML, insertText } from './clipboard';
+import { insertFragment, insertText } from './clipboard';
 import { parseKeyEvent, resolveShortcut } from './keymap';
-import { sanitizeHTML } from './sanitize';
+import { parseHTML } from './sanitize';
 import type { Schema } from './schema';
 import { getRange } from './selection';
 import type { EditorInstance } from './types';
@@ -69,7 +69,7 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
       if (!range) return;
       if (html) {
         const schema = state.schema;
-        insertHTML(root, range, sanitizeHTML(html, schema), schema);
+        insertFragment(root, range, parseHTML(html, schema), schema);
       } else if (text) {
         insertText(root, range, text);
       }

@@ -1,3 +1,5 @@
+import type { Schema } from './schema';
+
 export type AttributeRule = (value: string | null, el: Element) => string | null;
 
 export type MarkSpec = {
@@ -33,6 +35,17 @@ export type Extension = {
 
 export type CommandFn = (editor: EditorInstance, value?: unknown) => void;
 
+export type MarkdownAdapter = {
+  createMarkdownMethods: (document: {
+    readonly ownerDocument: Document;
+    replace: (fragment: DocumentFragment, options?: ReplaceDocumentOptions) => void;
+    read: (serialize: (root: HTMLElement | null, schema: Schema) => string) => string;
+  }) => {
+    setMarkdown: (source: string, options?: ReplaceDocumentOptions) => void;
+    getMarkdown: () => string;
+  };
+};
+
 export type EditorOptions = {
   extensions: Extension[];
   initialValue?: string;
@@ -42,12 +55,19 @@ export type EditorOptions = {
   historyLimit?: number;
 };
 
+export type MarkdownEditorOptions = EditorOptions & {
+  /** Enables Markdown methods. Read when the editor is created. */
+  markdown: MarkdownAdapter;
+};
+
 export type EditorHistory = {
   undo: () => void;
   redo: () => void;
   canUndo: () => boolean;
   canRedo: () => boolean;
 };
+
+export type ReplaceDocumentOptions = { history?: boolean };
 
 export type EditorInstance = {
   /** The editable element. Null until the editor is first mounted. */
@@ -68,7 +88,7 @@ export type EditorInstance = {
   getHTML: () => string;
   getJSON: () => DocumentJSON;
   /** Replaces the whole document. `history: false` clears the undo history instead of adding a step. */
-  setHTML: (html: string, options?: { history?: boolean }) => void;
+  setHTML: (html: string, options?: ReplaceDocumentOptions) => void;
 
   /** Runs a DOM edit, then normalizes the document, records history and reports the change */
   change: (edit: () => void) => void;
@@ -85,6 +105,8 @@ export type EditorInstance = {
   setBlockStyle: (property: string, value: string) => void;
   getBlockStyle: (property: string) => string | null;
 };
+
+export type MarkdownEditorInstance = EditorInstance & ReturnType<MarkdownAdapter['createMarkdownMethods']>;
 
 export type DocumentJSON = {
   type: 'doc';

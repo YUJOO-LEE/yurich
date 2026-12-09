@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export const openHarness = async (page: Page): Promise<void> => {
-  await page.goto('/tests/harness/');
+export const openHarness = async (page: Page, path = '/tests/harness/'): Promise<void> => {
+  await page.goto(path);
   await page.waitForFunction(() => !!window.harness?.editors.a?.el);
 };
 

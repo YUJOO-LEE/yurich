@@ -69,7 +69,7 @@ const liftParts = <T>(
       retainRemainder();
       const moved = lift(part);
       output.append(...moved);
-      last = moved.at(-1) ?? last;
+      last = moved[moved.length - 1] ?? last;
     } else {
       remainder ??= container.cloneNode(false) as HTMLElement;
       remainder.append(...nodesOf(part));

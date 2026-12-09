@@ -22,7 +22,7 @@ import {
   CodeBlock,
   TextAlign,
 } from '../../src';
-import type { EditorInstance, Extension, DocumentJSON } from '../../src';
+import type { EditorInstance, MarkdownEditorOptions, Extension, DocumentJSON } from '../../src';
 import { Highlight, Callout, Mention } from './extensions';
 
 type Harness = {
@@ -90,16 +90,19 @@ function HistoryButtons({ editor }: { editor: EditorInstance }) {
   );
 }
 
-export function App() {
+export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'>>) {
   const [show, setShow] = useState(true);
+  const markdownOptions = markdown ? { markdown } : {};
 
   const a = useEditor({
+    ...markdownOptions,
     extensions,
     initialValue: '<p>Hello World</p>',
     onChange: html => window.harness.changes.a.push(html),
     onChangeJSON: json => window.harness.jsonChanges.push(json),
   });
   const b = useEditor({
+    ...markdownOptions,
     extensions: [Bold],
     initialValue: '<p>second editor</p>',
     onChange: html => window.harness.changes.b.push(html),

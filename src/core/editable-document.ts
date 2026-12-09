@@ -1,6 +1,6 @@
 import { topLevelChild } from './dom';
 import { normalize } from './normalize';
-import { sanitizeHTML, sanitizeNodes } from './sanitize';
+import { parseHTML, sanitizeFragment, sanitizeNodes } from './sanitize';
 import type { Schema } from './schema';
 import { nodeToJSON } from './serialize';
 import type { DocumentJSON, NodeJSON } from './types';
@@ -46,8 +46,10 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     mutated = false;
   };
 
-  const replaceHTML = (html: string, schema: Schema): void => {
-    root.innerHTML = sanitizeHTML(html, schema);
+  const replace = (source: string | DocumentFragment, schema: Schema): void => {
+    const fragment = typeof source === 'string' ? parseHTML(source, schema) : sanitizeFragment(source.childNodes, schema);
+    root.textContent = '';
+    root.appendChild(fragment);
   };
 
   return {
@@ -64,7 +66,8 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       clearChanges();
       return true;
     },
-    discardChanges(): void {
+    normalizeDocument(schema: Schema): void {
+      normalize(root, schema, Array.from(root.childNodes));
       observer.takeRecords();
       clearChanges();
     },
@@ -84,11 +87,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
         content: Array.from(root.children).flatMap(child => (cached(child).json ??= nodeToJSON(child, schema))),
       };
     },
-    replaceHTML,
-    loadHTML(html: string, schema: Schema): void {
-      replaceHTML(html, schema);
-      normalize(root, schema, Array.from(root.childNodes));
-    },
+    replace,
     replaceBlocks(previous: string[], next: string[], schema: Schema): void {
       let start = 0;
       while (start < previous.length && start < next.length && previous[start] === next[start]) start++;
@@ -100,10 +99,9 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       }
 
       const nodes = Array.from(root.children);
-      const template = root.ownerDocument.createElement('template');
-      template.innerHTML = sanitizeHTML(next.slice(start, newEnd).join(''), schema);
+      const fragment = parseHTML(next.slice(start, newEnd).join(''), schema);
       nodes.slice(start, oldEnd).forEach(node => node.remove());
-      root.insertBefore(template.content, nodes[oldEnd] ?? null);
+      root.insertBefore(fragment, nodes[oldEnd] ?? null);
 
       collect(observer.takeRecords());
       clearChanges();

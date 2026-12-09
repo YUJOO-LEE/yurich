@@ -41,6 +41,56 @@ test('redo works with Shift and with an uppercase key', async ({ page }) => {
   await expectHTML(page, '<p>abcX</p>');
 });
 
+test('a failed restore keeps both history entries available for retry', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    let rejected: string | null = null;
+    editor.setOptions({ extensions: [{
+      name: 'test-mark',
+      marks: [{ tag: 'strong', type: 'bold', attrs: {
+        title(value) {
+          if (rejected && value === rejected) throw new Error('Attribute validation failed');
+          return value;
+        },
+      } }],
+    }] });
+    const first = '<p><strong title="first">first</strong></p>';
+    const middle = '<p>middle</p>';
+    const last = '<p><strong title="last">last</strong></p>';
+    editor.setHTML(first, { history: false });
+    editor.setHTML(middle);
+    editor.setHTML(last);
+    editor.history.undo();
+
+    const rejectRestore = (action: 'undo' | 'redo', title: string) => {
+      rejected = title;
+      let failed = false;
+      try {
+        editor.history[action]();
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'Attribute validation failed') throw error;
+        failed = true;
+      }
+      rejected = null;
+      return { failed, html: editor.getHTML(), canUndo: editor.history.canUndo(), canRedo: editor.history.canRedo() };
+    };
+
+    const failedUndo = rejectRestore('undo', 'first');
+    editor.history.undo();
+    const afterRetryUndo = editor.getHTML();
+    editor.history.redo();
+    const failedRedo = rejectRestore('redo', 'last');
+    editor.history.redo();
+    return { failedUndo, failedRedo, afterRetryUndo, afterRetryRedo: editor.getHTML() };
+  });
+
+  const unchanged = { failed: true, html: '<p>middle</p>', canUndo: true, canRedo: true };
+  expect(result.failedUndo).toEqual(unchanged);
+  expect(result.failedRedo).toEqual(unchanged);
+  expect(result.afterRetryUndo).toBe('<p><strong title="first">first</strong></p>');
+  expect(result.afterRetryRedo).toBe('<p><strong title="last">last</strong></p>');
+});
+
 test('undoing Backspace returns the caret to the empty list item', async ({ page }) => {
   await setContent(page, '<ul><li>one</li></ul>');
   await caret(page, 'one');

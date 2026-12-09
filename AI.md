@@ -16,7 +16,7 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 
 - `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.
 - Use `onChange(html)` for a preview or deferred persistence outside the editor. Keep that state outside `EditorContent` and avoid calling `setHTML` in the change callback. Replacing the document on each input can interrupt typing and IME composition.
-- Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML when the same document needs to reopen in Yurich. The public loading API accepts HTML.
+- Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML to preserve editor-specific formatting when reopening a document. To enable `editor.setMarkdown()` and `editor.getMarkdown()`, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor()`. Call `setMarkdown()` in the browser. Check the supported formatting in the README before choosing Markdown as the storage format.
 
 ## Verify the flow
 

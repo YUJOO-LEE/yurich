@@ -46,12 +46,8 @@ const insertBlocks = (root: HTMLElement, range: Range, fragment: DocumentFragmen
   collapseToEnd(last);
 };
 
-// `html` must already be sanitized
-export const insertHTML = (root: HTMLElement, range: Range, html: string, schema: Schema): void => {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  const fragment = template.content;
-
+// The fragment must already be sanitized.
+export const insertFragment = (root: HTMLElement, range: Range, fragment: DocumentFragment, schema: Schema): void => {
   // A single copied paragraph is meant to join the current line, not split it
   const only = fragment.childNodes.length === 1 ? fragment.firstChild : null;
   if (only instanceof HTMLElement && only.localName === 'p' && !only.querySelector(schema.blockSelector)) {

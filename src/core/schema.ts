@@ -1,5 +1,5 @@
 import type { BlockSpec, Extension, MarkSpec } from './types';
-import { canEmitTag, isDroppedTag, isTagName } from './html-policy';
+import { canEmitTag, isDroppedTag, isTagName, validatedMarkAttributes } from './html-policy';
 
 export type Schema = {
   /** Keyed by tag and by alias */
@@ -7,6 +7,8 @@ export type Schema = {
   blocks: ReadonlyMap<string, BlockSpec>;
   blockStyles: ReadonlyMap<string, ReadonlySet<string>>;
   blockSelector: string;
+  readonly isDroppedTag: typeof isDroppedTag;
+  readonly markAttributes: typeof validatedMarkAttributes;
 };
 
 // The browser starts lines as <div> in some cases; both are the paragraph every editor has
@@ -33,7 +35,10 @@ export const createSchema = (extensions: Extension[]): Schema => {
     }
   }
 
-  return { marks, blocks, blockStyles, blockSelector: Array.from(blocks.keys()).join(',') };
+  return {
+    marks, blocks, blockStyles, blockSelector: Array.from(blocks.keys()).join(','),
+    isDroppedTag, markAttributes: validatedMarkAttributes,
+  };
 };
 
 export const isBlock = (node: Node, schema: Schema): node is HTMLElement =>

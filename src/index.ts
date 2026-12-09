@@ -20,6 +20,8 @@ export type {
   EditorInstance,
   EditorHistory,
   EditorOptions,
+  MarkdownEditorOptions,
+  MarkdownEditorInstance,
   DocumentJSON,
   NodeJSON,
   MarkJSON,

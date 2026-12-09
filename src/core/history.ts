@@ -7,7 +7,7 @@ type HistoryEntry = {
   after: SelectionPath | null;
 };
 
-export type HistoryTarget = { blocks: string[]; selection: SelectionPath | null };
+type HistoryTarget = { blocks: string[]; selection: SelectionPath | null };
 
 const GROUP_INTERVAL = 300;
 
@@ -55,20 +55,24 @@ export const createHistory = (limit: number) => {
       timer = setTimeout(commit, GROUP_INTERVAL);
     },
 
-    undo(): HistoryTarget | null {
+    undo(restore: (blocks: string[]) => void): HistoryTarget | null {
       commit();
-      const previous = undoStack.pop();
+      const previous = undoStack[undoStack.length - 1];
       if (!previous) return null;
       const undone = current;
+      restore(previous.blocks);
+      undoStack.pop();
       redoStack.push(undone);
       current = previous;
       return { blocks: previous.blocks, selection: undone.before };
     },
 
-    redo(): HistoryTarget | null {
+    redo(restore: (blocks: string[]) => void): HistoryTarget | null {
       commit();
-      const next = redoStack.pop();
+      const next = redoStack[redoStack.length - 1];
       if (!next) return null;
+      restore(next.blocks);
+      redoStack.pop();
       undoStack.push(current);
       current = next;
       return { blocks: next.blocks, selection: next.after };

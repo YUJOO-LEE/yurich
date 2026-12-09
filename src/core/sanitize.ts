@@ -1,5 +1,4 @@
 import type { Schema } from './schema';
-import { isDroppedTag, validatedMarkAttributes } from './html-policy';
 
 // Tags that start a new line in HTML. Outside the schema they still mark where a line ends.
 const HTML_BLOCK_SELECTOR = [
@@ -17,8 +16,9 @@ export const readFormChildren = (form: HTMLFormElement): Node[] => {
 };
 
 export const sanitizeStyle = (style: string | null, schema: Schema): string => {
+  if (!style || !schema.blockStyles.size) return '';
   const kept: string[] = [];
-  for (const declaration of (style ?? '').split(';')) {
+  for (const declaration of style.split(';')) {
     const colon = declaration.indexOf(':');
     if (colon === -1) continue;
     const property = declaration.slice(0, colon).trim().toLowerCase();
@@ -28,66 +28,63 @@ export const sanitizeStyle = (style: string | null, schema: Schema): string => {
   return kept.join('; ');
 };
 
-let outputDoc: Document | null = null;
+let outputDocument: Document | undefined;
+const getOutputDocument = (): Document => outputDocument ??= document.implementation.createHTMLDocument('');
 
-const cleanChildren = (children: Iterable<Node>, parent: Node, schema: Schema): void => {
-  for (const child of children) {
-    const cleaned = cleanNode(child, schema);
-    if (cleaned) parent.appendChild(cleaned);
-  }
-};
+const cleanChildren = (nodes: Iterable<Node>, parent: Element | DocumentFragment, schema: Schema): void => {
+  const doc = parent.ownerDocument;
+  for (const node of nodes) {
+    if (node instanceof HTMLFormElement) {
+      cleanChildren(readFormChildren(node), parent, schema);
+      continue;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      parent.appendChild(doc.createTextNode(node.textContent ?? ''));
+      continue;
+    }
+    if (!(node instanceof Element) || schema.isDroppedTag(node.localName)) continue;
+    const tag = node.localName;
+    if (tag === 'br') {
+      parent.appendChild(doc.createElement('br'));
+      continue;
+    }
 
-const cleanNode = (node: Node, schema: Schema): Node | null => {
-  const doc = outputDoc!;
-  const fragment = (children: Iterable<Node>): DocumentFragment => {
-    const result = doc.createDocumentFragment();
-    cleanChildren(children, result, schema);
-    return result;
-  };
+    const mark = schema.marks.get(tag);
+    if (mark) {
+      const el = doc.createElement(mark.tag);
+      for (const [name, value] of schema.markAttributes(node, mark)) el.setAttribute(name, value);
+      cleanChildren(node.childNodes, el, schema);
+      parent.appendChild(el);
+      continue;
+    }
 
-  if (node instanceof HTMLFormElement) return fragment(readFormChildren(node));
-  if (node.nodeType === Node.TEXT_NODE) return doc.createTextNode(node.textContent ?? '');
-  if (!(node instanceof Element)) return null;
+    const block = schema.blocks.get(tag);
+    const blockLike = block || node.matches(HTML_BLOCK_SELECTOR);
+    // A paragraph cannot contain blocks. Unknown containers only preserve a line around inline content.
+    if (!blockLike || ((!block || block.tag === 'p') && node.querySelector(HTML_BLOCK_SELECTOR))) {
+      cleanChildren(node.childNodes, parent, schema);
+      continue;
+    }
 
-  const tag = node.localName;
-  if (isDroppedTag(tag)) return null;
-  if (tag === 'br') return doc.createElement('br');
-
-  const mark = schema.marks.get(tag);
-  if (mark) {
-    const el = doc.createElement(mark.tag);
-    for (const [name, value] of validatedMarkAttributes(node, mark)) el.setAttribute(name, value);
-    cleanChildren(node.childNodes, el, schema);
-    return el;
-  }
-
-  const isHtmlBlock = node.matches(HTML_BLOCK_SELECTOR);
-  const holdsBlocks = node.querySelector(HTML_BLOCK_SELECTOR) !== null;
-  const block = schema.blocks.get(tag);
-
-  // A paragraph cannot contain blocks, and an unknown container is only a wrapper around them
-  if ((block?.tag === 'p' || (!block && isHtmlBlock)) && holdsBlocks) return fragment(node.childNodes);
-
-  if (block || isHtmlBlock) {
     const el = doc.createElement(block?.tag ?? 'p');
     const style = sanitizeStyle(node.getAttribute('style'), schema);
     if (style) el.setAttribute('style', style);
     cleanChildren(node.childNodes, el, schema);
-    return block || el.childNodes.length > 0 ? el : null;
+    if (block || el.hasChildNodes()) parent.appendChild(el);
   }
-
-  return fragment(node.childNodes);
 };
 
 export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => {
-  outputDoc ??= document.implementation.createHTMLDocument('');
-  const container = outputDoc.createElement('div');
+  const container = getOutputDocument().createElement('div');
   cleanChildren(nodes, container, schema);
   return container.innerHTML;
 };
 
-export const sanitizeHTML = (html: string, schema: Schema): string => {
-  if (!html) return '';
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  return sanitizeNodes(parsed.body.childNodes, schema);
+export const sanitizeFragment = (nodes: Iterable<Node>, schema: Schema): DocumentFragment => {
+  const fragment = getOutputDocument().createDocumentFragment();
+  cleanChildren(nodes, fragment, schema);
+  return fragment;
 };
+
+export const parseHTML = (html: string, schema: Schema): DocumentFragment =>
+  sanitizeFragment(html ? new DOMParser().parseFromString(html, 'text/html').body.childNodes : [], schema);

@@ -2,7 +2,6 @@ import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
 import { createSchema } from './schema';
 import { readFormChildren, sanitizeNodes, sanitizeStyle } from './sanitize';
-import { isDroppedTag, validatedMarkAttributes } from './html-policy';
 
 const camelCase = (property: string): string =>
   property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
@@ -24,13 +23,13 @@ const parseNode = (node: Node, marks: MarkJSON[], schema: Schema, isRoot = false
   if (!(node instanceof Element)) return [];
 
   const tag = node.localName;
-  if (isDroppedTag(tag)) return [];
+  if (schema.isDroppedTag(tag)) return [];
   if (tag === 'br') return isRoot ? [] : text('\n');
 
   const markSpec = schema.marks.get(tag);
   if (markSpec) {
     const mark: MarkJSON = { type: markSpec.type };
-    const attrs = Object.fromEntries(validatedMarkAttributes(node, markSpec));
+    const attrs = Object.fromEntries(schema.markAttributes(node, markSpec));
     if (Object.keys(attrs).length > 0) mark.attrs = attrs;
     return children(node.childNodes, [...marks, mark]);
   }

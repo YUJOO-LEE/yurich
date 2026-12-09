@@ -136,6 +136,7 @@ Creates an editor instance that lives as long as the component.
 | `onChangeJSON` | `(json: DocumentJSON) => void` | `undefined` | Called when the content changes (JSON) |
 | `sanitize` | `boolean` | `true` | Sanitize the output of `getHTML()` and `onChange`. Read once. |
 | `historyLimit` | `number` | `100` | Max undo steps. Read once. |
+| `markdown` | `MarkdownAdapter` | `undefined` | Enable the [Markdown methods](#markdown). Read once. |
 
 `onChange` and `onChangeJSON` are called at most once per animation frame. Loading HTML with `setHTML(html, { history: false })` can call them even when the HTML is unchanged.
 
@@ -264,6 +265,26 @@ A line break inside a block is a text node `"\n"`.
 
 `getJSON()` reuses the nodes of blocks that did not change between calls. Treat the result as immutable.
 
+### Markdown
+
+Pass `Markdown` from `yurich/markdown` to `useEditor()` to enable `editor.setMarkdown()` and `editor.getMarkdown()`.
+
+```ts
+import { Bold, Heading, useEditor } from 'yurich';
+import { Markdown } from 'yurich/markdown';
+
+const editor = useEditor({ extensions: [Heading, Bold], markdown: Markdown });
+
+// In the browser, after EditorContent mounts:
+editor.setMarkdown('## Notes\n\n**Hello**', { history: false });
+editor.getHTML(); // '<h2>Notes</h2><p><strong>Hello</strong></p>'
+editor.getMarkdown(); // '## Notes\n\n**Hello**'
+```
+
+`setMarkdown()` replaces the document through Yurich’s schema and adds one undo step by default. In the browser, calling it before `EditorContent` mounts sets the initial document. `getMarkdown()` writes Markdown directly from the editable DOM and returns an empty string before the first mount. The Markdown lexer ships in the optional entry.
+
+Supported formatting includes headings, bold, italics, strikethrough, links, inline and fenced code, line breaks, blockquotes, and nested lists. Raw HTML and tables import as text, images import as their alt text, and task indicators import as text. Export normalizes the Markdown syntax. List start numbers, fenced-code language labels, alignment, underline, and custom formats can lose their formatting during conversion. Store HTML when you need to preserve editor-specific formatting.
+
 ## Custom Extensions
 
 A toggled inline format or block type is one call:
@@ -345,11 +366,13 @@ After every change — typing, paste, a command, or your own edit of `editor.el`
 
 Typing is grouped: keystrokes less than 300ms apart are one undo step. A command or a paste is always a step of its own. Undo and redo restore the selection along with the content.
 
-Restored content goes through the sanitizer.
+Restored content goes through the sanitizer. History advances after the replacement has been parsed, validated, and applied.
 
 ## Security
 
 HTML enters the document in four places — `initialValue`, `setHTML`, paste, and undo/redo — and all of them go through the sanitizer. `getHTML()` and `onChange` sanitize again on the way out.
+
+Markdown import goes through the same schema and URL checks. Raw HTML is kept as text, and Markdown images become their alt text without loading the image source.
 
 The sanitizer rebuilds the content from the schema instead of removing what looks dangerous:
 
@@ -362,6 +385,8 @@ The sanitizer rebuilds the content from the schema instead of removing what look
 
 `sanitize: false` makes `getHTML()` and `onChange` return the DOM as it is. Sanitize on the server if you use it.
 
+A CSP that enforces Trusted Types without a default policy blocks the browser parsing calls used for HTML input, history restoration, and Markdown character references.
+
 ## Browser Support
 
 | Browser | Version |
@@ -370,6 +395,8 @@ The sanitizer rebuilds the content from the schema instead of removing what look
 | Firefox | 79+ |
 | Safari | 14+ |
 | Edge | 85+ |
+
+The optional `yurich/markdown` entry also requires `Array.prototype.at()` and `Object.hasOwn()`, which Chrome and Edge 85 do not provide.
 
 ## Development
 

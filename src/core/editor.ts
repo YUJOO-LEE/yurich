@@ -1,6 +1,8 @@
-import type { DocumentJSON, EditorInstance, EditorOptions, MarkSpec } from './types';
+import type {
+  DocumentJSON, EditorInstance, EditorOptions, MarkdownEditorInstance, MarkdownEditorOptions, MarkSpec, ReplaceDocumentOptions,
+} from './types';
 import { createSchema } from './schema';
-import { createHistory, type HistoryTarget } from './history';
+import { createHistory } from './history';
 import { getRange, restoreSelection, saveSelection, type SelectionPath } from './selection';
 import { applyMark, removeMark, toggleMark } from './marks';
 import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
@@ -12,13 +14,16 @@ import { createTypingMarks } from './typing-marks';
 const sameBlocks = (a: string[], b: string[]): boolean =>
   a.length === b.length && a.every((block, index) => block === b[index]);
 
-export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
+export function createEditor(options: MarkdownEditorOptions): MarkdownEditorInstance;
+export function createEditor(options: EditorOptions): EditorInstance;
+export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptions): EditorInstance {
   let options = initialOptions;
   let schema = createSchema(options.extensions);
   const history = createHistory(options.historyLimit ?? 100);
   const typingMarks = createTypingMarks();
 
   let content: EditableDocument | null = null;
+  let initialDocument: string | DocumentFragment | undefined = options.initialValue;
   let composing = false;
   let changeDepth = 0;
   let revision = 0;
@@ -57,13 +62,16 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     notify();
   };
 
-  const apply = (target: HistoryTarget | null): void => {
-    if (!target || !content) return;
+  const restoreHistory = (direction: 'undo' | 'redo'): void => {
+    const editable = content;
+    if (!editable) return;
+    flush();
+    const target = history[direction](blocks => editable.replaceBlocks(recordedBlocks, blocks, schema));
+    if (!target) return;
     typingMarks.clear();
-    const { root } = content;
+    const { root } = editable;
     const { blocks } = target;
-    content.replaceBlocks(recordedBlocks, blocks, schema);
-    recordedBlocks = content.rawBlocks();
+    recordedBlocks = editable.rawBlocks();
 
     restoreSelection(root, target.selection, sameBlocks(recordedBlocks, blocks) ? undefined : blocks.join(''));
     lastSelection = saveSelection(root);
@@ -87,11 +95,35 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     };
   })();
 
-  const load = (editable: EditableDocument, html: string): void => {
-    editable.loadHTML(html, schema);
+  const resetDocumentState = (editable: EditableDocument): void => {
+    editable.normalizeDocument(schema);
     recordedBlocks = editable.rawBlocks();
     history.reset(recordedBlocks);
     lastSelection = null;
+  };
+
+  const replace = (source: string | DocumentFragment, { history: keepHistory = true }: ReplaceDocumentOptions = {}): void => {
+    if (!content) {
+      initialDocument = typeof source === 'string' ? source : source.cloneNode(true) as DocumentFragment;
+      return;
+    }
+
+    flush();
+    content.replace(source, schema);
+    typingMarks.clear();
+    if (keepHistory) {
+      flush();
+      return;
+    }
+
+    resetDocumentState(content);
+    notify();
+    scheduleChange();
+  };
+
+  const readContent = (): EditableDocument | null => {
+    flush();
+    return content;
   };
 
   const createDocument = (): EditableDocument => {
@@ -102,7 +134,9 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     el.tabIndex = 0;
 
     const editable = createEditableDocument(el, () => flush('typing'));
-    load(editable, options.initialValue ?? '');
+    editable.replace(initialDocument ?? '', schema);
+    resetDocumentState(editable);
+    initialDocument = undefined;
     bindEditorEvents(el, editor, {
       get schema() { return schema; },
       get composing() { return composing; },
@@ -161,14 +195,8 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     history: {
-      undo: () => {
-        flush();
-        apply(history.undo());
-      },
-      redo: () => {
-        flush();
-        apply(history.redo());
-      },
+      undo: () => restoreHistory('undo'),
+      redo: () => restoreHistory('redo'),
       canUndo: () => history.canUndo(),
       canRedo: () => history.canRedo(),
     },
@@ -200,6 +228,7 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
           next.extensions.some((ext, index) => ext !== options.extensions[index]));
 
       options = { ...options, ...next };
+      if (!content && 'initialValue' in next) initialDocument = next.initialValue;
       if (extensionsChanged) {
         typingMarks.clear();
         schema = createSchema(options.extensions);
@@ -234,36 +263,14 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
 
     getHTML() {
-      if (!content) return '';
-      flush();
-      return content.getHTML(schema, options.sanitize !== false);
+      return readContent()?.getHTML(schema, options.sanitize !== false) ?? '';
     },
 
     getJSON(): DocumentJSON {
-      if (!content) return { type: 'doc', content: [] };
-      flush();
-      return content.getJSON(schema);
+      return readContent()?.getJSON(schema) ?? { type: 'doc', content: [] };
     },
 
-    setHTML(html, { history: keepHistory = true } = {}) {
-      if (!content) {
-        options = { ...options, initialValue: html };
-        return;
-      }
-
-      flush();
-      typingMarks.clear();
-      if (keepHistory) {
-        content.replaceHTML(html, schema);
-        flush();
-        return;
-      }
-
-      load(content, html);
-      content.discardChanges();
-      notify();
-      scheduleChange();
-    },
+    setHTML: replace,
 
     change(run) {
       if (!content || composing) return;
@@ -330,5 +337,17 @@ export const createEditor = (initialOptions: EditorOptions): EditorInstance => {
     },
   };
 
-  return editor;
-};
+  const markdown = 'markdown' in initialOptions ? initialOptions.markdown : undefined;
+  if (typeof markdown?.createMarkdownMethods !== 'function') return editor;
+
+  return Object.assign(editor, markdown.createMarkdownMethods({
+    get ownerDocument() {
+      return content?.root.ownerDocument ?? document;
+    },
+    replace,
+    read(serialize) {
+      const current = readContent();
+      return serialize(current?.root ?? null, schema);
+    },
+  }));
+}

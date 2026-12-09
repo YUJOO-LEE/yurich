@@ -2,6 +2,7 @@
 
 <!-- example:api-options -->
 ```ts
+declare function useEditor(options: MarkdownEditorOptions): MarkdownEditorInstance;
 declare function useEditor(options: EditorOptions): EditorInstance;
 
 type EditorOptions = {
@@ -12,6 +13,8 @@ type EditorOptions = {
   sanitize?: boolean;
   historyLimit?: number;
 };
+
+type MarkdownEditorOptions = EditorOptions & { markdown: MarkdownAdapter };
 ```
 
 `extensions` is required. `initialValue` is the starting HTML and is read once. The default `historyLimit` is 100 undo steps. `sanitize` defaults to `true` and controls HTML from `getHTML()` and `onChange`.
