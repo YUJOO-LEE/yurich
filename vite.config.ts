@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 import { copyFileSync } from 'fs'
 import dts from 'vite-plugin-dts'
+import { bundleBudget } from './scripts/bundle-budget.ts'
 
 const entry = {
   index: resolve(import.meta.dirname, 'src/index.ts'),
@@ -20,7 +21,7 @@ export default defineConfig({
           copyFileSync(resolve(import.meta.dirname, `dist/${name}.d.ts`), resolve(import.meta.dirname, `dist/${name}.d.cts`));
         }
       },
-    })],
+    }), bundleBudget()],
   build: {
     license: { fileName: 'THIRD-PARTY-LICENSES.md' },
     target: ['chrome107', 'edge107', 'firefox104', 'safari16'],

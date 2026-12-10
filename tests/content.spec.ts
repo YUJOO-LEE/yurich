@@ -20,10 +20,12 @@ test('the editor mounts, replaces HTML, and lifts quotes with Chrome 85 DOM APIs
     const { Blockquote } = await import(extensionsEntry) as typeof import('../src/extensions/blocks');
     const host = document.body.appendChild(document.createElement('div'));
     const editor = createEditor({ extensions: [Blockquote], initialValue: '<p>initial</p>' });
-    const replaceChildren = Object.getOwnPropertyDescriptor(Element.prototype, 'replaceChildren');
-    const at = Object.getOwnPropertyDescriptor(Array.prototype, 'at');
-    Reflect.deleteProperty(Element.prototype, 'replaceChildren');
-    Reflect.deleteProperty(Array.prototype, 'at');
+    const modernAPIs = [
+      [Element.prototype, 'replaceChildren'], [Array.prototype, 'at'],
+      [Document, 'parseHTML'], [Element.prototype, 'setHTML'],
+    ] as const;
+    const descriptors = modernAPIs.map(([target, key]) => Object.getOwnPropertyDescriptor(target, key));
+    for (const [target, key] of modernAPIs) Reflect.deleteProperty(target, key);
     try {
       editor.mount(host);
       const initial = editor.getHTML();
@@ -37,8 +39,10 @@ test('the editor mounts, replaces HTML, and lifts quotes with Chrome 85 DOM APIs
       editor.execute('toggleBlockquote');
       return { initial, replacement, restored, lifted: editor.getHTML() };
     } finally {
-      if (replaceChildren) Object.defineProperty(Element.prototype, 'replaceChildren', replaceChildren);
-      if (at) Object.defineProperty(Array.prototype, 'at', at);
+      modernAPIs.forEach(([target, key], index) => {
+        const descriptor = descriptors[index];
+        if (descriptor) Object.defineProperty(target, key, descriptor);
+      });
       editor.unmount();
       editor.destroy();
       host.remove();

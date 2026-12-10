@@ -1,3 +1,5 @@
+import { parseHTMLTemplate } from './html-parser';
+
 /** DOM boundary in the recorded document, including element offsets beside a line break. */
 type Position = [path: number[], offset: number];
 
@@ -137,11 +139,10 @@ export const restoreSelection = (root: HTMLElement, path: SelectionPath | null, 
     return;
   }
   if (originalHTML !== undefined) {
-    const original = root.ownerDocument.createElement('template');
-    original.innerHTML = originalHTML;
-    if (!sameChildren(original.content, root)) {
-      const anchor = remapPosition(original.content, root, path.anchor);
-      const focus = path.focus === path.anchor ? anchor : remapPosition(original.content, root, path.focus);
+    const original = parseHTMLTemplate(root.ownerDocument, originalHTML);
+    if (!sameChildren(original, root)) {
+      const anchor = remapPosition(original, root, path.anchor);
+      const focus = path.focus === path.anchor ? anchor : remapPosition(original, root, path.focus);
       sel.setBaseAndExtent(...anchor, ...focus);
       return;
     }

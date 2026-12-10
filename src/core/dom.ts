@@ -14,6 +14,14 @@ export const unwrap = (el: Element): void => {
   el.replaceWith(...el.childNodes);
 };
 
+export const readChildren = (element: Element): NodeListOf<ChildNode> => {
+  if (!(element instanceof HTMLFormElement)) return element.childNodes;
+  // Named controls can shadow DOM properties on a form.
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.cloneContents().childNodes;
+};
+
 export const topLevelChild = (root: Node, node: Node): Node | null => {
   let child: Node | null = node;
   while (child && child !== root && child.parentNode !== root) child = child.parentNode;

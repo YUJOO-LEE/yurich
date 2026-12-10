@@ -1,7 +1,34 @@
 import { test, expect } from '@playwright/test';
+import type { EditorInstance } from '../src';
 import { openHarness, setContent, select, caret, execute, expectHTML, getHTML, getJSON, paste } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
+
+test('command dispatch only uses entries declared by extensions', async ({ page }) => {
+  await setContent(page, '<p><strong>text</strong></p>');
+  await caret(page, 'text');
+  expect(await page.evaluate(() => window.harness.editors.a.isActive('toString'))).toBe(false);
+  await expect(page.evaluate(() => window.harness.editors.a.execute('toString')))
+    .rejects.toThrow('Command not found: toString');
+
+  const active = await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setOptions({ extensions: [
+      ...editor.extensions,
+      { name: 'toString', isActive: () => false },
+      {
+        name: 'example-command',
+        commands: { toString: (editor: EditorInstance) => editor.setHTML('<p>declared command</p>') },
+        isActive: () => true,
+      },
+    ] });
+    const active = editor.isActive('toString');
+    editor.execute('toString');
+    return active;
+  });
+  expect(active).toBe(true);
+  await expectHTML(page, '<p>declared command</p>');
+});
 
 test('a block made with block() toggles and is kept in the output', async ({ page }) => {
   await setContent(page, '<p>note</p>');

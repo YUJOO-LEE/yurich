@@ -91,6 +91,29 @@ test('a failed restore keeps both history entries available for retry', async ({
   expect(result.afterRetryRedo).toBe('<p><strong title="last">last</strong></p>');
 });
 
+test('undo and redo of a removed block keep its neighboring DOM nodes', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setHTML('<p>first</p><p>middle</p><p>last</p>', { history: false });
+    const root = editor.el!;
+    const [first, middle, last] = root.children;
+    editor.change(() => middle.remove());
+
+    return (['undo', 'redo'] as const).map(direction => {
+      editor.history[direction]();
+      return {
+        html: editor.getHTML(),
+        sameNeighbors: root.firstElementChild === first && root.lastElementChild === last,
+      };
+    });
+  });
+
+  expect(result).toEqual([
+    { html: '<p>first</p><p>middle</p><p>last</p>', sameNeighbors: true },
+    { html: '<p>first</p><p>last</p>', sameNeighbors: true },
+  ]);
+});
+
 test('undoing Backspace returns the caret to the empty list item', async ({ page }) => {
   await setContent(page, '<ul><li>one</li></ul>');
   await caret(page, 'one');

@@ -24,6 +24,15 @@ test('toggling the list off with every item selected removes the list', async ({
   await expectHTML(page, '<p>one</p><p>two</p>');
 });
 
+test('emptying the middle list merges its adjacent lists', async ({ page }) => {
+  await setContent(page, '<ul><li>first</li></ul><ol><li>remove</li></ol><ul><li>last</li></ul>');
+  await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.change(() => editor.el!.querySelector('ol li')!.remove());
+  });
+  await expectHTML(page, '<ul><li>first</li><li>last</li></ul>');
+});
+
 test('toggling several nested items outdents them together and keeps the remaining inner items in order', async ({ page }) => {
   await setContent(page, '<ul><li>parent<ol><li>alpha</li><li>beta</li><li>gamma</li><li>delta</li></ol>tail</li><li>sibling</li></ul>');
   await select(page, 'alpha', 'gamma');

@@ -1,6 +1,7 @@
 import { prepareBackspaceLift } from './blocks';
 import { insertFragment, insertText } from './clipboard';
-import { parseKeyEvent, resolveShortcut } from './keymap';
+import { resolveShortcut } from './commands';
+import { parseKeyEvent } from './keymap';
 import { parseHTML } from './sanitize';
 import type { Schema } from './schema';
 import { getRange } from './selection';

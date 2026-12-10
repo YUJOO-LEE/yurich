@@ -18,11 +18,15 @@ export const createHistory = (limit: number) => {
   let pending: HistoryEntry | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  const commit = (): void => {
+  const cancelTimer = (): void => {
     if (timer !== null) {
       clearTimeout(timer);
       timer = null;
     }
+  };
+
+  const commit = (): void => {
+    cancelTimer();
     if (!pending) return;
 
     undoStack.push(current);
@@ -32,10 +36,27 @@ export const createHistory = (limit: number) => {
     redoStack = [];
   };
 
+  const step = (direction: 'undo' | 'redo', restore: (blocks: string[]) => void): HistoryTarget | null => {
+    commit();
+    const undoing = direction === 'undo';
+    const from = undoing ? undoStack : redoStack;
+    const to = undoing ? redoStack : undoStack;
+    const next = from[from.length - 1];
+    if (!next) return null;
+
+    const previous = current;
+    restore(next.blocks);
+    from.pop();
+    to.push(previous);
+    current = next;
+    return { blocks: next.blocks, selection: undoing ? previous.before : next.after };
+  };
+
   return {
     finishTyping: commit,
 
     reset(blocks: string[]): void {
+      cancelTimer();
       undoStack = [];
       redoStack = [];
       pending = null;
@@ -51,41 +72,16 @@ export const createHistory = (limit: number) => {
         return;
       }
       pending = pending ? { ...entry, before: pending.before } : entry;
-      if (timer !== null) clearTimeout(timer);
+      cancelTimer();
       timer = setTimeout(commit, GROUP_INTERVAL);
     },
 
-    undo(restore: (blocks: string[]) => void): HistoryTarget | null {
-      commit();
-      const previous = undoStack[undoStack.length - 1];
-      if (!previous) return null;
-      const undone = current;
-      restore(previous.blocks);
-      undoStack.pop();
-      redoStack.push(undone);
-      current = previous;
-      return { blocks: previous.blocks, selection: undone.before };
-    },
-
-    redo(restore: (blocks: string[]) => void): HistoryTarget | null {
-      commit();
-      const next = redoStack[redoStack.length - 1];
-      if (!next) return null;
-      restore(next.blocks);
-      redoStack.pop();
-      undoStack.push(current);
-      current = next;
-      return { blocks: next.blocks, selection: next.after };
-    },
+    undo: (restore: (blocks: string[]) => void) => step('undo', restore),
+    redo: (restore: (blocks: string[]) => void) => step('redo', restore),
 
     canUndo: (): boolean => undoStack.length > 0 || pending !== null,
     canRedo: (): boolean => redoStack.length > 0 && pending === null,
 
-    cancelTimer(): void {
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
-    },
+    cancelTimer,
   };
 };

@@ -1,15 +1,17 @@
 import { Lexer, type MarkedToken, type Token } from 'marked';
 
 const entity = /&(?:#[0-9]+|#x[\da-f]+|[a-z][a-z\d]*);/gi;
+type EntityDecoder = HTMLTextAreaElement & { setHTML?(html: string): void };
 
 export function parseMarkdown(markdown: string, document: Document): DocumentFragment {
   const fragment = document.createElement('template').content;
   const inert = fragment.ownerDocument;
-  let decoder: HTMLTextAreaElement | undefined;
+  let decoder: EntityDecoder | undefined;
 
   const decode = (value: string): string => value.replace(entity, reference => {
     decoder ??= inert.createElement('textarea');
-    decoder.innerHTML = reference;
+    if (decoder.setHTML) decoder.setHTML(reference);
+    else decoder.innerHTML = reference;
     return decoder.textContent ?? '';
   });
 

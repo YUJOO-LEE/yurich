@@ -11,6 +11,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
   let cache = new WeakMap<Node, BlockCache>();
   const dirty = new Set<Node>();
   let mutated = false;
+  let rootChanged = false;
 
   const cached = (node: Node): BlockCache => {
     let entry = cache.get(node);
@@ -21,18 +22,21 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     return entry;
   };
 
+  const markDirty = (node: Node): void => {
+    dirty.add(node);
+    cache.delete(node);
+  };
+
   const collect = (records: MutationRecord[]): void => {
     for (const record of records) {
       mutated = true;
       if (record.target === root) {
-        record.addedNodes.forEach(node => dirty.add(node));
+        rootChanged = true;
+        record.addedNodes.forEach(markDirty);
         continue;
       }
       const block = topLevelChild(root, record.target);
-      if (block) {
-        dirty.add(block);
-        cache.delete(block);
-      }
+      if (block) markDirty(block);
     }
   };
 
@@ -41,9 +45,10 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     onMutation();
   });
 
-  const clearChanges = (): void => {
+  const clearChanges = (checkRootNextTime = false): void => {
     dirty.clear();
     mutated = false;
+    rootChanged = checkRootNextTime;
   };
 
   const replace = (source: string | DocumentFragment, schema: Schema): void => {
@@ -61,31 +66,35 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       collect(observer.takeRecords());
       if (!mutated || composing) return false;
 
-      normalize(root, schema, dirty);
+      normalize(root, schema, dirty, rootChanged);
       collect(observer.takeRecords());
       clearChanges();
       return true;
     },
     normalizeDocument(schema: Schema): void {
-      normalize(root, schema, Array.from(root.childNodes));
+      normalize(root, schema);
       observer.takeRecords();
       clearChanges();
     },
     invalidateCache(): void {
       cache = new WeakMap();
+      rootChanged = true;
     },
     rawBlocks(): string[] {
       return Array.from(root.children, child => (cached(child).raw ??= child.outerHTML));
     },
     getHTML(schema: Schema, sanitize: boolean): string {
       if (!sanitize) return root.innerHTML;
-      return Array.from(root.children, child => (cached(child).html ??= sanitizeNodes([child], schema))).join('');
+      let html = '';
+      for (const child of root.children) html += cached(child).html ??= sanitizeNodes([child], schema);
+      return html;
     },
     getJSON(schema: Schema): DocumentJSON {
-      return {
-        type: 'doc',
-        content: Array.from(root.children).flatMap(child => (cached(child).json ??= nodeToJSON(child, schema))),
-      };
+      const content: NodeJSON[] = [];
+      for (const child of Array.from(root.children)) {
+        for (const node of cached(child).json ??= nodeToJSON(child, schema)) content.push(node);
+      }
+      return { type: 'doc', content };
     },
     replace,
     replaceBlocks(previous: string[], next: string[], schema: Schema): void {
@@ -98,13 +107,18 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
         newEnd--;
       }
 
-      const nodes = Array.from(root.children);
+      const after = root.children.item(oldEnd);
+      let block = root.children.item(start);
       const fragment = parseHTML(next.slice(start, newEnd).join(''), schema);
-      nodes.slice(start, oldEnd).forEach(node => node.remove());
-      root.insertBefore(fragment, nodes[oldEnd] ?? null);
+      while (block && block !== after) {
+        const sibling = block.nextElementSibling;
+        block.remove();
+        block = sibling;
+      }
+      root.insertBefore(fragment, after);
 
       collect(observer.takeRecords());
-      clearChanges();
+      clearChanges(true);
     },
   };
 };

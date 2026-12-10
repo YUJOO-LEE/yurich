@@ -29,6 +29,22 @@ test('a form that shadows DOM properties does not break sanitizing', async ({ pa
     .toBe('<p>a</p>in <strong>b</strong>');
 });
 
+test('both serializers read the children of a form root without using named controls', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { extensions, toHTML, toJSON } = window.harness;
+    const form = document.createElement('form');
+    form.innerHTML = '<input name="childNodes"><p>form <b>content</b></p>';
+    return { html: toHTML(form, extensions), json: toJSON(form, extensions) };
+  });
+
+  expect(result).toEqual({
+    html: '<p>form <strong>content</strong></p>',
+    json: { type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'form ' }, { type: 'text', text: 'content', marks: [{ type: 'bold' }] },
+    ] }] },
+  });
+});
+
 test('links keep only safe addresses', async ({ page }) => {
   expect(await toHTML(page,
     '<p><a href="javascript:alert(1)" onclick="x()">x</a><a href="HTTPS://ok.com" target="_blank">y</a><a href="/rel" target="_top">z</a></p>',
@@ -128,4 +144,24 @@ test('the editor output equals converting its element directly', async ({ page }
   });
   await page.waitForTimeout(50);
   expect(await getHTML(page)).toContain('<blockquote>changed</blockquote>');
+});
+
+test('a block edited while detached is serialized again when reinserted', async ({ page }) => {
+  const after = await page.evaluate(async () => {
+    const editor = window.harness.editors.a;
+    editor.setHTML('<p>before</p>', { history: false });
+    editor.getHTML();
+    editor.getJSON();
+    const block = editor.el!.firstElementChild!;
+    block.remove();
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    block.textContent = 'after';
+    editor.el!.append(block);
+    return { html: editor.getHTML(), json: editor.getJSON() };
+  });
+
+  expect(after).toEqual({
+    html: '<p>after</p>',
+    json: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'after' }] }] },
+  });
 });

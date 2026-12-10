@@ -385,7 +385,7 @@ The sanitizer rebuilds the content from the schema instead of removing what look
 
 `sanitize: false` makes `getHTML()` and `onChange` return the DOM as it is. Sanitize on the server if you use it.
 
-A CSP that enforces Trusted Types without a default policy blocks the browser parsing calls used for HTML input, history restoration, and Markdown character references.
+HTML input, rich-text paste, history restoration and Markdown character references work with `require-trusted-types-for 'script'` and `trusted-types 'none'` in browsers that provide `Document.parseHTML()` and `Element.setHTML()`. HTML input continues to honor the application's default policy when one is configured. Browsers that enforce Trusted Types without those methods still need a default policy for the legacy parsing calls.
 
 ## Browser Support
 
@@ -405,6 +405,7 @@ Use Node.js 24 LTS and [pnpm 12.25.1](https://pnpm.io/installation) for local de
 ```bash
 pnpm install
 pnpm dev         # documentation and live demo
+pnpm build       # package and bundle size checks
 pnpm build:demo  # static documentation site
 pnpm lint
 pnpm typecheck
@@ -412,6 +413,8 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 ```
 
 The first test run needs the browsers: `pnpm exec playwright install`.
+
+The package build limits the core entry to 12,800 bytes gzip for ESM and 11,500 for CommonJS, including any reachable chunks. It also checks that the Markdown code and lexer stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.

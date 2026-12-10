@@ -39,7 +39,8 @@ export const isAllowedAttributeName = (name: string): boolean =>
 
 export const validatedMarkAttributes = (el: Element, spec: MarkSpec): Array<[string, string]> => {
   const attrs: Array<[string, string]> = [];
-  for (const [key, rule] of Object.entries(spec.attrs ?? {})) {
+  if (!spec.attrs) return attrs;
+  for (const [key, rule] of Object.entries(spec.attrs)) {
     const name = key.toLowerCase();
     if (!isAllowedAttributeName(name)) continue;
     const value = rule(el.getAttribute(name), el);
@@ -49,3 +50,21 @@ export const validatedMarkAttributes = (el: Element, spec: MarkSpec): Array<[str
   }
   return attrs;
 };
+
+type BlockStyles = ReadonlyMap<string, ReadonlySet<string>>;
+
+export const readBlockStyles = (style: string, allowed: BlockStyles): Array<[string, string]> => {
+  const kept: Array<[string, string]> = [];
+  if (!allowed.size) return kept;
+  for (const declaration of style.split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon === -1) continue;
+    const property = declaration.slice(0, colon).trim().toLowerCase();
+    const value = declaration.slice(colon + 1).trim().toLowerCase();
+    if (allowed.get(property)?.has(value)) kept.push([property, value]);
+  }
+  return kept;
+};
+
+export const sanitizeStyle = (style: string | null, allowed: BlockStyles): string =>
+  style ? readBlockStyles(style, allowed).map(([property, value]) => `${property}: ${value}`).join('; ') : '';

@@ -1,61 +1,84 @@
 import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
 import { createSchema } from './schema';
-import { readFormChildren, sanitizeNodes, sanitizeStyle } from './sanitize';
+import { readChildren } from './dom';
+import { readBlockStyles } from './html-policy';
+import { sanitizeNodes } from './sanitize';
 
 const camelCase = (property: string): string =>
   property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 
-const parseNode = (node: Node, marks: MarkJSON[], schema: Schema, isRoot = false): NodeJSON[] => {
-  const text = (value: string): NodeJSON[] => {
-    const textNode: NodeJSON = { type: 'text', text: value };
-    if (marks.length > 0) textNode.marks = [...marks];
-    return [textNode];
-  };
-  const children = (nodes: Iterable<Node>, childMarks: MarkJSON[]): NodeJSON[] =>
-    Array.from(nodes).flatMap(child => parseNode(child, childMarks, schema));
-
-  if (node instanceof HTMLFormElement) return children(readFormChildren(node), marks);
-  if (node.nodeType === Node.TEXT_NODE) {
-    const value = node.textContent ?? '';
-    return (isRoot ? value.trim() : value) ? text(value) : [];
-  }
-  if (!(node instanceof Element)) return [];
-
-  const tag = node.localName;
-  if (schema.isDroppedTag(tag)) return [];
-  if (tag === 'br') return isRoot ? [] : text('\n');
-
-  const markSpec = schema.marks.get(tag);
-  if (markSpec) {
-    const mark: MarkJSON = { type: markSpec.type };
-    const attrs = Object.fromEntries(schema.markAttributes(node, markSpec));
-    if (Object.keys(attrs).length > 0) mark.attrs = attrs;
-    return children(node.childNodes, [...marks, mark]);
-  }
-
-  const blockSpec = schema.blocks.get(tag);
-  if (!blockSpec) return children(node.childNodes, marks);
-
-  const nodeJSON: NodeJSON = { type: blockSpec.type };
-  const attrs: Record<string, unknown> = { ...blockSpec.attrs };
-  for (const declaration of sanitizeStyle(node.getAttribute('style'), schema).split('; ')) {
-    const [property, value] = declaration.split(': ');
-    if (value) attrs[camelCase(property)] = value;
-  }
-  if (Object.keys(attrs).length > 0) nodeJSON.attrs = attrs;
-
-  const content = children(node.childNodes, marks);
-  if (content.length > 0) nodeJSON.content = content;
-  return [nodeJSON];
+const appendText = (output: NodeJSON[], text: string, marks: MarkJSON[]): void => {
+  const node: NodeJSON = { type: 'text', text };
+  if (marks.length) node.marks = [...marks];
+  output.push(node);
 };
 
-export const nodeToJSON = (node: Node, schema: Schema): NodeJSON[] => parseNode(node, [], schema, true);
+const appendNodes = (
+  nodes: Iterable<Node>, output: NodeJSON[], marks: MarkJSON[], schema: Schema, atRoot = false,
+): void => {
+  for (const node of nodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+      if (atRoot ? text.trim() : text) appendText(output, text, marks);
+      continue;
+    }
+    if (!(node instanceof Element)) continue;
+    if (node instanceof HTMLFormElement) {
+      appendNodes(readChildren(node), output, marks, schema);
+      continue;
+    }
+
+    const tag = node.localName;
+    if (schema.isDroppedTag(tag)) continue;
+    if (tag === 'br') {
+      if (!atRoot) appendText(output, '\n', marks);
+      continue;
+    }
+
+    const markSpec = schema.marks.get(tag);
+    if (markSpec) {
+      const mark: MarkJSON = { type: markSpec.type };
+      const attrs = schema.markAttributes(node, markSpec);
+      if (attrs.length) mark.attrs = Object.fromEntries(attrs);
+      appendNodes(node.childNodes, output, [...marks, mark], schema);
+      continue;
+    }
+
+    const blockSpec = schema.blocks.get(tag);
+    if (!blockSpec) {
+      appendNodes(node.childNodes, output, marks, schema);
+      continue;
+    }
+
+    const block: NodeJSON = { type: blockSpec.type };
+    const attrs: Record<string, unknown> = { ...blockSpec.attrs };
+    const style = node.getAttribute('style');
+    if (style) {
+      for (const [property, value] of readBlockStyles(style, schema.blockStyles)) {
+        if (value) attrs[camelCase(property)] = value;
+      }
+    }
+    if (Object.keys(attrs).length) block.attrs = attrs;
+
+    const content: NodeJSON[] = [];
+    appendNodes(node.childNodes, content, marks, schema);
+    if (content.length) block.content = content;
+    output.push(block);
+  }
+};
+
+export const nodeToJSON = (node: Node, schema: Schema): NodeJSON[] => {
+  const content: NodeJSON[] = [];
+  appendNodes([node], content, [], schema, true);
+  return content;
+};
 
 export const toHTML = (el: HTMLElement, extensions: Extension[]): string =>
-  sanitizeNodes(el.childNodes, createSchema(extensions));
+  sanitizeNodes(readChildren(el), createSchema(extensions));
 
 export const toJSON = (el: HTMLElement, extensions: Extension[]): DocumentJSON => {
-  const schema = createSchema(extensions);
-  return { type: 'doc', content: Array.from(el.childNodes).flatMap(node => nodeToJSON(node, schema)) };
+  const content: NodeJSON[] = [];
+  appendNodes(readChildren(el), content, [], createSchema(extensions), true);
+  return { type: 'doc', content };
 };

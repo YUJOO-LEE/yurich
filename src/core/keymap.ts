@@ -1,5 +1,3 @@
-import type { Extension } from './types';
-
 const isMac =
   typeof navigator !== 'undefined' &&
   /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -17,12 +15,4 @@ export const parseKeyEvent = (e: KeyboardEvent): string => {
   }
 
   return parts.join('+');
-};
-
-export const resolveShortcut = (extensions: Extension[], key: string): string | null => {
-  for (const ext of extensions) {
-    const command = ext.keyboardShortcuts?.[key];
-    if (command) return command;
-  }
-  return null;
 };

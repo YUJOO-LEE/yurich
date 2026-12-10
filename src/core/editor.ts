@@ -9,6 +9,7 @@ import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks'
 import { isListActive, toggleList } from './lists';
 import { createEditableDocument, type EditableDocument } from './editable-document';
 import { bindEditorEvents } from './editor-events';
+import { findCommand, findStateExtension } from './commands';
 import { createTypingMarks } from './typing-marks';
 
 const sameBlocks = (a: string[], b: string[]): boolean =>
@@ -163,19 +164,13 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     return spec && spec.tag === tag ? spec : null;
   };
 
-  const edit = (run: (el: HTMLElement, range: Range) => void): void => {
-    editor.change(() => {
-      const root = content?.root;
-      const range = root && getRange(root);
-      if (root && range) run(root, range);
-    });
-  };
-
-  const query = <T>(fallback: T, run: (el: HTMLElement, range: Range) => T): T => {
+  const withRange = <T>(run: (el: HTMLElement, range: Range) => T): T | undefined => {
     const root = content?.root;
     const range = root && getRange(root);
-    return root && range ? run(root, range) : fallback;
+    if (root && range) return run(root, range);
   };
+
+  const edit = (run: (el: HTMLElement, range: Range) => void): void => editor.change(() => withRange(run));
 
   const editRoot = (run: (root: HTMLElement) => void): void => {
     editor.change(() => {
@@ -244,21 +239,14 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     },
 
     execute(command, value) {
-      for (const ext of options.extensions) {
-        const run = ext.commands?.[command];
-        if (run) {
-          editor.change(() => run(editor, value));
-          return;
-        }
-      }
-      throw new Error(`Command not found: ${command}`);
+      const run = findCommand(options.extensions, command);
+      if (!run) throw new Error(`Command not found: ${command}`);
+      editor.change(() => run(editor, value));
     },
 
     isActive(commandOrName, value) {
       if (!content || !getRange(content.root)) return false;
-      const ext =
-        options.extensions.find(e => e.commands?.[commandOrName] && e.isActive) ??
-        options.extensions.find(e => e.name === commandOrName && e.isActive);
+      const ext = findStateExtension(options.extensions, commandOrName);
       return ext?.isActive?.(editor, commandOrName, value) ?? false;
     },
 
@@ -311,7 +299,7 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     },
     isMarkActive(tag) {
       const spec = markSpec(tag);
-      return spec ? query(false, (el, range) => typingMarks.isActive(el, range, spec)) : false;
+      return spec ? withRange((el, range) => typingMarks.isActive(el, range, spec)) ?? false : false;
     },
 
     setBlock(tag) {
