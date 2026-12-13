@@ -20,7 +20,7 @@ Aktifkan `Underline` dan hubungkan tombol ke `toggleUnderline`.
 
 Pilih “Yurich” dan klik **{{copy:underline}}**. HTML berisi `<u>Yurich</u>`. Klik lagi untuk melepas garis bawah.
 
-Gunakan `Mod+U` sebagai pintasan. Untuk teks yang membuka URL, gunakan `Link`.
+Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Gunakan `Mod+U` sebagai pintasan. Untuk teks yang membuka URL, gunakan `Link`.
 
 # Coretan {#strikethrough}
 
@@ -28,7 +28,7 @@ Aktifkan `Strikethrough` dan panggil `toggleStrikethrough`.
 
 Pilih “Yurich” dan klik **{{copy:strike}}**. Keluaran memuat `<s>Yurich</s>` dan teksnya tetap ada.
 
-Pintasannya `Mod+Shift+S`. Tag `<del>` dari HTML masukan menjadi `<s>`.
+Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Pintasannya `Mod+Shift+S`. Tag `<del>` dari HTML masukan menjadi `<s>`.
 
 # Kode sebaris {#code}
 
@@ -36,7 +36,7 @@ Aktifkan `Code` dan beri tombol perintah `toggleCode` untuk potongan singkat di 
 
 Pilih “fetch()” dan klik **{{copy:inlineCode}}**. Keluaran memuat `<code>fetch()</code>`.
 
-Untuk beberapa baris, gunakan [blok kode](/yurich/id/features/code-block/).
+Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Untuk beberapa baris, gunakan [blok kode](/yurich/id/features/code-block/).
 
 # Tautan {#link}
 

@@ -20,7 +20,7 @@ Enable `Underline` for underlined text. The command is `toggleUnderline`, and `u
 
 Select “Yurich” and click **{{copy:underline}}**. The output contains `<u>Yurich</u>`. Toggle the same selection again to remove the underline.
 
-Use `Mod+U` to run the command by keyboard. Choose the `Link` extension and `setLink` when the text needs to navigate to a URL.
+Turn the format on at a caret to apply it to the text you type next. Use `Mod+U` to run the command by keyboard. Choose the `Link` extension and `setLink` when the text needs to navigate to a URL.
 
 # Strikethrough {#strikethrough}
 
@@ -28,7 +28,7 @@ Enable `Strikethrough` when a user needs to mark selected text as crossed out. U
 
 Select “Yurich” and click **{{copy:strike}}**. The crossed-out word appears as `<s>Yurich</s>` in HTML. The text stays in the document.
 
-The shortcut is `Mod+Shift+S`. HTML loaded with `<del>` is normalized to `<s>`.
+Turn the format on at a caret to apply it to the text you type next. The shortcut is `Mod+Shift+S`. HTML loaded with `<del>` is normalized to `<s>`.
 
 # Inline code {#code}
 
@@ -36,7 +36,7 @@ Enable `Code` for short code fragments inside a paragraph. Connect the control t
 
 Select “fetch()” and click **{{copy:inlineCode}}**. The document contains `{{copy:inlineCodeResult}}`.
 
-This command formats a selection within a line. For a standalone snippet that preserves newlines, use the [code block guide](/yurich/features/code-block/).
+Turn the format on at a caret to apply it to the text you type next. For a standalone snippet that preserves newlines, use the [code block guide](/yurich/features/code-block/).
 
 # Link {#link}
 

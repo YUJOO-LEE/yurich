@@ -20,7 +20,7 @@ Ative `Underline` e chame `toggleUnderline` a partir do botão.
 
 Selecione “Yurich” e clique em **{{copy:underline}}**. O resultado inclui `<u>Yurich</u>`. Clique novamente para remover.
 
-Use `Mod+U`. Para um texto que abre um endereço, ative `Link`.
+Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. Use `Mod+U`. Para um texto que abre um endereço, ative `Link`.
 
 # Tachado {#strikethrough}
 
@@ -28,7 +28,7 @@ Ative `Strikethrough` e conecte `toggleStrikethrough`.
 
 Selecione “Yurich” e clique em **{{copy:strike}}**. O HTML inclui `<s>Yurich</s>` e o texto permanece.
 
-O atalho é `Mod+Shift+S`. Na entrada, `<del>` é normalizado para `<s>`.
+Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. O atalho é `Mod+Shift+S`. Na entrada, `<del>` é normalizado para `<s>`.
 
 # Código em linha {#code}
 
@@ -36,7 +36,7 @@ Ative `Code` e chame `toggleCode` para formatar um trecho curto no parágrafo.
 
 Selecione “fetch()” e clique em **{{copy:inlineCode}}**. A saída contém `<code>fetch()</code>`.
 
-Use um [bloco de código](/yurich/pt-br/features/code-block/) para um trecho independente com várias linhas.
+Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. Use um [bloco de código](/yurich/pt-br/features/code-block/) para um trecho independente com várias linhas.
 
 # Link {#link}
 

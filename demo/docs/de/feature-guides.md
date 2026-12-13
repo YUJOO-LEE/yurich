@@ -20,7 +20,7 @@ Aktiviere `Underline` und rufe `toggleUnderline` über den Button auf.
 
 Markiere „Yurich“ und klicke auf **{{copy:underline}}**. Das Ergebnis enthält `<u>Yurich</u>`. Wiederhole den Klick zum Entfernen.
 
-Das Tastenkürzel ist `Mod+U`. Für einen anklickbaren Verweis verwende `Link`.
+Schalte das Format am Cursor ein, damit es für neu eingegebenen Text gilt. Das Tastenkürzel ist `Mod+U`. Für einen anklickbaren Verweis verwende `Link`.
 
 # Durchstreichung {#strikethrough}
 
@@ -28,7 +28,7 @@ Aktiviere `Strikethrough` und verwende `toggleStrikethrough` für ausgewählten 
 
 Markiere „Yurich“ und klicke auf **{{copy:strike}}**. Die Ausgabe enthält `<s>Yurich</s>`, und der Text bleibt erhalten.
 
-Das Tastenkürzel ist `Mod+Shift+S`. Eingelesenes `<del>` wird zu `<s>`.
+Schalte das Format am Cursor ein, damit es für neu eingegebenen Text gilt. Das Tastenkürzel ist `Mod+Shift+S`. Eingelesenes `<del>` wird zu `<s>`.
 
 # Inline-Code {#code}
 
@@ -36,7 +36,7 @@ Aktiviere `Code` und verwende `toggleCode` für kurze Codefragmente im Absatz.
 
 Markiere „fetch()“ und klicke auf **{{copy:inlineCode}}**. Du erhältst `<code>fetch()</code>`.
 
-Verwende einen [Codeblock](/yurich/de/features/code-block/) für mehrere Zeilen mit erhaltenen Umbrüchen.
+Schalte das Format am Cursor ein, damit es für neu eingegebenen Text gilt. Verwende einen [Codeblock](/yurich/de/features/code-block/) für mehrere Zeilen mit erhaltenen Umbrüchen.
 
 # Link {#link}
 

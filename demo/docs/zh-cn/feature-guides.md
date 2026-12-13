@@ -20,7 +20,7 @@
 
 选中 “Yurich” 并点击 **{{copy:underline}}**。结果为 `<u>Yurich</u>`。再次点击可取消。
 
-快捷键是 `Mod+U`。需要点击后跳转时，请使用 `Link`。
+在光标处开启格式后，接下来输入的文字将应用该格式。 快捷键是 `Mod+U`。需要点击后跳转时，请使用 `Link`。
 
 # 删除线 {#strikethrough}
 
@@ -28,7 +28,7 @@
 
 选中 “Yurich” 并点击 **{{copy:strike}}**。结果为 `<s>Yurich</s>`，文本仍然保留。
 
-快捷键是 `Mod+Shift+S`。输入的 `<del>` 会规范化为 `<s>`。
+在光标处开启格式后，接下来输入的文字将应用该格式。 快捷键是 `Mod+Shift+S`。输入的 `<del>` 会规范化为 `<s>`。
 
 # 行内代码 {#code}
 
@@ -36,7 +36,7 @@
 
 选中 “fetch()” 并点击 **{{copy:inlineCode}}**。输出包含 `<code>fetch()</code>`。
 
-多行独立代码请使用[代码块](/yurich/zh-cn/features/code-block/)。
+在光标处开启格式后，接下来输入的文字将应用该格式。 多行独立代码请使用[代码块](/yurich/zh-cn/features/code-block/)。
 
 # 链接 {#link}
 

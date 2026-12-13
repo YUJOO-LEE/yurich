@@ -91,6 +91,28 @@ test('moving the caret clears pending italic', async ({ page }) => {
   await expectHTML(page, '<p>abXc</p>');
 });
 
+for (const [command, tag] of [
+  ['toggleUnderline', 'u'],
+  ['toggleStrikethrough', 's'],
+  ['toggleCode', 'code'],
+  ['toggleHighlight', 'mark'],
+]) {
+  test(`${command} can be turned on and off at a caret`, async ({ page }) => {
+    const isActive = () => page.evaluate(name => window.harness.editors.a.isActive(name), command);
+    await caret(page, 'Hello');
+    await execute(page, command);
+    expect(await isActive()).toBe(true);
+    await expectHTML(page, '<p>Hello World</p>');
+    await expect(page.locator('#undo')).toBeDisabled();
+
+    await page.keyboard.type('ABC');
+    await execute(page, command);
+    expect(await isActive()).toBe(false);
+    await page.keyboard.type('D');
+    await expectHTML(page, `<p>Hello<${tag}>ABC</${tag}>D World</p>`);
+  });
+}
+
 test('a selection ending at the start of the next paragraph does not touch it', async ({ page }) => {
   await setContent(page, '<p>one</p><p>two</p>');
   await page.evaluate(() => {

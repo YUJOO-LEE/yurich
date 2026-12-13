@@ -97,3 +97,22 @@ test('a Korean syllable can be composed without bold inside a bold word', async 
   await redoKey(page);
   await expectHTML(page, edited);
 });
+
+test('Korean composition can add underline and turn off strikethrough in one undo step', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  const original = '<p><s>가다</s></p>';
+  await setContent(page, original);
+  await caret(page, '가다', 1);
+  await execute(page, 'toggleUnderline');
+  await execute(page, 'toggleStrikethrough');
+
+  await cdp.send('Input.imeSetComposition', { text: 'ㄴ', selectionStart: 1, selectionEnd: 1 });
+  await expectHTML(page, '<p><s>가ㄴ다</s></p>');
+  await compose(cdp, ['나'], '나');
+  const edited = '<p><s>가</s><u>나</u><s>다</s></p>';
+  await expectHTML(page, edited);
+  await undoKey(page);
+  await expectHTML(page, original);
+  await redoKey(page);
+  await expectHTML(page, edited);
+});

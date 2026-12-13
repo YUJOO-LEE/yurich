@@ -33,7 +33,7 @@ export const createTypingMarks = () => {
       if (caret) follow(getRange(root));
     },
     toggle(root: HTMLElement, range: Range, spec: MarkSpec): boolean {
-      if (!range.collapsed || (spec.tag !== 'strong' && spec.tag !== 'em')) return false;
+      if (!range.collapsed) return false;
       sync(range);
       follow(range);
       marks.set(spec, !(marks.get(spec) ?? isMarkActive(root, range, spec)));

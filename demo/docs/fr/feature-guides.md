@@ -20,7 +20,7 @@ Activez `Underline` et appelez `toggleUnderline` depuis le bouton.
 
 Sélectionnez « Yurich » et cliquez sur **{{copy:underline}}**. La sortie contient `<u>Yurich</u>`. Cliquez à nouveau pour retirer le soulignement.
 
-Le raccourci est `Mod+U`. Pour un texte qui ouvre une URL, utilisez `Link`.
+Activez le format à la position du curseur pour l’appliquer au texte saisi ensuite. Le raccourci est `Mod+U`. Pour un texte qui ouvre une URL, utilisez `Link`.
 
 # Texte barré {#strikethrough}
 
@@ -28,7 +28,7 @@ Activez `Strikethrough` et reliez le bouton à `toggleStrikethrough`.
 
 Sélectionnez « Yurich » et cliquez sur **{{copy:strike}}**. La sortie contient `<s>Yurich</s>` et le texte reste dans le document.
 
-Le raccourci est `Mod+Shift+S`. Une balise `<del>` à l’entrée est normalisée en `<s>`.
+Activez le format à la position du curseur pour l’appliquer au texte saisi ensuite. Le raccourci est `Mod+Shift+S`. Une balise `<del>` à l’entrée est normalisée en `<s>`.
 
 # Code en ligne {#code}
 
@@ -36,7 +36,7 @@ Activez `Code` et utilisez `toggleCode` pour un extrait court dans un paragraphe
 
 Sélectionnez « fetch() » et cliquez sur **{{copy:inlineCode}}**. La sortie contient `<code>fetch()</code>`.
 
-Pour un extrait autonome avec des retours à la ligne, utilisez un [bloc de code](/yurich/fr/features/code-block/).
+Activez le format à la position du curseur pour l’appliquer au texte saisi ensuite. Pour un extrait autonome avec des retours à la ligne, utilisez un [bloc de code](/yurich/fr/features/code-block/).
 
 # Lien {#link}
 

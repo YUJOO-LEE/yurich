@@ -2,7 +2,7 @@ import type { Extension } from '../core/types';
 
 const commandName = (name: string): string => `toggle${name[0].toUpperCase()}${name.slice(1)}`;
 
-/** An inline format toggled over the selection, e.g. `mark({ name: 'highlight', tag: 'mark' })` gives `toggleHighlight` */
+/** An inline format toggled over a selection or for typing at a caret. */
 export const mark = (options: {
   name: string;
   tag: string;
