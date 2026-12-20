@@ -1,67 +1,60 @@
-import { parseHTMLTemplate } from './html-parser';
+import { shouldUnwrap } from './sanitize';
+import { unwrap } from './dom';
+import type { Schema } from './schema';
+import { parseHTMLDocument } from './html-parser';
 
 /** DOM boundary in the recorded document, including element offsets beside a line break. */
 type Position = [path: number[], offset: number];
 
-export type SelectionPath = { anchor: Position; focus: Position };
+export type SelectionPath = [anchor: Position, focus: Position];
 
-export const getRange = (root: HTMLElement): Range | null => {
-  const sel = window.getSelection();
-  if (!sel || sel.rangeCount === 0) return null;
+export const getRange = (root: Node, sel = getSelection()): Range | null => {
+  if (sel?.rangeCount !== 1) return null;
   const range = sel.getRangeAt(0);
   return root.contains(range.commonAncestorContainer) ? range : null;
 };
 
-const selectRange = (range: Range): void => {
-  const sel = window.getSelection();
-  if (!sel) return;
-  sel.removeAllRanges();
-  sel.addRange(range);
-};
+export const childIndex = (node: Node): number =>
+  Array.prototype.indexOf.call(node.parentNode!.childNodes, node);
 
-export const selectTextNodes = (first: Text, last: Text): void => {
-  const range = document.createRange();
-  range.setStart(first, 0);
-  range.setEnd(last, last.length);
-  selectRange(range);
-};
+export const clampPosition = (node: Node, offset: number): [Node, number] =>
+  [node, Math.min(offset, node instanceof Text ? node.length : node.childNodes.length)];
 
-export const collapseToEnd = (node: Node): void => {
-  let deepest = node;
-  while (deepest.lastChild) deepest = deepest.lastChild;
-
-  const range = document.createRange();
-  // A caret inside a text node survives normalization; one between elements does not
-  if (deepest.nodeType === Node.TEXT_NODE) {
-    range.setStart(deepest, (deepest as Text).length);
-  } else if (deepest === node) {
-    range.setStart(node, 0);
-  } else {
-    range.setStartAfter(deepest);
+export const setSelection = (
+  sel: Selection, anchor: Node, anchorOffset: number, focus: Node, focusOffset: number,
+): void => {
+  if (sel.anchorNode !== anchor || sel.anchorOffset !== anchorOffset ||
+      sel.focusNode !== focus || sel.focusOffset !== focusOffset) {
+    sel.setBaseAndExtent(anchor, anchorOffset, focus, focusOffset);
   }
-  range.collapse(true);
-  selectRange(range);
 };
 
-export const collapseInside = (block: Node): void => {
-  let deepest = block;
-  while (deepest.lastChild) deepest = deepest.lastChild;
-
-  const sel = window.getSelection();
-  if (deepest.nodeType === Node.TEXT_NODE) {
-    sel?.collapse(deepest, (deepest as Text).length);
-  } else if (deepest === block) {
-    sel?.collapse(block, 0);
-  } else {
-    // In front of the placeholder <br>: behind it the next character would start a second line
-    sel?.collapse(deepest.parentNode, Array.prototype.indexOf.call(deepest.parentNode!.childNodes, deepest));
+// Moving a text node resets any selection boundary inside it.
+export const keepTextSelection = (mutate: () => void): void => {
+  const sel = getSelection();
+  if (!sel) return mutate();
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
+  mutate();
+  if (anchorNode instanceof Text && focusNode instanceof Text && anchorNode.isConnected && focusNode.isConnected) {
+    setSelection(sel, ...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
   }
+};
+
+export const collapseToEnd = (node: Node, beforeBreak = false): void => {
+  let last = node;
+  while (last.lastChild) last = last.lastChild;
+
+  const sel = getSelection();
+  if (last instanceof Text) sel?.collapse(last, last.length);
+  else if (last === node && last.nodeName !== 'BR') sel?.collapse(node, 0);
+  // Empty blocks keep a placeholder break. Pasted breaks belong before the new caret.
+  else sel?.collapse(last.parentNode, childIndex(last) + (beforeBreak ? 0 : 1));
 };
 
 const toPosition = (root: HTMLElement, node: Node, offset: number): Position => {
   const path: number[] = [];
   for (let current = node; current !== root; current = current.parentNode!) {
-    path.push(Array.prototype.indexOf.call(current.parentNode!.childNodes, current));
+    path.push(childIndex(current));
   }
   return [path.reverse(), offset];
 };
@@ -73,79 +66,36 @@ const fromPosition = (root: Node, [path, offset]: Position): [Node, number] => {
     if (!child) return [node, node.childNodes.length];
     node = child;
   }
-  const length = node.nodeType === Node.TEXT_NODE ? (node as Text).length : node.childNodes.length;
-  return [node, Math.min(offset, length)];
+  return clampPosition(node, offset);
 };
 
-const sameChildren = (a: Node, b: Node): boolean => {
-  let left = a.firstChild;
-  let right = b.firstChild;
-  while (left && right) {
-    if (left.nodeName !== right.nodeName || left.nodeValue !== right.nodeValue || !sameChildren(left, right)) return false;
-    left = left.nextSibling;
-    right = right.nextSibling;
+// Track element boundaries with a temporary node as disabled marks are unwrapped.
+const remap = (html: string, position: Position, schema: Schema): Position => {
+  const body = parseHTMLDocument(html).body;
+  const [node, offset] = fromPosition(body, position);
+  const marker = node instanceof Text ? null : node.insertBefore(new Text(), node.childNodes.item(offset));
+  for (const el of body.querySelectorAll(':not(br)')) {
+    const tag = el.localName;
+    if (shouldUnwrap(el, schema.marks.get(tag), schema.blocks.get(tag))) unwrap(el);
   }
-  return left === right;
-};
-
-// A history snapshot can be sanitized with a different schema. Resolve the exact
-// boundary in the original markup, then map its text and soft-break offset to the new tree.
-const remapPosition = (original: DocumentFragment, root: HTMLElement, position: Position): [Node, number] => {
-  const [node, offset] = fromPosition(original, position);
-  const range = document.createRange();
-  range.setStart(original, 0);
-  range.setEnd(node, offset);
-  const prefix = range.cloneContents();
-  let remaining = (prefix.textContent?.length ?? 0) + prefix.querySelectorAll('br').length;
-  const forward = node.nodeType === Node.TEXT_NODE ? offset === 0 : offset < node.childNodes.length;
-
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-    acceptNode: leaf => leaf.nodeType === Node.TEXT_NODE || leaf.nodeName === 'BR'
-      ? NodeFilter.FILTER_ACCEPT
-      : NodeFilter.FILTER_SKIP,
-  });
-  let end: [Node, number] = [root, 0];
-  for (let leaf = walker.nextNode(); leaf; leaf = walker.nextNode()) {
-    if (leaf.nodeType === Node.TEXT_NODE) {
-      const length = (leaf as Text).length;
-      if (remaining < length || (remaining === length && !forward)) return [leaf, remaining];
-      remaining -= length;
-      end = [leaf, length];
-    } else {
-      const parent = leaf.parentNode!;
-      const index = Array.prototype.indexOf.call(parent.childNodes, leaf);
-      if (remaining === 0) return [parent, index];
-      remaining--;
-      end = [parent, index + 1];
-      if (remaining === 0 && !forward) return end;
-    }
-  }
-  return end;
+  return marker ? toPosition(body, marker.parentNode!, childIndex(marker)) : toPosition(body, node, offset);
 };
 
 export const saveSelection = (root: HTMLElement): SelectionPath | null => {
-  const sel = window.getSelection();
-  if (!sel?.anchorNode || !sel.focusNode) return null;
-  if (!root.contains(sel.anchorNode) || !root.contains(sel.focusNode)) return null;
-  const anchor = toPosition(root, sel.anchorNode, sel.anchorOffset);
-  return { anchor, focus: sel.isCollapsed ? anchor : toPosition(root, sel.focusNode, sel.focusOffset) };
+  const sel = getSelection();
+  if (!sel || !getRange(root, sel)) return null;
+  const { anchorNode, focusNode, focusOffset } = sel;
+  const anchor = toPosition(root, anchorNode!, sel.anchorOffset);
+  if (sel.isCollapsed) return [anchor, anchor];
+  return [anchor, anchorNode === focusNode ? [anchor[0], focusOffset] : toPosition(root, focusNode!, focusOffset)];
 };
 
-export const restoreSelection = (root: HTMLElement, path: SelectionPath | null, originalHTML?: string): void => {
-  const sel = window.getSelection();
+export const restoreSelection = (root: HTMLElement, path: SelectionPath | null, schema: Schema, originalHTML?: string): void => {
+  const sel = getSelection();
   if (!sel || !root.isConnected) return;
-  if (!path) {
-    collapseToEnd(root);
-    return;
-  }
-  if (originalHTML !== undefined) {
-    const original = parseHTMLTemplate(root.ownerDocument, originalHTML);
-    if (!sameChildren(original, root)) {
-      const anchor = remapPosition(original, root, path.anchor);
-      const focus = path.focus === path.anchor ? anchor : remapPosition(original, root, path.focus);
-      sel.setBaseAndExtent(...anchor, ...focus);
-      return;
-    }
-  }
-  sel.setBaseAndExtent(...fromPosition(root, path.anchor), ...fromPosition(root, path.focus));
+  if (!path) return collapseToEnd(root);
+  const resolve = (pos: Position) => fromPosition(root, originalHTML ? remap(originalHTML, pos, schema) : pos);
+  const anchor = resolve(path[0]);
+  const focus = path[1] === path[0] ? anchor : resolve(path[1]);
+  setSelection(sel, ...anchor, ...focus);
 };

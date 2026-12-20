@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BookOpen, Braces, Check, Code, History, Info, LayoutGrid, PanelTop, Pencil, Puzzle, Workflow } from 'lucide-static';
+import { Bold, BookOpen, Braces, Check, Code, History, Info, Keyboard, LayoutGrid, PanelTop, Pencil, Puzzle, SquareCode, Workflow } from 'lucide-static';
 import { guideIds, type FeatureGuide } from '../feature-guides.ts';
 import { localeIds, type Locale } from '../locales.ts';
 
@@ -22,10 +22,14 @@ export const extensionGuides = {
 export type ExtensionGuide = keyof typeof extensionGuides;
 export const extensionGuideIds = Object.keys(extensionGuides) as ExtensionGuide[];
 export const apiTopics = {
-  'use-editor': { glyph: Code, intro: 'useEditor, EditorOptions' },
-  'react-components': { glyph: PanelTop, intro: 'EditorContent, EditorProvider, useEditorContext' },
-  'commands-and-state': { glyph: Workflow, intro: 'execute, isActive, useIsActive, useEditorState' },
-  'editor-instance': { glyph: History, intro: 'getHTML, getJSON, setHTML, history, subscribe' },
+  'editor-instance': { glyph: SquareCode, intro: 'isEditable, setEditable, getHTML, setHTML, getJSON, getMarkdown, setMarkdown' },
+  selection: { glyph: Keyboard, intro: 'getSelection, restoreSelection, getSelectedText, getSelectionRect, focus' },
+  content: { glyph: Pencil, intro: 'insertText, insertHTML, replaceSelection, getText, isEmpty, clearContent' },
+  'commands-and-state': { glyph: Bold, intro: 'execute, isActive, toggleMark, setBlock, toggleList, setBlockStyle' },
+  history: { glyph: History, intro: 'undo, redo, canUndo, canRedo' },
+  events: { glyph: Workflow, intro: 'onChange, onChangeJSON, subscribe, revision' },
+  'use-editor': { glyph: Code, intro: 'useEditor, useEditorContext, useEditorState, useIsActive, useCanUndo, useCanRedo' },
+  'react-components': { glyph: PanelTop, intro: 'EditorProvider, EditorContent' },
   serializers: { glyph: Braces, intro: 'toHTML, toJSON' },
 };
 export type ApiTopic = keyof typeof apiTopics;

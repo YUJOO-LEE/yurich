@@ -1,19 +1,58 @@
-# Render the editable field {#react-components}
+# React components {#react-components}
 
-Place `EditorContent` inside `EditorProvider`. `useEditorContext()` gives descendants the instance. `className` styles the field, `ariaLabel` names it, and `ariaDescribedBy` points to help text by ID. Remounting the field with the same instance keeps its content and history. Drag and drop is disabled.
+Share an editor with `EditorProvider` and display its field with `EditorContent`.
 
-<!-- example:api-components -->
+## EditorProvider {#editor-provider}
+
+`<EditorProvider editor={editor}>…</EditorProvider>`
+
+Pass the result of `useEditor()` as `editor`. Children can access it with `useEditorContext()`.
+
+<!-- example:editor-provider -->
 ```tsx
 import { Bold, EditorContent, EditorProvider, useEditor } from 'yurich';
 
 export function ArticleEditor() {
   const editor = useEditor({ extensions: [Bold] });
-
   return (
     <EditorProvider editor={editor}>
-      <EditorContent ariaLabel="Article" />
+      <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>
   );
+}
+```
+
+## EditorContent {#editor-content}
+
+`<EditorContent className="body" ariaLabel="{{copy:editor}}" />`
+
+Remounting the field with the same instance preserves content and history. Dropping content is disabled.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `className?` | `string` | CSS class for the field. |
+| `ariaLabel?` | `string` | Accessible name of the field. |
+| `ariaDescribedBy?` | `string` | ID of the element containing help text. |
+| `placeholder?` | `string` | Hint displayed with CSS when empty. |
+
+<!-- example:editor-content -->
+```tsx
+<EditorContent
+  className="body"
+  ariaLabel="{{copy:editor}}"
+  placeholder="{{copy:paste}}"
+/>
+```
+
+Use `placeholder` for a hint. The field exposes `aria-placeholder` and sets `data-empty` when it has no text. Show the hint with CSS.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
 }
 ```
 

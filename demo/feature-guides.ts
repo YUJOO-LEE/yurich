@@ -196,7 +196,7 @@ export function ClipboardEditor() {
 
   return (
     <EditorProvider editor={editor}>
-      <EditorContent ariaLabel="{{copy:paste}}" />
+      <EditorContent ariaLabel="{{copy:paste}}" placeholder="{{copy:paste}}" />
     </EditorProvider>
   );
 }`,
@@ -209,7 +209,7 @@ export function CompositionEditor() {
 
   return (
     <EditorProvider editor={editor}>
-      <EditorContent ariaLabel="{{copy:editor}}" />
+      <EditorContent ariaLabel="{{copy:editor}}" placeholder="{{copy:editor}}" />
       <pre aria-label="HTML">{previewHTML}</pre>
     </EditorProvider>
   );

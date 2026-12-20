@@ -8,7 +8,7 @@ const setAttribute = (el: HTMLElement, name: string, value: string | undefined):
 };
 
 /** A place for the editor's own element. The element and its content outlive this component. */
-export const EditorContent = ({ className, ariaLabel, ariaDescribedBy }: EditorContentProps) => {
+export const EditorContent = ({ className, ariaLabel, ariaDescribedBy, placeholder }: EditorContentProps) => {
   const editor = useEditorContext();
   const hostRef = useRef<HTMLDivElement | null>(null);
 
@@ -24,7 +24,11 @@ export const EditorContent = ({ className, ariaLabel, ariaDescribedBy }: EditorC
     setAttribute(el, 'class', className);
     setAttribute(el, 'aria-label', ariaLabel);
     setAttribute(el, 'aria-describedby', ariaDescribedBy);
-  }, [editor, className, ariaLabel, ariaDescribedBy]);
+    setAttribute(el, 'aria-placeholder', placeholder);
+    const update = () => el.toggleAttribute('data-empty', !!placeholder && editor.isEmpty());
+    update();
+    if (placeholder) return editor.subscribe(update);
+  }, [editor, className, ariaLabel, ariaDescribedBy, placeholder]);
 
   return <div ref={hostRef} style={{ display: 'contents' }} />;
 };

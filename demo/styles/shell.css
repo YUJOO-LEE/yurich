@@ -116,6 +116,7 @@ code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospac
   z-index: 3;
   top: 0;
 }
+body:not(.home-page) .site-header { background: rgb(255 255 255 / 96%); }
 .home-page .site-header { margin-block-end: calc(-1 * var(--header-height)); }
 
 .header-content, .docs-layout, .site-footer, .home-layout > .docs-sidebar,

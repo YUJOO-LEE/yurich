@@ -2,15 +2,13 @@ const isMac =
   typeof navigator !== 'undefined' &&
   /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 
-const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
-
 export const parseKeyEvent = (e: KeyboardEvent): string => {
   const parts: string[] = [];
 
   if (isMac ? e.metaKey : e.ctrlKey) parts.push('Mod');
   if (e.shiftKey) parts.push('Shift');
   if (e.altKey) parts.push('Alt');
-  if (!MODIFIER_KEYS.has(e.key)) {
+  if (!/^(Control|Shift|Alt|Meta)$/.test(e.key)) {
     parts.push(e.key.length === 1 ? e.key.toUpperCase() : e.key);
   }
 

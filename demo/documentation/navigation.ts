@@ -75,7 +75,7 @@ export function renderDocumentationNavigation(
       };
     }),
     extensions: extensionLinks.map(({ id, url, label }) => ({ href: url, label: navLabels[id] ?? label })),
-    api: apiLinks.map(({ id, url, label }) => ({ href: url, label: navLabels[id] ?? label })),
+    api: apiLinks.map(({ url, label }) => ({ href: url, label })),
   };
   const currentUrl = publicUrl(pathname);
   const sectionNavigation = sectionIds.map(id => {

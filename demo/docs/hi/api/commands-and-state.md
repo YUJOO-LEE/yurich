@@ -1,7 +1,90 @@
-# कमांड चलाएँ और स्थिति पढ़ें {#commands-and-state}
+# फ़ॉर्मैटिंग {#commands-and-state}
 
-{{example:api-commands}}
+रजिस्टर किए गए एक्सटेंशन की कमांड चलाएँ और चुने गए हिस्से की फ़ॉर्मैटिंग जाँचें।
 
-`execute` नाम से कमांड चलाता है। `isActive` चयन का फ़ॉर्मैट जाँचता है। स्थिति को React हुक से पढ़ें। `useEditorState` से प्रिमिटिव लौटाने पर हर बार नया ऑब्जेक्ट बनाने की ज़रूरत नहीं पड़ती।
+{{member:execute}}
+
+नाम से कमांड चलाता है। अज्ञात कमांड देने पर त्रुटि आती है। इस उदाहरण के लिए `Bold` और `Heading` चाहिए।
+
+| पैरामीटर | टाइप | विवरण |
+| --- | --- | --- |
+| `command` | `string` | चलाने वाली कमांड का नाम। |
+| `value?` | `unknown` | कमांड को दिया जाने वाला मान। |
+
+{{example:execute}}
+
+{{member:is-active}}
+
+जाँचता है कि कमांड या एक्सटेंशन सक्रिय है या नहीं। React के कंट्रोल के लिए [useIsActive](/yurich/api/use-editor/#use-is-active) इस्तेमाल करें।
+
+{{example:is-active}}
+
+{{member:toggle-mark}}
+
+पूरे चयन पर मार्क लगा हो तो उसे हटाता है, वरना लगाता है। कर्सर पर अगली इनपुट का फ़ॉर्मैट बदलता है।
+
+{{example:toggle-mark}}
+
+{{member:set-mark}}
+
+मार्क लगाने या अपडेट करने से पहले एट्रिब्यूट जाँचता है। कर्सर पर `text` डालकर उस पर मार्क लगाता है।
+
+{{example:set-mark}}
+
+{{member:remove-mark}}
+
+चुने गए हिस्से से मार्क हटाता है। सिर्फ़ कर्सर हो तो उसके आसपास का पूरा मार्क हटाता है।
+
+{{example:remove-mark}}
+
+{{member:is-mark-active}}
+
+पूरे चयन या टाइप करने की जगह पर मार्क की जाँच करता है।
+
+{{example:is-mark-active}}
+
+{{member:set-block}}
+
+चुने गए ब्लॉक को रजिस्टर किए गए टैग में बदलता है। पैराग्राफ़ के लिए `p` दें।
+
+{{example:set-block}}
+
+{{member:toggle-block}}
+
+सभी ब्लॉक दिए गए टैग से मेल खाते हों तो उन्हें पैराग्राफ़ में बदलता है। वरना उन पर टैग लगाता है।
+
+{{example:toggle-block}}
+
+{{member:is-block-active}}
+
+जाँचता है कि सभी चुने गए ब्लॉक दिए गए टैग से मेल खाते हैं या नहीं।
+
+{{example:is-block-active}}
+
+{{member:toggle-list}}
+
+क्रमांक वाली (`ol`) या बुलेट वाली (`ul`) सूची चालू या बंद करता है।
+
+{{example:toggle-list}}
+
+{{member:is-list-active}}
+
+जाँचता है कि सभी चुने गए ब्लॉक दिए गए प्रकार की सूची के आइटम हैं या नहीं।
+
+{{example:is-list-active}}
+
+{{member:set-block-style}}
+
+चुने गए ब्लॉक पर `blockStyles` में स्वीकृत प्रॉपर्टी और मान लागू करता है।
+
+{{example:set-block-style}}
+
+{{member:get-block-style}}
+
+पहले चुने गए ब्लॉक की इनलाइन स्टाइल का मान लौटाता है। स्टाइल न हो तो `null` मिलता है।
+
+{{example:get-block-style}}
 
 [React स्थिति जोड़ें](/yurich/features/react-state/)
+
+[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

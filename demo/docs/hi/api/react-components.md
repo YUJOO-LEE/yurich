@@ -1,7 +1,36 @@
-# संपादन क्षेत्र दिखाएँ {#react-components}
+# React कंपोनेंट {#react-components}
 
-`EditorContent` को `EditorProvider` में रखें। `useEditorContext()` नीचे के कंपोनेंट को एडिटर देता है। `className` शैली, `ariaLabel` नाम और `ariaDescribedBy` सहायता तत्व की ID देता है। उसी इंस्टेंस को दोबारा माउंट करने पर सामग्री और इतिहास बचते हैं। ड्रैग और ड्रॉप बंद है।
+`EditorProvider` से एडिटर साझा करें और `EditorContent` से उसका फ़ील्ड दिखाएँ।
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+`useEditor()` से मिले इंस्टेंस को `editor` में दें। चाइल्ड कंपोनेंट में `useEditorContext()` से इसे पाएँ।
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+उसी इंस्टेंस के साथ फ़ील्ड दोबारा माउंट करने पर सामग्री और इतिहास बने रहते हैं। सामग्री को खींचकर डालना बंद है।
+
+| प्रॉप | टाइप | विवरण |
+| --- | --- | --- |
+| `className?` | `string` | फ़ील्ड की CSS क्लास। |
+| `ariaLabel?` | `string` | फ़ील्ड का सुलभ नाम। |
+| `ariaDescribedBy?` | `string` | मदद का टेक्स्ट रखने वाले एलिमेंट की ID। |
+| `placeholder?` | `string` | खाली फ़ील्ड में CSS से दिखने वाला संकेत। |
+
+{{example:editor-content}}
+
+`placeholder` फ़ील्ड पर `aria-placeholder` सेट करता है। टेक्स्ट खाली होने पर `data-empty` भी जुड़ता है। संकेत दिखाने के लिए CSS का इस्तेमाल करें।
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [जल्दी शुरू करें](/yurich/#quick-start)

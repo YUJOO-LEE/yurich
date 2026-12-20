@@ -5,6 +5,19 @@ import {
 
 test.beforeEach(({ page }) => openHarness(page));
 
+test('undo retains a leading newline typed into a code block', async ({ page }) => {
+  await setContent(page, '<pre>abc</pre>');
+  await caret(page, 'abc', 0);
+  const restored = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.insertText('\n');
+    a.insertText('!');
+    a.history.undo();
+    return a.getText();
+  });
+  expect(restored).toBe('\nabc');
+});
+
 test('undo and redo step through typing, and the caret comes back with them', async ({ page }) => {
   await setContent(page, '<p>abc</p><p>def</p>');
   await caret(page, 'def', 1);
@@ -157,6 +170,20 @@ for (const { content, text, offset, expected } of [
   });
 }
 
+test('undo remaps both sides of a break inside a disabled mark', async ({ page }) => {
+  const selected = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setHTML('<p>ab<strong>cd<br>ef</strong>gh</p>', { history: false });
+    const mark = a.el!.querySelector('strong')!;
+    window.getSelection()!.setBaseAndExtent(mark, 1, mark, 2);
+    a.setHTML('<p>after</p>');
+    a.setOptions({ extensions: a.extensions.filter(ext => ext.name !== 'bold') });
+    a.history.undo();
+    return a.getSelectedText();
+  });
+  expect(selected).toBe('\n');
+});
+
 test('undo keeps an element caret boundary when only style syntax is normalized', async ({ page }) => {
   await setContent(page, '<p style="text-align: center;"><strong>abc</strong></p>');
   await page.locator('.editor-a p').evaluate(p => window.getSelection()!.collapse(p, 1));
@@ -166,6 +193,22 @@ test('undo keeps an element caret boundary when only style syntax is normalized'
     const selection = window.getSelection()!;
     return selection.anchorNode === p && selection.anchorOffset === 1;
   })).toBe(true);
+});
+
+test('undo keeps a backward selection between root blocks after style normalization', async ({ page }) => {
+  await setContent(page, '<p>one</p><p><strong>two</strong></p>');
+  const selection = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    const root = a.el!;
+    const first = root.querySelector('p')!;
+    a.change(() => { first.style.textAlign = 'center'; });
+    const sel = window.getSelection()!;
+    sel.setBaseAndExtent(root, 2, root, 1);
+    a.change(() => { first.style.textAlign = 'right'; });
+    a.history.undo();
+    return [sel.anchorNode === root, sel.anchorOffset, sel.focusNode === root, sel.focusOffset];
+  });
+  expect(selection).toEqual([true, 2, true, 1]);
 });
 
 test('a command is one undo step', async ({ page }) => {

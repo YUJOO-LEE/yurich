@@ -7,6 +7,25 @@ test.beforeEach(({ page }) => openHarness(page));
 
 const button = (command: string, toolbar = 'a') => `#toolbar-${toolbar} [data-command="${command}"]`;
 
+test('a stable selector reads the new editor at the same revision', async ({ page }) => {
+  await openHarness(page, '/tests/harness/?switchEditor');
+  const switcher = page.locator('#switch-editor');
+  await expect(switcher).toHaveText('Hello World');
+  await switcher.dispatchEvent('click');
+  await expect(switcher).toHaveText('second editor');
+});
+
+test('a revision subscription settles when its owner creates an inline extension', async ({ page }) => {
+  await openHarness(page, '/tests/harness/?inlineExtension');
+  await settle(page);
+  const revision = page.locator('#inline-revision');
+  const before = await revision.innerText();
+  await revision.dispatchEvent('click');
+  await settle(page);
+  expect(Number(await revision.innerText())).toBeGreaterThan(Number(before));
+  expect(await page.evaluate(() => window.harness.inlineCommits)).toBeLessThan(10);
+});
+
 test('toolbar state follows the caret and clears when the selection leaves', async ({ page }) => {
   await setContent(page, '<p>a<strong>bold</strong></p>');
   await caret(page, 'bold', 2);
@@ -17,6 +36,23 @@ test('toolbar state follows the caret and clears when the selection leaves', asy
   await page.click('#outside');
   await expect(page.locator(button('toggleBold'))).toHaveAttribute('aria-pressed', 'false');
 });
+
+for (const reason of ['unmounting the field', 'removing the extension']) {
+  test(`toolbar state clears after ${reason} without a selection change`, async ({ page }) => {
+    const bold = page.locator(button('toggleBold'));
+    await setContent(page, '<p><strong>bold</strong></p>');
+    await select(page, 'bold');
+    await expect(bold).toHaveAttribute('aria-pressed', 'true');
+
+    if (reason === 'unmounting the field') {
+      await page.locator('#toggle').dispatchEvent('click');
+      await expect(page.locator('.editor-a')).toHaveCount(0);
+    } else {
+      await page.evaluate(() => window.harness.editors.a.setOptions({ extensions: [] }));
+    }
+    await expect(bold).toHaveAttribute('aria-pressed', 'false');
+  });
+}
 
 test('clicking a toolbar button applies the command to the kept selection', async ({ page }) => {
   await setContent(page, '<p>hello world</p>');
@@ -94,6 +130,30 @@ test('nothing is reported while an IME composition is in progress', async ({ pag
   });
   await expect.poll(count).toBe(before + 1);
   expect(await getHTML(page)).toBe('<p>안녕하</p>');
+});
+
+test('a pending change waits for composition and reports only the committed document', async ({ page }) => {
+  await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setHTML('<p>안녕</p>', { history: false });
+    const root = a.el!;
+    root.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    root.firstChild!.firstChild!.textContent = '안녕ㅎ';
+  });
+  await settle(page);
+  expect(await page.evaluate(() => window.harness.changes.a)).toEqual([]);
+  expect(await page.evaluate(() => window.harness.jsonChanges)).toEqual([]);
+
+  await page.evaluate(() => {
+    const root = window.harness.editors.a.el!;
+    root.firstChild!.firstChild!.textContent = '안녕하';
+    root.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '하' }));
+  });
+  await settle(page);
+  expect(await page.evaluate(() => window.harness.changes.a)).toEqual(['<p>안녕하</p>']);
+  expect(await page.evaluate(() => window.harness.jsonChanges)).toEqual([
+    await page.evaluate(() => window.harness.editors.a.getJSON()),
+  ]);
 });
 
 // Emulated WebKit does not deliver this tap to the toolbar button.

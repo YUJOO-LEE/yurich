@@ -11,6 +11,7 @@
   --highlight-soft: #fff0a8;
   --focus-ring: #16834e;
   --editor-border: #739080;
+  --editor-placeholder: #767676;
   --editor-code-bg: #093d2e;
   --editor-code-text: #f1ffef;
 }
@@ -225,9 +226,16 @@
       box-shadow var(--feedback-duration) var(--feedback-easing);
   }
 }
-.example-mount [contenteditable="true"]:empty:not(:focus)::before {
+.example-mount [contenteditable="true"]:not([aria-placeholder]):empty:not(:focus)::before {
   content: attr(aria-label);
-  color: var(--muted);
+  color: var(--editor-placeholder);
+}
+.example-mount [contenteditable="true"][data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: var(--editor-placeholder);
 }
 .example-mount [contenteditable="true"] > :first-child,
 .sample-document :is(.rendered-document, noscript) > :first-child { margin-top: 0; }

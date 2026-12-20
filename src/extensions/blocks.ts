@@ -1,5 +1,5 @@
 import type { Extension } from '../core/types';
-import { block } from './factories';
+import { block, commandName } from './factories';
 
 export const Blockquote = /* @__PURE__ */ block({ name: 'blockquote', tag: 'blockquote' });
 export const CodeBlock = /* @__PURE__ */ block({ name: 'codeBlock', tag: 'pre' });
@@ -23,7 +23,7 @@ export const Heading: Extension = {
 };
 
 const list = (name: string, tag: 'ol' | 'ul'): Extension => {
-  const command = `toggle${name[0].toUpperCase()}${name.slice(1)}`;
+  const command = commandName(name);
   return {
     name,
     blocks: [{ tag, type: name }, { tag: 'li', type: 'listItem' }],

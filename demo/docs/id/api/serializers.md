@@ -1,7 +1,17 @@
-# Serialisasi elemen lain {#serializers}
+# Serialisasi {#serializers}
 
-{{example:api-serializers}}
+Terapkan skema ekstensi pada isi elemen HTML di luar editor.
 
-`toHTML` dan `toJSON` menerapkan aturan ekstensi pada elemen HTML yang sudah ada. Perlakukan JSON hasilnya sebagai nilai yang tidak diubah.
+{{member:to-html}}
+
+Mengembalikan HTML internal yang telah disaring. `Bold` mengubah `<b>` menjadi `<strong>`.
+
+{{example:to-html}}
+
+{{member:to-json}}
+
+Mengembalikan pohon dokumen dengan blok teratas di `doc.content`. Jangan ubah hasilnya.
+
+{{example:to-json}}
 
 [Keluaran HTML dan JSON](/yurich/features/html-and-json/) · [Kolom ekstensi](/yurich/extensions/reference/)

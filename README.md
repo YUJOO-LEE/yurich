@@ -132,6 +132,7 @@ Creates an editor instance that lives as long as the component.
 |---|---|---|---|
 | `extensions` | `Extension[]` | — | Extensions to enable (required) |
 | `initialValue` | `string` | `undefined` | Initial HTML content. Read once; replace the content later with `setHTML`. |
+| `readOnly` | `boolean` | `false` | Prevent edits while allowing selection, copying and document loading. Responds to changes. |
 | `onChange` | `(html: string) => void` | `undefined` | Called when the content changes (HTML) |
 | `onChangeJSON` | `(json: DocumentJSON) => void` | `undefined` | Called when the content changes (JSON) |
 | `sanitize` | `boolean` | `true` | Sanitize the output of `getHTML()` and `onChange`. Read once. |
@@ -146,6 +147,18 @@ Creates an editor instance that lives as long as the component.
 |---|---|---|
 | `execute` | `(command: string, value?: unknown) => void` | Run a command by name |
 | `isActive` | `(name: string, value?: unknown) => boolean` | Whether a command or extension is active at the selection, e.g. `isActive('setHeading', 2)` |
+| `focus` | `() => void` | Focus the mounted field |
+| `getSelection` | `() => EditorSelection \| null` | Capture the current caret or selection. Returns `null` outside this editor and during composition. |
+| `restoreSelection` | `(saved: EditorSelection \| null) => boolean` | Focus and restore the original selection, including its direction. Returns `false` if unavailable. |
+| `getSelectedText` | `() => string` | Text in the current DOM range, or `''` |
+| `getSelectionRect` | `() => DOMRect \| null` | The current range's viewport bounds, or `null` without a range. A caret can have an empty rectangle. |
+| `insertText` | `(text: string) => void` | Insert plain text at the caret or replace the selection, preserving newlines |
+| `insertHTML` | `(html: string) => void` | Insert HTML with the same schema and block rules as paste |
+| `replaceSelection` | `(text: string) => void` | Replace only an expanded selection with plain text. An empty string deletes it. |
+| `getText` | `() => string` | Plain text with newlines between blocks and at soft breaks |
+| `isEmpty` | `() => boolean` | Whether there is no text. A blank line is empty. Spaces count as text. |
+| `clearContent` | `() => void` | Clear the document in one undo step |
+| `isEditable` / `setEditable` | `boolean` / `(editable: boolean) => void` | Read or switch editing mode without losing history |
 | `getHTML` | `() => string` | The content as sanitized HTML |
 | `getJSON` | `() => DocumentJSON` | The content as JSON |
 | `setHTML` | `(html: string, options?: { history?: boolean }) => void` | Replace the whole content. See below. |
@@ -157,6 +170,23 @@ Creates an editor instance that lives as long as the component.
 The instance itself never changes, so reading `editor.isActive(...)` or `editor.history.canUndo()` during render does not re-render the component. Read them through the hooks below.
 
 The methods for writing extensions are listed under [Custom Extensions](#custom-extensions).
+
+### Editing a selection
+
+Select “Friday” in “The meeting is on Friday.” and capture the selection before moving focus to a dialog. Pass the original object back when the dialog closes.
+
+```ts
+const saved = editor.getSelection();
+// After the user confirms the dialog:
+if (editor.restoreSelection(saved)) {
+  editor.replaceSelection('Monday');
+}
+editor.getText(); // 'The meeting is on Monday.'
+```
+
+`saved?.collapsed` is true for a caret. A snapshot belongs to one editor and expires on document edits, replacement, undo or redo. Restoration also fails when the field is unmounted or an IME composition is in progress. The insertion and replacement methods require a selection or caret inside the editor and leave composition alone. Each edit is one undo step.
+
+Pass `readOnly: true` to `useEditor` or call `editor.setEditable(false)` to disable typing, pasting, commands, `change`, insertion, clearing, undo and redo. You can still load a document with `setHTML` or the optional `setMarkdown`. Use `useEditorState(editor, e => e.isEditable)` for toolbar controls.
 
 ### Replacing the content
 
@@ -187,7 +217,7 @@ const canRedo = useCanRedo(editor);
 The hook the three above are built on, for state they do not cover.
 
 ```tsx
-const isEmpty = useEditorState(editor, e => (e.el?.textContent ?? '') === '');
+const isEmpty = useEditorState(editor, e => e.isEmpty());
 ```
 
 Return a primitive from the selector. An object is a new value on every change and re-renders every time.
@@ -209,12 +239,25 @@ Shows the editable area. Must be inside an `EditorProvider`.
 | Prop | Type | Description |
 |---|---|---|
 | `className` | `string` | CSS class for the editable element |
+| `placeholder` | `string` | Sets `aria-placeholder` and toggles `data-empty` on the field. Use CSS to show the hint. |
 | `ariaLabel` | `string` | Accessible label |
 | `ariaDescribedBy` | `string` | ID of a describing element |
 
 The editable element belongs to the editor instance, not to `EditorContent`. Unmounting `EditorContent` and mounting it again keeps the content and the undo history, and `getHTML()`, `getJSON()` and undo keep working in between.
 
 Dropping content into the editor is disabled, because it would bypass the sanitizer.
+
+For `<EditorContent className="body" ariaLabel="Article" placeholder="Write here" />`, style the hint in your app. The hint stays outside the document and its history.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 ### Serializers
 
@@ -370,7 +413,7 @@ Restored content goes through the sanitizer. History advances after the replacem
 
 ## Security
 
-HTML enters the document in four places — `initialValue`, `setHTML`, paste, and undo/redo — and all of them go through the sanitizer. `getHTML()` and `onChange` sanitize again on the way out.
+HTML from `initialValue`, `setHTML`, `insertHTML`, paste, and undo/redo goes through the sanitizer. `getHTML()` and `onChange` sanitize again on the way out.
 
 Markdown import goes through the same schema and URL checks. Raw HTML is kept as text, and Markdown images become their alt text without loading the image source.
 

@@ -1,7 +1,36 @@
-# Exiba o campo editável {#react-components}
+# Componentes React {#react-components}
 
-Coloque `EditorContent` dentro de `EditorProvider`. `useEditorContext()` acessa o editor nos componentes filhos. `className` aplica estilos, `ariaLabel` nomeia o campo e `ariaDescribedBy` aponta para o ID da descrição. Remontar o campo com a mesma instância preserva conteúdo e histórico. Arrastar e soltar fica desativado.
+Compartilhe a instância com `EditorProvider` e exiba o campo com `EditorContent`.
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+Passe o resultado de `useEditor()` em `editor`. Os filhos o acessam com `useEditorContext()`.
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+Remontar com a mesma instância preserva conteúdo e histórico. Soltar conteúdo no campo está desativado.
+
+| Prop | Tipo | Descrição |
+| --- | --- | --- |
+| `className?` | `string` | Classe CSS do campo. |
+| `ariaLabel?` | `string` | Nome acessível do campo. |
+| `ariaDescribedBy?` | `string` | ID do elemento de ajuda. |
+| `placeholder?` | `string` | Dica exibida com CSS quando vazio. |
+
+{{example:editor-content}}
+
+`placeholder` define `aria-placeholder` no campo. Quando não há texto, o campo recebe `data-empty`. Use CSS para exibir a dica.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [Início rápido](/yurich/#quick-start)

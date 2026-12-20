@@ -57,7 +57,7 @@ function renderOverview(tokens: Token[], actions: string) {
     + renderMarkdown(tokens.slice(outputIndex + 1));
 }
 
-export function renderArticle({ site, page, tokens, quickStart, catalog, localizedCopy, title, paragraph }: {
+export function renderArticle({ site, page, tokens, quickStart, catalog, localizedCopy, title, paragraph, outlineLinks }: {
   site: DocumentationSite;
   page: Page;
   tokens: Token[];
@@ -66,6 +66,7 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
   localizedCopy: Record<string, string>;
   title: string;
   paragraph: Token | undefined;
+  outlineLinks: string;
 }): { breadcrumbs: Breadcrumb[]; slots: Record<string, string> } {
   const { read, localePath, publicUrl } = site;
   const { locale, section, guide, extensionGuide, apiTopic } = page;
@@ -140,9 +141,11 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
 
   if (extensionGuide || apiTopic) {
     const parent = { name: copy[section], pathname: localePath(locale, sections[section].route) };
-    const lead = displayTokens.findIndex(token => token.type === (extensionGuide ? 'paragraph' : 'heading')) + 1;
+    const lead = displayTokens.findIndex(token => token.type === 'paragraph') + 1;
+    const outline = apiTopic ? '<nav class="api-outline" aria-label="' + escapeHtml(copy.contents) + '">'
+      + outlineLinks + '</nav>' : '';
     const body = '<header class="article-heading"><div class="breadcrumbs"><a href="' + publicUrl(parent.pathname) + '">'
-      + escapeHtml(parent.name) + '</a></div>' + renderMarkdown(displayTokens.slice(0, lead)) + '</header>'
+      + escapeHtml(parent.name) + '</a></div>' + renderMarkdown(displayTokens.slice(0, lead)) + '</header>' + outline
       + renderMarkdown(displayTokens.slice(lead));
     return { breadcrumbs: [parent], slots: { body } };
   }

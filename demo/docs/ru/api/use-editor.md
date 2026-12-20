@@ -1,7 +1,52 @@
-# Создайте редактор {#use-editor}
+# Хуки React {#use-editor}
 
-{{example:api-options}}
+Импортируйте хуки из `yurich` и вызывайте их на верхнем уровне компонента React.
 
-`extensions` обязателен. `initialValue` — начальный HTML, который читается один раз. `historyLimit` по умолчанию равен 100. `sanitize` по умолчанию равен `true` и управляет очисткой выводимого HTML.
+{{member:use-editor-hook}}
 
-`onChange` передаёт HTML, а `onChangeJSON` — JSON. Уведомление приходит не чаще одного раза за кадр. `{ history: false }` может вызвать колбэк даже при прежнем HTML.
+Возвращает один и тот же экземпляр редактора в течение жизни компонента.
+
+| Опция | Тип | Описание |
+| --- | --- | --- |
+| `extensions` | `Extension[]` | Обязательный список расширений. |
+| `initialValue?` | `string` | HTML, который считывается один раз при создании. |
+| `readOnly?` | `boolean` | Отключает редактирование. Можно менять во время работы. (По умолчанию `false`) |
+| [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Получает обновлённый HTML. |
+| [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Получает обновлённое дерево документа. |
+| `sanitize?` | `boolean` | Фильтрует HTML при выводе. (По умолчанию `true`) |
+| `historyLimit?` | `number` | Максимальное число шагов отмены. (По умолчанию `100`) |
+| [`markdown?`](/yurich/api/editor-instance/#get-markdown) | `typeof Markdown` | Включает импорт и экспорт Markdown. |
+
+{{example:use-editor-hook}}
+
+{{member:use-editor-context}}
+
+Возвращает редактор из ближайшего `EditorProvider`. Без провайдера вызывает ошибку.
+
+{{example:use-editor-context}}
+
+{{member:use-editor-state}}
+
+Повторно отрисовывает компонент при изменении выбранного значения. Если каждый раз возвращать новый объект, отрисовок будет больше.
+
+{{example:use-editor-state}}
+
+{{member:use-is-active}}
+
+Отслеживает активность команды или формата для отображения состояния кнопки на панели.
+
+{{example:use-is-active}}
+
+{{member:use-can-undo}}
+
+Отслеживает доступность отмены.
+
+{{example:use-can-undo}}
+
+{{member:use-can-redo}}
+
+Отслеживает доступность повтора.
+
+{{example:use-can-redo}}
+
+[Состояние React](/yurich/features/react-state/)

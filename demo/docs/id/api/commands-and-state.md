@@ -1,7 +1,90 @@
-# Jalankan perintah dan hubungkan kontrol {#commands-and-state}
+# Pemformatan {#commands-and-state}
 
-{{example:api-commands}}
+Jalankan perintah ekstensi dan periksa format pada seleksi.
 
-`execute` menjalankan perintah berdasarkan nama. `isActive` memeriksa format pada pilihan. Instans editor tetap sama, gunakan hook untuk mengikuti status toolbar. Kembalikan nilai primitif dari `useEditorState` jika memungkinkan.
+{{member:execute}}
+
+Menjalankan perintah berdasarkan nama. Nama yang tidak terdaftar memicu galat. Contoh ini memerlukan `Bold` dan `Heading`.
+
+| Parameter | Tipe | Keterangan |
+| --- | --- | --- |
+| `command` | `string` | Nama perintah. |
+| `value?` | `unknown` | Nilai untuk perintah. |
+
+{{example:execute}}
+
+{{member:is-active}}
+
+Memeriksa apakah perintah atau ekstensi aktif. Gunakan [useIsActive](/yurich/api/use-editor/#use-is-active) di React.
+
+{{example:is-active}}
+
+{{member:toggle-mark}}
+
+Menghapus tanda bila seluruh seleksi memilikinya, atau menerapkannya jika belum. Pada kursor, mengubah format ketikan berikutnya.
+
+{{example:toggle-mark}}
+
+{{member:set-mark}}
+
+Memvalidasi atribut lalu menerapkan atau memperbarui tanda. Pada kursor, menyisipkan `text` dengan tanda tersebut.
+
+{{example:set-mark}}
+
+{{member:remove-mark}}
+
+Menghapus tanda dari seleksi atau seluruh tanda yang melingkupi kursor.
+
+{{example:remove-mark}}
+
+{{member:is-mark-active}}
+
+Memeriksa tanda pada seluruh seleksi atau posisi pengetikan.
+
+{{example:is-mark-active}}
+
+{{member:set-block}}
+
+Mengubah blok pilihan menjadi tag terdaftar. Gunakan `p` untuk paragraf.
+
+{{example:set-block}}
+
+{{member:toggle-block}}
+
+Mengembalikan semua blok ke paragraf bila semuanya cocok. Jika tidak, menerapkan tag.
+
+{{example:toggle-block}}
+
+{{member:is-block-active}}
+
+Memeriksa apakah semua blok pilihan cocok dengan tag tersebut.
+
+{{example:is-block-active}}
+
+{{member:toggle-list}}
+
+Mengaktifkan atau menonaktifkan daftar bernomor (`ol`) atau berpoin (`ul`).
+
+{{example:toggle-list}}
+
+{{member:is-list-active}}
+
+Memeriksa apakah semua blok pilihan merupakan butir daftar dengan tipe tersebut.
+
+{{example:is-list-active}}
+
+{{member:set-block-style}}
+
+Menerapkan properti dan nilai yang diizinkan `blockStyles`.
+
+{{example:set-block-style}}
+
+{{member:get-block-style}}
+
+Membaca gaya inline blok pertama yang dipilih, atau `null` jika tidak ada.
+
+{{example:get-block-style}}
 
 [Hubungkan status React](/yurich/features/react-state/)
+
+[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

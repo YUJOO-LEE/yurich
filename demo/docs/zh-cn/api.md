@@ -1,3 +1,3 @@
 # API 参考 {#api-reference}
 
-连接 React 编辑器、订阅工具栏状态，以及读取或替换文档。以下导入均来自 `yurich`。
+从 `yurich` 导入 React Hooks、组件和序列化函数。使用 Markdown 时，还需从 `yurich/markdown` 导入 `Markdown`。

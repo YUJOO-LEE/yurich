@@ -1,15 +1,16 @@
 import type { Schema } from './schema';
 import { isBlock } from './schema';
-import { isList, keepTextSelection, renameElement, sameAttributes, unwrap } from './dom';
-import { sanitizeStyle } from './html-policy';
+import { isList, sameAttributes, unwrap } from './dom';
+import { getRange, keepTextSelection, setSelection } from './selection';
+import { sanitizedElement } from './sanitize';
 
 export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] => {
   const created: HTMLElement[] = [];
   let hasBlock = false;
-  const run: Node[] = [];
+  const run: ChildNode[] = [];
   const flush = (): void => {
     if (run.length === 0) return;
-    const hasContent = run.some(node => node.nodeType === Node.ELEMENT_NODE || node.textContent?.trim());
+    const hasContent = run.some(node => node instanceof Element || node.textContent?.trim());
     // Whitespace between blocks is source formatting; whitespace on its own is what the user typed
     if (hasContent || !hasBlock) {
       const p = (parent.ownerDocument ?? document).createElement('p');
@@ -17,7 +18,7 @@ export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] =>
       p.append(...run);
       created.push(p);
     } else {
-      run.forEach(node => parent.removeChild(node));
+      for (const node of run) node.remove();
     }
     run.length = 0;
   };
@@ -27,8 +28,8 @@ export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] =>
     if (isBlock(child, schema)) {
       hasBlock = true;
       flush();
-    } else if (child.nodeType === Node.ELEMENT_NODE || child.nodeType === Node.TEXT_NODE) run.push(child);
-    else parent.removeChild(child);
+    } else if (child instanceof Element || child instanceof Text) run.push(child);
+    else child.remove();
     child = next;
   }
   flush();
@@ -36,19 +37,23 @@ export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] =>
   return created;
 };
 
-const mergeFollowingLists = (list: Element): void => {
-  let next = list.nextSibling;
-  while (next instanceof Element && next.localName === list.localName) {
-    list.append(...next.childNodes);
+const mergeFollowing = (el: Element, caret?: Range | null): void => {
+  let next = el.nextSibling;
+  while (next instanceof Element && next.localName === el.localName && (isList(el) || sameAttributes(el, next))) {
+    if (caret?.startContainer.childNodes[caret.startOffset] === next) {
+      // Moving the end before the start collapses the caret at the join.
+      caret.setEnd(el, el.childNodes.length);
+    }
+    el.append(...next.childNodes);
     next.remove();
-    next = list.nextSibling;
+    next = el.nextSibling;
   }
 };
 
 const normalizeList = (list: HTMLElement): void => {
   for (const child of Array.from(list.childNodes)) {
-    if (child instanceof Element && child.localName === 'li') continue;
-    if (child.nodeType === Node.TEXT_NODE && !child.textContent?.trim()) {
+    if (child.nodeName === 'LI') continue;
+    if (child instanceof Text && !child.data.trim()) {
       child.remove();
       continue;
     }
@@ -57,17 +62,14 @@ const normalizeList = (list: HTMLElement): void => {
     li.append(child);
   }
 
-  if (list.children.length === 0) {
-    list.remove();
-    return;
-  }
-  mergeFollowingLists(list);
+  if (list.firstChild) mergeFollowing(list);
+  else list.remove();
 };
 
 const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void => {
   let top = block;
   const marks: Element[] = [];
-  let lists: HTMLElement[] | undefined;
+  const lists: HTMLElement[] = [];
 
   for (const el of [block, ...block.querySelectorAll('*')]) {
     if (!root.contains(el)) continue;
@@ -83,42 +85,43 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
 
     let current = el;
     if (spec.tag !== tag) {
-      const style = !mark && sanitizeStyle(el.getAttribute('style'), schema.blockStyles);
-      const attrs = mark ? schema.markAttributes(el, mark) : [];
-      if (style) attrs.push(['style', style]);
-      current = renameElement(el, spec.tag, attrs);
+      current = sanitizedElement(el.ownerDocument, el, spec.tag, schema, mark);
+      current.append(...el.childNodes);
+      el.replaceWith(current);
     }
     if (el === top) top = current;
-    if ((spec.tag === 'ul' || spec.tag === 'ol') && current instanceof HTMLElement) (lists ??= []).push(current);
+    if (isList(current)) lists.push(current);
 
-    if (mark && current.childNodes.length === 0) current.remove();
-    else if (mark) {
+    if (mark) {
       const outer = current.parentElement?.closest(spec.tag);
-      if (outer && outer !== root && root.contains(outer)) unwrap(current);
+      if (outer && outer !== root && root.contains(outer)) keepTextSelection(() => unwrap(current));
       else if (current !== top) marks.push(current);
     }
   }
 
-  // Empty text nodes left by the edits above would keep neighbouring marks apart
-  top.normalize();
-
-  let merged = false;
-  for (const el of marks) {
-    if (!top.contains(el)) continue;
-    let next = el.nextSibling;
-    while (next instanceof Element && next.localName === el.localName && sameAttributes(el, next)) {
-      el.append(...next.childNodes);
-      next.remove();
-      merged = true;
-      next = el.nextSibling;
+  // WebKit tracks text merges in a live range, but its visible selection can lag behind.
+  const sel = getSelection();
+  const normalizeText = (candidates: Element[] = []) => {
+    const range = getRange(top, sel);
+    top.normalize();
+    // Remove empty children before merging the outer marks and their inner runs.
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      if (!candidates[i].firstChild) candidates[i].remove();
     }
+    if (range && sel) setSelection(sel, range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+  };
+  normalizeText(marks);
+
+  if (marks.length) {
+    const range = getRange(top, sel);
+    keepTextSelection(() => {
+      for (const el of marks) mergeFollowing(el, range?.collapsed ? range : null);
+    });
+    normalizeText();
   }
-  if (merged) top.normalize();
 
-  if (lists) {
-    for (const list of lists) {
-      if (top.contains(list) && root.contains(list)) normalizeList(list);
-    }
+  for (const list of lists) {
+    if (root.contains(list)) normalizeList(list);
   }
 };
 
@@ -136,7 +139,7 @@ export const normalize = (root: HTMLElement, schema: Schema, dirty?: Iterable<No
     // A block removed between two lists leaves them adjacent without either being edited
     if (!rootChanged) return;
     for (let child = root.firstElementChild; child; child = child.nextElementSibling) {
-      if (isList(child)) mergeFollowingLists(child);
+      if (isList(child)) mergeFollowing(child);
     }
   });
 };

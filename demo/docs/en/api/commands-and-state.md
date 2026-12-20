@@ -1,19 +1,156 @@
-# Run commands and connect controls {#commands-and-state}
+# Formatting {#commands-and-state}
 
-<!-- example:api-commands -->
+Run commands from registered extensions and inspect the formatting at the selection.
+
+## execute() {#execute}
+
+`editor.execute(command: string, value?: unknown): void`
+
+Runs a named command. Unknown commands throw an error. This example requires `Bold` and `Heading`.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `command` | `string` | Name of the command to run. |
+| `value?` | `unknown` | Value passed to the command. |
+
+<!-- example:execute -->
 ```ts
-interface EditorInstance {
-  execute(command: string, value?: unknown): void;
-  isActive(commandOrName: string, value?: unknown): boolean;
-}
-
-const bold = useIsActive(editor, 'toggleBold');
-const heading = useIsActive(editor, 'setHeading', 2);
-const undoAvailable = useCanUndo(editor);
-const redoAvailable = useCanRedo(editor);
-const isEmpty = useEditorState(editor, e => (e.el?.textContent ?? '') === '');
+editor.execute('toggleBold');
+editor.execute('setHeading', 2);
 ```
 
-`execute` runs a named command. `isActive` checks formatting at the selection. The instance is stable, so use the React hooks to subscribe to the values your toolbar displays. Return a primitive from `useEditorState` when the selected value is a boolean, string or number. Creating a new object each time causes extra renders.
+## isActive() {#is-active}
+
+`editor.isActive(commandOrName: string, value?: unknown): boolean`
+
+Checks whether a command or extension is active. Use [useIsActive](/yurich/api/use-editor/#use-is-active) for React controls.
+
+<!-- example:is-active -->
+```ts
+const active = editor.isActive('setHeading', 2);
+```
+
+## toggleMark() {#toggle-mark}
+
+`editor.toggleMark(tag: string): void`
+
+Removes the mark if it covers the selection, otherwise applies it. At a caret it toggles the format of the next input.
+
+<!-- example:toggle-mark -->
+```ts
+editor.toggleMark('strong');
+```
+
+## setMark() {#set-mark}
+
+`editor.setMark(tag: string, attrs?: Record<string, string>, text?: string): void`
+
+Validates attributes before applying or updating the mark. At a caret, inserts and marks `text`.
+
+<!-- example:set-mark -->
+```ts
+editor.setMark('a', { href: 'https://example.com' }, 'Yurich');
+```
+
+## removeMark() {#remove-mark}
+
+`editor.removeMark(tag: string): void`
+
+Removes the mark from the selection or the entire mark surrounding a caret.
+
+<!-- example:remove-mark -->
+```ts
+editor.removeMark('a');
+```
+
+## isMarkActive() {#is-mark-active}
+
+`editor.isMarkActive(tag: string): boolean`
+
+Checks the mark across the selection or at the typing position.
+
+<!-- example:is-mark-active -->
+```ts
+const bold = editor.isMarkActive('strong');
+```
+
+## setBlock() {#set-block}
+
+`editor.setBlock(tag: string): void`
+
+Converts selected blocks to the registered tag. Use `p` for a paragraph.
+
+<!-- example:set-block -->
+```ts
+editor.setBlock('h2');
+```
+
+## toggleBlock() {#toggle-block}
+
+`editor.toggleBlock(tag: string): void`
+
+Converts matching blocks back to paragraphs if all match, otherwise applies the tag.
+
+<!-- example:toggle-block -->
+```ts
+editor.toggleBlock('blockquote');
+```
+
+## isBlockActive() {#is-block-active}
+
+`editor.isBlockActive(tag: string): boolean`
+
+Checks whether every selected block matches the tag.
+
+<!-- example:is-block-active -->
+```ts
+const quoted = editor.isBlockActive('blockquote');
+```
+
+## toggleList() {#toggle-list}
+
+`editor.toggleList(tag: 'ol' | 'ul'): void`
+
+Toggles an ordered (`ol`) or bulleted (`ul`) list.
+
+<!-- example:toggle-list -->
+```ts
+editor.toggleList('ul');
+```
+
+## isListActive() {#is-list-active}
+
+`editor.isListActive(tag: 'ol' | 'ul'): boolean`
+
+Checks whether all selected blocks are items in the specified list type.
+
+<!-- example:is-list-active -->
+```ts
+const numbered = editor.isListActive('ol');
+```
+
+## setBlockStyle() {#set-block-style}
+
+`editor.setBlockStyle(property: string, value: string): void`
+
+Applies a property and value allowed by `blockStyles` to the selected blocks.
+
+<!-- example:set-block-style -->
+```ts
+editor.setBlockStyle('text-align', 'center');
+```
+
+## getBlockStyle() {#get-block-style}
+
+`editor.getBlockStyle(property: string): string | null`
+
+Reads the first selected block’s inline style, or `null` when absent.
+
+<!-- example:get-block-style -->
+```ts
+const align = editor.getBlockStyle('text-align');
+```
 
 [Connect React state](/yurich/features/react-state/)
+
+[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

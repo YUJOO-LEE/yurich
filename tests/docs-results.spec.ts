@@ -171,12 +171,16 @@ test('the API reference links to separate topics and publishes each topic in eve
   const article = page.getByRole('main');
   await expect(article.getByRole('heading', { level: 1 })).toHaveText('API 레퍼런스');
   await expect(article.locator('pre')).toHaveCount(0);
-  const topics = ['use-editor', 'react-components', 'commands-and-state', 'editor-instance', 'serializers'];
-  await expect(article.locator('.api-directory a')).toHaveCount(topics.length);
+  const topics = [
+    'editor-instance', 'selection', 'content', 'commands-and-state', 'history', 'events',
+    'use-editor', 'react-components', 'serializers',
+  ];
+  await expect(article.locator('.api-directory li')).toHaveCount(topics.length);
+  expect(await article.locator('.api-directory li').evaluateAll(items => items.map(item => item.id))).toEqual(topics);
   await page.goto(docsUrl + 'ko/api/#editor-instance');
   await article.locator('#editor-instance').getByRole('link').click();
   await expect(page).toHaveURL(docsUrl + 'ko/api/editor-instance/');
-  const signature = article.locator('pre').filter({ hasText: 'setHTML(html:' });
+  const signature = article.locator('#set-html + p').filter({ hasText: 'setHTML(html:' });
   await expect(signature).toContainText('history?: boolean');
   expect(await signature.evaluate(block => block.scrollWidth <= block.clientWidth)).toBe(true);
   await expect(article.getByRole('link', { name: 'HTML 제출과 복원', exact: true })).toHaveAttribute('href', '/yurich/ko/#save-and-restore-html');
@@ -198,10 +202,87 @@ test('the API reference links to separate topics and publishes each topic in eve
       expect(indexText).toContain('(' + url + '.md)');
       expect(sitemap).toContain('<loc>' + url + '/</loc>');
     }
-    const commands = await request.get(docsUrl + locale + 'api/commands-and-state.md');
-    expect(commands.ok()).toBe(true);
-    expect(await commands.text()).toContain('useEditorState');
+    const [selection, commands] = await Promise.all(['selection', 'commands-and-state'].map(async topic =>
+      (await request.get(docsUrl + locale + 'api/' + topic + '.md')).text()));
+    expect(selection).toContain('## restoreSelection() {#restore-selection}');
+    expect(selection).toContain('editor.restoreSelection(saved)');
+    expect(selection).not.toContain('{{');
+    expect(commands).toContain('useEditorState');
   }
+});
+
+test('API method links open the matching signature, return values and example', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/api/selection/');
+  const main = page.getByRole('main');
+  await expect(main.locator('#get-selection + p')).toContainText('EditorSelection | null');
+  await expect(main.getByRole('columnheader', { name: '반환값' }).first()).toBeVisible();
+  const typeName = main.getByRole('cell', { name: 'EditorSelection', exact: true }).locator('code');
+  expect(await typeName.evaluate(code => code.getClientRects().length)).toBe(1);
+  const toc = page.getByRole('navigation', { name: '이 페이지에서', exact: true });
+  await toc.getByRole('link', { name: 'restoreSelection()' }).click();
+  await expect(page).toHaveURL(docsUrl + 'ko/api/selection/#restore-selection');
+  const languages = page.locator('.language-menu');
+  await expect(languages.locator('a[lang="en"]')).toHaveJSProperty('hash', '#restore-selection');
+  const method = main.locator('#restore-selection');
+  await expect(method).toBeInViewport();
+  await expect(main.locator('#restore-selection + p')).toContainText('boolean');
+  await expect(main.getByRole('cell', { name: 'saved', exact: true })).toBeVisible();
+  await expect(main.locator('pre').filter({ hasText: 'editor.restoreSelection(saved)' })).toBeInViewport();
+  await page.reload();
+  await expect(method).toBeInViewport();
+  const top = (await method.boundingBox())!.y;
+  expect(top).toBeGreaterThanOrEqual((await page.locator('.site-header').boundingBox())!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await languages.locator('summary').click();
+  await languages.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL(docsUrl + 'api/selection/#restore-selection');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Selection');
+  await expect(method).toBeInViewport();
+});
+
+test('API deep links scroll to the next method and retain the previous reading position on back', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/api/selection/#focus');
+  const main = page.getByRole('main');
+  await expect(main.locator('#focus')).toBeInViewport();
+  await main.getByRole('link', { name: 'replaceSelection', exact: true }).click();
+  await expect(page).toHaveURL(docsUrl + 'ko/api/content/#replace-selection');
+  await expect(main.locator('#replace-selection')).toBeInViewport({ ratio: 1 });
+
+  await page.evaluate(() => window.scrollBy(0, 180));
+  const position = await page.evaluate(() => window.scrollY);
+  const languages = page.locator('.language-menu');
+  await languages.locator('summary').click();
+  await languages.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL(docsUrl + 'api/content/#replace-selection');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Content');
+  await expect(main.locator('#replace-selection')).toBeInViewport({ ratio: 1 });
+
+  await page.goBack();
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('본문 편집');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(position, 0);
+});
+
+test('a link from an API method opens the requested guide section', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/api/editor-instance/#set-markdown');
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'HTML 제출과 복원', exact: true }).click();
+  await expect(page).toHaveURL(docsUrl + 'ko/#save-and-restore-html');
+  await expect(main.locator('#save-and-restore-html')).toBeInViewport({ ratio: 1 });
+});
+
+test('React hook options link to their event signatures and preserve the locale', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/api/use-editor/#use-editor-hook');
+  const main = page.getByRole('main');
+  await expect(main.locator('#use-editor-hook + p code')).toHaveText([
+    'useEditor(options: EditorOptions): EditorInstance',
+    'useEditor(options: MarkdownEditorOptions): MarkdownEditorInstance',
+  ]);
+  await expect(main.getByRole('row').filter({ hasText: 'historyLimit?' })).toContainText('100');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await main.getByRole('link', { name: 'onChangeJSON?' }).press('Enter');
+  await expect(page).toHaveURL(docsUrl + 'ko/api/events/#on-change-json');
+  await expect(main.locator('#on-change-json + p')).toBeInViewport();
+  await expect(main.locator('#on-change-json + p')).toContainText('DocumentJSON');
 });
 
 test('the extension index leads to separate mark, block, and reference guides', async ({ page, request }) => {
@@ -746,7 +827,7 @@ test('each page opens its own sidebar section and closes unrelated sections', as
   await api.click();
   await navigation.locator('a[href$="/api/editor-instance/"]').click();
   await expect(page).toHaveURL(root + 'api/editor-instance/');
-  await expect(heading).toHaveText('읽기, 교체하기, 실행 취소하기');
+  await expect(heading).toHaveText('에디터');
   await openMenu();
   await expect(extensions).toHaveAttribute('aria-expanded', 'false');
   await expect(api).toHaveAttribute('aria-expanded', 'true');
@@ -915,6 +996,17 @@ async function pasteAtStart(editor: Locator, data: { html: string; text: string 
   await pasteInto(editor, data);
 }
 
+test('the empty editor hint is lighter than entered text and readable on the field', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/clipboard/');
+  const editor = page.getByRole('textbox', { name: '여기에 서식 있는 글을 붙여넣으세요' });
+  const { hint, text, background } = await editor.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { hint: getComputedStyle(element, '::before').color, text: style.color, background: style.backgroundColor };
+  });
+  expect(contrastRatio(hint, background)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(hint, text)).toBeGreaterThanOrEqual(3);
+});
+
 test('pasting the guide sample keeps only the enabled formats', async ({ page }) => {
   await page.goto(docsUrl + 'ko/features/clipboard/');
   const sample = page.locator('[data-clipboard-sample]');
@@ -1051,6 +1143,29 @@ test('the form example submits the current HTML under the shared HTML guide', as
   await expect(output).toHaveCount(0);
   await submit.click();
   await expect(output).toHaveText('<p>툴바 오디션은 <strong>금요일</strong>에 열립니다.</p>');
+});
+
+test('the React state example counts the initial document before focus and after editing', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/react-state/');
+  const preview = page.locator('#react-state-preview');
+  const editor = preview.getByRole('textbox');
+  await expect(editor).toHaveText('테스트');
+  const count = preview.getByText(/^글자 수 /);
+  await expect(count).toHaveText('글자 수 3');
+  await expect(preview.locator('.workspace-instructions')).toContainText('글자 수 3');
+  await editor.fill('테스트용');
+  await expect(count).toHaveText('글자 수 4');
+});
+
+test('feature guide links keep their language in the browser and published Markdown', async ({ page, request }) => {
+  await page.goto(docsUrl + 'ko/features/ime/#behavior');
+  const restore = page.getByRole('main').getByRole('link', { name: '저장한 초안을 불러올 때' });
+  await expect(restore).toHaveAttribute('href', '/yurich/ko/#restore-a-draft');
+  await expect(page.locator('.language-menu a[lang="en"]')).toHaveAttribute('href', '/yurich/features/ime/');
+  for (const locale of ['ko', 'ja']) {
+    const guide = await request.get(docsUrl + locale + '/features/code.md');
+    expect(await guide.text()).toContain('](https://leeyujoo.com/yurich/' + locale + '/features/code-block/)');
+  }
 });
 
 test('localized examples use the same phrases in the instructions, controls, editor, and source', async ({ page }) => {

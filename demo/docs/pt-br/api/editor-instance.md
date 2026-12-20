@@ -1,9 +1,69 @@
-# Leia, substitua e desfaça {#editor-instance}
+# Editor {#editor-instance}
 
-{{example:api-document}}
+Use a instância de `useEditor()` para alterar o modo de edição, ler ou substituir o documento.
 
-`getHTML()` devolve HTML e `getJSON()` devolve a árvore do documento. `setHTML` substitui o documento e adiciona uma etapa ao histórico por padrão. `{ history: false }` limpa o histórico. Antes da primeira montagem, a chamada define o conteúdo inicial.
+{{member:is-editable}}
 
-`history` desfaz e refaz alterações. `subscribe` observa conteúdo, seleção e histórico e devolve uma função para cancelar a inscrição. `el` é `null` antes da primeira montagem.
+Retorna `true` quando a edição está ativa. Para atualizar a barra, use [useEditorState](/yurich/api/use-editor/#use-editor-state).
+
+{{example:is-editable}}
+
+{{member:set-editable}}
+
+Passe `false` para impedir digitação, colagem, comandos, desfazer e refazer. Ainda é possível selecionar, copiar e carregar documentos. O histórico fica preservado.
+
+{{example:set-editable}}
+
+{{member:el}}
+
+Elemento DOM do campo, ou `null` antes da primeira montagem.
+
+{{example:el}}
+
+{{member:extensions}}
+
+Lista de extensões registradas. Consulte `name` para identificar cada extensão.
+
+{{example:extensions}}
+
+{{member:get-html}}
+
+Retorna o HTML do documento. Por padrão, o esquema filtra tags e atributos.
+
+{{example:get-html}}
+
+{{member:set-html}}
+
+Substitui o documento inteiro. Antes da primeira montagem, define o conteúdo inicial.
+
+| Parâmetro | Tipo | Descrição |
+| --- | --- | --- |
+| `html` | `string` | HTML do novo documento. |
+| `options.history?` | `boolean` | O padrão `true` registra uma etapa para desfazer. Use `false` para limpar o histórico. |
+
+{{example:set-html}}
+
+{{member:get-json}}
+
+Retorna a árvore do documento. Os blocos de primeiro nível ficam em `doc.content`. Trate o resultado como imutável.
+
+{{example:get-json}}
+
+{{member:get-markdown}}
+
+Registre `Markdown` de `yurich/markdown` em `useEditor` para exportar Markdown.
+
+{{example:get-markdown}}
+
+{{member:set-markdown}}
+
+Substitui o documento quando `Markdown` está ativo. Registre também `Bold` para manter o negrito do exemplo.
+
+| Parâmetro | Tipo | Descrição |
+| --- | --- | --- |
+| `source` | `string` | Markdown do novo documento. |
+| `options.history?` | `boolean` | O padrão `true` registra uma etapa para desfazer. Use `false` para limpar o histórico. |
+
+{{example:set-markdown}}
 
 [Envie ou restaure HTML](/yurich/#save-and-restore-html) · [Edição e histórico](/yurich/features/history/)

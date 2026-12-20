@@ -43,3 +43,6 @@ export const createSchema = (extensions: Extension[]): Schema => {
 
 export const isBlock = (node: Node, schema: Schema): node is HTMLElement =>
   node instanceof HTMLElement && schema.blocks.has(node.localName);
+
+export const endsBlock = (node: Node, schema: Schema): boolean =>
+  !node.nextSibling && (!node.parentNode || isBlock(node.parentNode, schema) || endsBlock(node.parentNode, schema));

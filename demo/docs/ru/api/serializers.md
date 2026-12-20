@@ -1,7 +1,17 @@
-# Сериализация элемента {#serializers}
+# Сериализация {#serializers}
 
-{{example:api-serializers}}
+Применяйте схему расширений к содержимому элемента вне редактора.
 
-`toHTML` и `toJSON` применяют правила расширений к существующему HTML-элементу. Используйте возвращённый JSON как неизменяемый.
+{{member:to-html}}
+
+Возвращает очищенный HTML внутри элемента. `Bold` заменяет `<b>` на `<strong>`.
+
+{{example:to-html}}
+
+{{member:to-json}}
+
+Возвращает дерево документа с блоками верхнего уровня в `doc.content`. Не изменяйте полученный объект.
+
+{{example:to-json}}
 
 [Вывод HTML и JSON](/yurich/features/html-and-json/) · [Поля расширений](/yurich/extensions/reference/)

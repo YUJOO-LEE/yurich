@@ -1,7 +1,36 @@
-# 入力欄を表示する {#react-components}
+# React コンポーネント {#react-components}
 
-`EditorContent` は `EditorProvider` の内側に置きます。子コンポーネントは `useEditorContext()` でエディターを受け取ります。`className` は CSS クラス、`ariaLabel` は入力欄の名前、`ariaDescribedBy` は説明要素の ID です。同じインスタンスで再マウントすると内容と履歴は残ります。ドラッグ＆ドロップは無効です。
+`EditorProvider` でインスタンスを共有し、`EditorContent` で編集領域を表示します。
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+`useEditor()` の戻り値を `editor` に渡します。子は `useEditorContext()` で取得できます。
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+同じインスタンスで再マウントすると内容と履歴が残ります。ドロップは無効です。
+
+| プロパティ | 型 | 説明 |
+| --- | --- | --- |
+| `className?` | `string` | 編集領域の CSS クラスです。 |
+| `ariaLabel?` | `string` | 編集領域のアクセシブルな名前です。 |
+| `ariaDescribedBy?` | `string` | 説明要素の ID です。 |
+| `placeholder?` | `string` | 空のときに CSS で表示するヒントです。 |
+
+{{example:editor-content}}
+
+`placeholder` で `aria-placeholder` を設定します。文字がない場合は `data-empty` も付きます。CSS でヒントを表示します。
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [クイックスタート](/yurich/#quick-start)

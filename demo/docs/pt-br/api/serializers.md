@@ -1,7 +1,17 @@
-# Serialize outro elemento {#serializers}
+# Serializadores {#serializers}
 
-{{example:api-serializers}}
+Aplique o esquema das extensões ao conteúdo de um elemento HTML externo.
 
-`toHTML` e `toJSON` aplicam as regras das extensões a um elemento HTML existente. Trate o JSON retornado como imutável.
+{{member:to-html}}
+
+Retorna o HTML interno filtrado. `Bold` converte `<b>` em `<strong>`.
+
+{{example:to-html}}
+
+{{member:to-json}}
+
+Retorna a árvore do documento com os blocos de primeiro nível em `doc.content`. Não modifique o resultado.
+
+{{example:to-json}}
 
 [Saída HTML e JSON](/yurich/features/html-and-json/) · [Campos de extensões](/yurich/extensions/reference/)

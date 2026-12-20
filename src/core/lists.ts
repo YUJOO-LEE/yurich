@@ -1,7 +1,6 @@
 import type { Schema } from './schema';
-import { blockRange, enclosingFormat, selectedBlocks, withBlockSelection } from './blocks';
+import { ensureBlock, enclosingFormat, selectedBlocks, withBlockSelection } from './blocks';
 import { convertListItem, liftListItems } from './lifting';
-import { getRange } from './selection';
 
 type ListTag = 'ol' | 'ul';
 
@@ -11,9 +10,7 @@ const isItemOf = (block: HTMLElement, tag: ListTag): boolean =>
 const listBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] =>
   Array.from(new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, 'li') ?? block)));
 
-export const isListActive = (root: HTMLElement, schema: Schema, tag: ListTag): boolean => {
-  const range = getRange(root);
-  if (!range) return false;
+export const isListActive = (root: HTMLElement, range: Range, schema: Schema, tag: ListTag): boolean => {
   const blocks = listBlocks(root, range, schema);
   return blocks.length > 0 && blocks.every(block => isItemOf(block, tag));
 };
@@ -31,15 +28,14 @@ const wrapInList = (block: HTMLElement, tag: ListTag): HTMLElement => {
   return item;
 };
 
-export const toggleList = (root: HTMLElement, schema: Schema, tag: ListTag): void => {
+export const toggleList = (root: HTMLElement, range: Range, schema: Schema, tag: ListTag): void => {
   if (!schema.blocks.has(tag)) return;
 
-  const range = blockRange(root);
-  if (!range) return;
+  ensureBlock(root, range);
   const blocks = listBlocks(root, range, schema);
   const turnOff = blocks.every(block => isItemOf(block, tag));
 
-  withBlockSelection(root, schema, () => {
+  withBlockSelection(root, schema, range, () => {
     if (turnOff) return liftListItems(blocks, schema, range.collapsed ? range.startContainer : undefined);
     let last: HTMLElement | null = null;
     for (const block of blocks) {

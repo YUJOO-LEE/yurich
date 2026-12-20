@@ -1,3 +1,3 @@
 # API Reference {#api-reference}
 
-Configure the React editor, connect toolbar state, and read or replace a document. All imports come from `yurich`.
+Import React hooks, components and serializers from `yurich`. The optional `Markdown` adapter comes from `yurich/markdown`.

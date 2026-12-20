@@ -4,6 +4,7 @@ import {
   EditorProvider,
   EditorContent,
   useEditorContext,
+  useEditorState,
   useIsActive,
   useCanUndo,
   useCanRedo,
@@ -30,6 +31,7 @@ type Harness = {
   changes: Record<string, string[]>;
   jsonChanges: DocumentJSON[];
   commits: number;
+  inlineCommits: number;
   extensions: Extension[];
   toHTML: typeof toHTML;
   toJSON: typeof toJSON;
@@ -51,6 +53,7 @@ window.harness = {
   changes: { a: [], b: [] },
   jsonChanges: [],
   commits: 0,
+  inlineCommits: 0,
   extensions,
   toHTML,
   toJSON,
@@ -90,13 +93,54 @@ function HistoryButtons({ editor }: { editor: EditorInstance }) {
   );
 }
 
+function ContentStatus() {
+  const editor = useEditorContext();
+  const empty = useEditorState(editor, e => e.isEmpty());
+  return <output id="empty">{String(empty)}</output>;
+}
+
+const readText = (editor: EditorInstance) => editor.getText();
+
+function TextSwitcher({ a, b }: { a: EditorInstance; b: EditorInstance }) {
+  const [editor, setEditor] = useState(a);
+  const text = useEditorState(editor, readText);
+  return <button id="switch-editor" onClick={() => setEditor(b)}>{text}</button>;
+}
+
+function LockOnMount() {
+  const editor = useEditorContext();
+  useEffect(() => editor.setEditable(false), [editor]);
+  return null;
+}
+
+function InlineExtensionOwner() {
+  // Bound a render loop so a regression can fail without crashing the harness.
+  const editor = useEditor({
+    extensions: window.harness.inlineCommits < 10
+      ? [{ name: 'highlight', marks: [{ tag: 'mark', type: 'highlight' }] }]
+      : [Highlight],
+  });
+  const revision = useEditorState(editor, e => e.revision);
+  useEffect(() => {
+    window.harness.inlineCommits++;
+  });
+  return (
+    <EditorProvider editor={editor}>
+      <EditorContent ariaLabel="Inline extension" />
+      <button id="inline-revision" onClick={() => editor.setHTML('<p>edit</p>')}>{revision}</button>
+    </EditorProvider>
+  );
+}
+
 export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'>>) {
   const [show, setShow] = useState(true);
+  const [readOnly, setReadOnly] = useState(location.search.includes('readOnly'));
   const markdownOptions = markdown ? { markdown } : {};
 
   const a = useEditor({
     ...markdownOptions,
     extensions,
+    readOnly,
     initialValue: '<p>Hello World</p>',
     onChange: html => window.harness.changes.a.push(html),
     onChangeJSON: json => window.harness.jsonChanges.push(json),
@@ -118,15 +162,18 @@ export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'
   return (
     <>
       <EditorProvider editor={a}>
+        {location.search.includes('readOnly') && <ContentStatus />}
         <div id="toolbar-a">
           {COMMANDS.map(([command, value]) => (
             <CommandButton key={`${command}:${value}`} command={command} value={value} />
           ))}
         </div>
-        {show && <EditorContent className="editor-a" ariaLabel="A" />}
+        {show && <EditorContent className="editor-a" ariaLabel="A" placeholder="Write here" />}
+        {location.search.includes('lockOnMount') && <LockOnMount />}
       </EditorProvider>
       <HistoryButtons editor={a} />
       <button type="button" id="toggle" onClick={() => setShow(v => !v)}>toggle</button>
+      <button type="button" id="read-only" onClick={() => setReadOnly(v => !v)}>read only</button>
       <EditorProvider editor={b}>
         <div id="toolbar-b">
           <CommandButton command="toggleBold" />
@@ -134,6 +181,8 @@ export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'
         <EditorContent className="editor-b" ariaLabel="B" />
       </EditorProvider>
       <p id="outside">outside text</p>
+      {location.search.includes('switchEditor') && <TextSwitcher a={a} b={b} />}
+      {location.search.includes('inlineExtension') && <InlineExtensionOwner />}
     </>
   );
 }

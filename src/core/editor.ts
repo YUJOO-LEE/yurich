@@ -1,19 +1,21 @@
 import type {
-  DocumentJSON, EditorInstance, EditorOptions, MarkdownEditorInstance, MarkdownEditorOptions, MarkSpec, ReplaceDocumentOptions,
+  EditorInstance, EditorOptions, EditorSelection, MarkdownEditorInstance, MarkdownEditorOptions, MarkSpec, ReplaceDocumentOptions,
 } from './types';
-import { createSchema } from './schema';
+import { createSchema, type Schema } from './schema';
 import { createHistory } from './history';
 import { getRange, restoreSelection, saveSelection, type SelectionPath } from './selection';
-import { applyMark, removeMark, toggleMark } from './marks';
+import { applyMark, type MarkAction } from './marks';
 import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
 import { isListActive, toggleList } from './lists';
 import { createEditableDocument, type EditableDocument } from './editable-document';
 import { bindEditorEvents } from './editor-events';
-import { findCommand, findStateExtension } from './commands';
+import { lookup, findStateExtension } from './commands';
 import { createTypingMarks } from './typing-marks';
+import { insertHTML, insertText } from './clipboard';
+import { plainText } from './serialize';
 
-const sameBlocks = (a: string[], b: string[]): boolean =>
-  a.length === b.length && a.every((block, index) => block === b[index]);
+const sameItems = <T>(a: T[], b: T[]): boolean =>
+  a.length === b.length && a.every((item, index) => item === b[index]);
 
 export function createEditor(options: MarkdownEditorOptions): MarkdownEditorInstance;
 export function createEditor(options: EditorOptions): EditorInstance;
@@ -25,14 +27,18 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
 
   let content: EditableDocument | null = null;
   let initialDocument: string | DocumentFragment | undefined = options.initialValue;
-  let composing = false;
-  let changeDepth = 0;
+  let changing = false;
   let revision = 0;
   let changeFrame: number | null = null;
+  let deferred = false;
   const listeners = new Set<() => void>();
 
   let recordedBlocks: string[] = [];
   let lastSelection: SelectionPath | null = null;
+  let selections: WeakMap<EditorSelection, SelectionPath> | undefined;
+
+  const currentRange = () => content && getRange(content.root);
+  const canEdit = () => !options.readOnly && !typingMarks.composing;
 
   const notify = (): void => {
     revision++;
@@ -40,22 +46,31 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
   };
 
   const scheduleChange = (): void => {
-    if (changeFrame !== null) return;
+    if (changeFrame !== null || (!options.onChange && !options.onChangeJSON)) return;
     changeFrame = requestAnimationFrame(() => {
       changeFrame = null;
+      if (typingMarks.composing) {
+        deferred = true;
+        return;
+      }
       options.onChange?.(editor.getHTML());
       options.onChangeJSON?.(editor.getJSON());
     });
   };
 
-  const flush = (source: 'edit' | 'typing' | 'formattedTyping' = 'edit'): void => {
-    if (!content?.normalizeChanges(schema, composing)) return;
-    const { root } = content;
-    if (source === 'formattedTyping') typingMarks.trackInput(root);
+  const flush = (isTyping = false, followCaret = false): void => {
+    if (typingMarks.composing) return;
+    if (deferred) {
+      deferred = false;
+      scheduleChange();
+    }
+    if (!content?.normalizeChanges(schema)) return;
+    selections = undefined;
+    if (followCaret) typingMarks.follow(currentRange());
     const blocks = content.rawBlocks();
-    const selection = saveSelection(root);
-    if (!sameBlocks(blocks, recordedBlocks)) {
-      history.record({ blocks, before: lastSelection, after: selection }, source !== 'edit');
+    const selection = saveSelection(content.root);
+    if (!sameItems(blocks, recordedBlocks)) {
+      history.record({ blocks, before: lastSelection, after: selection }, isTyping);
       recordedBlocks = blocks;
       scheduleChange();
     }
@@ -63,44 +78,52 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     notify();
   };
 
-  const restoreHistory = (direction: 'undo' | 'redo'): void => {
-    const editable = content;
-    if (!editable) return;
-    flush();
-    const target = history[direction](blocks => editable.replaceBlocks(recordedBlocks, blocks, schema));
-    if (!target) return;
-    typingMarks.clear();
-    const { root } = editable;
-    const { blocks } = target;
-    recordedBlocks = editable.rawBlocks();
+  const flushTyping = (followCaret = false) => flush(true, followCaret);
 
-    restoreSelection(root, target.selection, sameBlocks(recordedBlocks, blocks) ? undefined : blocks.join(''));
-    lastSelection = saveSelection(root);
-    notify();
-    scheduleChange();
+  const restoreHistory = (undo: boolean): void => {
+    if (!canEdit()) return;
+    const editable = readContent();
+    if (!editable) return;
+    const restored = history.step(undo, (blocks, selection) => {
+      editable.replaceBlocks(recordedBlocks, blocks, schema);
+      selections = undefined;
+      typingMarks.clear();
+      recordedBlocks = editable.rawBlocks();
+      restoreSelection(editable.root, selection, schema, sameItems(recordedBlocks, blocks) ? undefined : blocks.join(''));
+      lastSelection = saveSelection(editable.root);
+    });
+    if (restored) {
+      notify();
+      scheduleChange();
+    }
   };
 
-  const handleSelectionChange = (() => {
-    let wasInside = false;
-    return (): void => {
-      const root = content?.root;
-      const range = root ? getRange(root) : null;
-      const isInside = range !== null;
-      if (!composing) {
-        typingMarks.sync(range);
-        if (root && isInside) lastSelection = saveSelection(root);
-      }
-      // Leaving the editor must also be reported, or toolbar buttons stay pressed
-      if (isInside || wasInside) notify();
-      wasInside = isInside;
-    };
-  })();
+  let wasInside = false;
+  const handleSelectionChange = (): void => {
+    const range = currentRange();
+    if (!typingMarks.composing) {
+      typingMarks.sync(range);
+      if (content && range) lastSelection = saveSelection(content.root);
+    }
+    // Leaving the editor must also be reported, or toolbar buttons stay pressed
+    if (range || wasInside) notify();
+    wasInside = !!range;
+  };
 
   const resetDocumentState = (editable: EditableDocument): void => {
-    editable.normalizeDocument(schema);
+    selections = undefined;
+    editable.normalizeChanges(schema, true);
     recordedBlocks = editable.rawBlocks();
     history.reset(recordedBlocks);
     lastSelection = null;
+  };
+
+  // Removing or replacing the editing surface can cancel IME without compositionend.
+  const finishTyping = (): void => {
+    typingMarks.composing = false;
+    flushTyping();
+    history.finishTyping();
+    if (content) lastSelection = saveSelection(content.root) ?? lastSelection;
   };
 
   const replace = (source: string | DocumentFragment, { history: keepHistory = true }: ReplaceDocumentOptions = {}): void => {
@@ -109,13 +132,10 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
       return;
     }
 
-    flush();
-    content.replace(source, schema);
+    content.replace(source, schema, finishTyping);
+    selections = undefined;
     typingMarks.clear();
-    if (keepHistory) {
-      flush();
-      return;
-    }
+    if (keepHistory) return flush();
 
     resetDocumentState(content);
     notify();
@@ -127,54 +147,49 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     return content;
   };
 
+  const updateEditable = (el: HTMLElement): void => {
+    el.contentEditable = String(!options.readOnly);
+    el.setAttribute('aria-readonly', String(!!options.readOnly));
+  };
+
   const createDocument = (): EditableDocument => {
     const el = document.createElement('div');
-    el.contentEditable = 'true';
+    updateEditable(el);
     el.setAttribute('role', 'textbox');
     el.setAttribute('aria-multiline', 'true');
     el.tabIndex = 0;
 
-    const editable = createEditableDocument(el, () => flush('typing'));
+    const editable = createEditableDocument(el, flushTyping);
     editable.replace(initialDocument ?? '', schema);
     resetDocumentState(editable);
     initialDocument = undefined;
-    bindEditorEvents(el, editor, {
-      get schema() { return schema; },
-      get composing() { return composing; },
-      prepareTyping: () => typingMarks.prepare(el),
-      formatTyping(text) {
-        if (typingMarks.applyToInput(el, text)) flush('formattedTyping');
-      },
-      flushTyping: () => flush('typing'),
-      beginComposition() {
-        typingMarks.prepare(el);
-        composing = true;
-      },
-      endComposition(text) {
-        composing = false;
-        flush(typingMarks.applyToInput(el, text) ? 'formattedTyping' : 'typing');
-      },
-    });
-    editable.observe();
+    bindEditorEvents(el, editor, () => schema, typingMarks, flushTyping);
     return editable;
   };
 
   const markSpec = (tag: string): MarkSpec | null => {
     const spec = schema.marks.get(tag);
-    return spec && spec.tag === tag ? spec : null;
+    return spec?.tag === tag ? spec : null;
   };
 
-  const withRange = <T>(run: (el: HTMLElement, range: Range) => T): T | undefined => {
-    const root = content?.root;
-    const range = root && getRange(root);
-    if (root && range) return run(root, range);
+  type RangeAction<A extends unknown[], T> = (root: HTMLElement, range: Range, schema: Schema, ...args: A) => T;
+  const withRange = <A extends unknown[], T>(run: RangeAction<A, T>, ...args: A): T | undefined => {
+    const range = currentRange();
+    if (content && range) return run(content.root, range, schema, ...args);
   };
 
-  const edit = (run: (el: HTMLElement, range: Range) => void): void => editor.change(() => withRange(run));
+  const edit = <A extends unknown[]>(run: RangeAction<A, void>, ...args: A): void =>
+    editor.change(() => withRange(run, ...args));
 
-  const editRoot = (run: (root: HTMLElement) => void): void => {
-    editor.change(() => {
-      if (content) run(content.root);
+  const editMark = (tag: string, action: MarkAction, attrs?: Record<string, string>, text?: string): void => {
+    const spec = markSpec(tag);
+    if (!spec) return;
+    edit((root, range) => {
+      if (action === 'toggle' && range.collapsed) {
+        typingMarks.toggle(root, range, spec);
+        history.finishTyping();
+        notify();
+      } else applyMark(root, range, spec, action, attrs, text);
     });
   };
 
@@ -190,139 +205,152 @@ export function createEditor(initialOptions: EditorOptions | MarkdownEditorOptio
     },
 
     history: {
-      undo: () => restoreHistory('undo'),
-      redo: () => restoreHistory('redo'),
-      canUndo: () => history.canUndo(),
-      canRedo: () => history.canRedo(),
+      undo: () => restoreHistory(true),
+      redo: () => restoreHistory(false),
+      canUndo: () => !options.readOnly && history.canStep(true),
+      canRedo: () => !options.readOnly && history.canStep(false),
     },
 
     mount(host) {
       content ??= createDocument();
       host.append(content.root);
       document.addEventListener('selectionchange', handleSelectionChange);
+      notify();
     },
 
     unmount() {
+      finishTyping();
       typingMarks.clear();
       content?.root.remove();
       document.removeEventListener('selectionchange', handleSelectionChange);
+      notify();
     },
 
     destroy() {
-      history.cancelTimer();
-      if (changeFrame !== null) {
-        cancelAnimationFrame(changeFrame);
-        changeFrame = null;
-      }
+      finishTyping();
+      if (changeFrame !== null) cancelAnimationFrame(changeFrame);
+      changeFrame = null;
     },
 
     setOptions(next) {
-      const extensionsChanged =
-        next.extensions !== undefined &&
-        (next.extensions.length !== options.extensions.length ||
-          next.extensions.some((ext, index) => ext !== options.extensions[index]));
-
+      const { readOnly, extensions } = options;
       options = { ...options, ...next };
       if (!content && 'initialValue' in next) initialDocument = next.initialValue;
-      if (extensionsChanged) {
-        typingMarks.clear();
+      const schemaChanged = !sameItems(options.extensions, extensions);
+      const modeChanged = !!readOnly !== !!options.readOnly;
+      if (!schemaChanged && !modeChanged) return;
+      if (schemaChanged) {
         schema = createSchema(options.extensions);
         content?.invalidateCache();
       }
+      if (modeChanged && content) {
+        finishTyping();
+        updateEditable(content.root);
+      }
+      typingMarks.clear();
+      // Inline React extensions can be recreated on every subscriber render.
+      if (modeChanged || !sameItems(extensions.map(ext => ext.name), options.extensions.map(ext => ext.name))) notify();
     },
 
     subscribe(listener) {
       listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+      return () => listeners.delete(listener);
     },
 
     execute(command, value) {
-      const run = findCommand(options.extensions, command);
+      const run = lookup(options.extensions, 'commands', command);
       if (!run) throw new Error(`Command not found: ${command}`);
       editor.change(() => run(editor, value));
     },
 
     isActive(commandOrName, value) {
-      if (!content || !getRange(content.root)) return false;
+      if (!currentRange()) return false;
       const ext = findStateExtension(options.extensions, commandOrName);
       return ext?.isActive?.(editor, commandOrName, value) ?? false;
+    },
+
+    get isEditable() {
+      return !options.readOnly;
+    },
+    setEditable: editable => editor.setOptions({ readOnly: !editable }),
+    focus() {
+      content?.root.focus();
+    },
+    getSelection() {
+      const root = readContent()?.root;
+      const path = root && !typingMarks.composing && saveSelection(root);
+      if (!path) return null;
+      const snapshot = { collapsed: path[0] === path[1] };
+      (selections ??= new WeakMap()).set(snapshot, path);
+      return snapshot;
+    },
+    restoreSelection(snapshot) {
+      const root = readContent()?.root;
+      if (!snapshot || !selections?.has(snapshot) || !root?.isConnected || typingMarks.composing) return false;
+      root.focus();
+      // Focus handlers can load a different document.
+      flush();
+      const path = selections?.get(snapshot);
+      if (!path || !root.isConnected || typingMarks.composing) return false;
+      restoreSelection(root, path, schema);
+      return true;
+    },
+    getSelectedText() {
+      const range = currentRange();
+      if (!range || range.collapsed) return '';
+      const node = range.commonAncestorContainer;
+      return node instanceof Text ? range.toString() : plainText(node, schema, range);
+    },
+    getSelectionRect: () => currentRange()?.getBoundingClientRect() ?? null,
+
+    insertText: text => edit(insertText, text),
+    insertHTML: html => edit(insertHTML, html),
+    replaceSelection: text => edit(insertText, text, true),
+    getText: () => content ? plainText(content.root, schema) : '',
+    isEmpty: () => !content || !document.createTreeWalker(content.root, NodeFilter.SHOW_TEXT).nextNode(),
+    clearContent() {
+      if (canEdit()) replace('');
     },
 
     getHTML() {
       return readContent()?.getHTML(schema, options.sanitize !== false) ?? '';
     },
 
-    getJSON(): DocumentJSON {
+    getJSON() {
       return readContent()?.getJSON(schema) ?? { type: 'doc', content: [] };
     },
 
     setHTML: replace,
 
     change(run) {
-      if (!content || composing) return;
-      if (changeDepth > 0) {
-        run();
-        return;
-      }
+      if (!content || !canEdit()) return;
+      if (changing) return run();
       flush();
       lastSelection = saveSelection(content.root) ?? lastSelection;
-      changeDepth++;
+      changing = true;
       try {
         run();
       } finally {
-        changeDepth--;
+        changing = false;
       }
       flush();
     },
 
-    toggleMark(tag) {
-      const spec = markSpec(tag);
-      if (!spec) return;
-      edit((el, range) => {
-        if (typingMarks.toggle(el, range, spec)) {
-          history.finishTyping();
-          notify();
-          return;
-        }
-        toggleMark(el, range, spec);
-      });
-    },
-    setMark(tag, attrs, text) {
-      const spec = markSpec(tag);
-      if (spec) edit((el, range) => applyMark(el, range, spec, attrs, text));
-    },
-    removeMark(tag) {
-      const spec = markSpec(tag);
-      if (spec) edit((el, range) => removeMark(el, range, spec));
-    },
+    toggleMark: tag => editMark(tag, 'toggle'),
+    setMark: (tag, attrs, text) => editMark(tag, 'set', attrs, text),
+    removeMark: tag => editMark(tag, 'remove'),
     isMarkActive(tag) {
       const spec = markSpec(tag);
-      return spec ? withRange((el, range) => typingMarks.isActive(el, range, spec)) ?? false : false;
+      return !!spec && !!withRange((root, range) => typingMarks.isActive(root, range, spec));
     },
 
-    setBlock(tag) {
-      editRoot(root => setBlock(root, schema, tag));
-    },
-    toggleBlock(tag) {
-      editRoot(root => setBlock(root, schema, tag, true));
-    },
-    isBlockActive(tag) {
-      return content ? isBlockActive(content.root, schema, tag) : false;
-    },
-    toggleList(tag) {
-      editRoot(root => toggleList(root, schema, tag));
-    },
-    isListActive(tag) {
-      return content ? isListActive(content.root, schema, tag) : false;
-    },
-    setBlockStyle(property, value) {
-      editRoot(root => setBlockStyle(root, schema, property, value));
-    },
-    getBlockStyle(property) {
-      return content ? getBlockStyle(content.root, schema, property) : null;
-    },
+    setBlock: tag => edit(setBlock, tag),
+    toggleBlock: tag => edit(setBlock, tag, true),
+    isBlockActive: tag => !!withRange(isBlockActive, tag),
+    toggleList: tag => edit(toggleList, tag),
+    isListActive: tag => !!withRange(isListActive, tag),
+    setBlockStyle: (property, value) => edit(setBlockStyle, property, value),
+    getBlockStyle: property => withRange(getBlockStyle, property) ?? null,
   };
 
   const markdown = 'markdown' in initialOptions ? initialOptions.markdown : undefined;

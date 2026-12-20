@@ -24,8 +24,13 @@ const guideHeadings = {
 export function createDocumentationContent(site: DocumentationSite) {
   const { read, base, localePath, publicUrl } = site;
 
+  function localizeLinks(source: string, locale: Locale) {
+    const localized = '](' + publicUrl(localePath(locale, ''));
+    return source.replaceAll('](' + base, (prefix, offset) => source.startsWith(localized, offset) ? prefix : localized);
+  }
+
   function readGuideCopy(locale: Locale) {
-    const entries = read('docs/' + locale + '/feature-guides.md').split(/^# /m).slice(1);
+    const entries = localizeLinks(read('docs/' + locale + '/feature-guides.md'), locale).split(/^# /m).slice(1);
     return new Map(entries.map(entry => {
       const [titleLine, ...paragraphs] = entry.trim().split('\n\n');
       const { id, label } = heading(titleLine);
@@ -100,14 +105,24 @@ export function createDocumentationContent(site: DocumentationSite) {
     }
     if (locale === 'en') return localizeExample(source.replace(/^<!-- example:[a-z-]+ -->\n/gm, ''), locale);
 
-    const examples = readExamples(read('docs/en/' + filename));
-    return localizeExample(source
-      .replace(/\{\{example:([a-z-]+)\}\}/g, (_, name: string) => {
-        const example = examples.get(name);
-        if (!example) throw new Error('Missing documentation example: ' + name);
-        return example.fence;
-      })
-      .replaceAll('](' + base, '](' + publicUrl(localePath(locale, ''))), locale);
+    const original = read('docs/en/' + filename);
+    if (filename.startsWith('api/')) {
+      // Share each heading and its overloads across locales.
+      const members = new Map([...original.matchAll(/^## .+ \{#([a-z0-9-]+)\}\n(?:\n`.+`$)+/gm)]
+        .map(([member, id]) => [id, member]));
+      source = source.replace(/\{\{member:([a-z0-9-]+)\}\}/g, (_, id: string) => {
+        const member = members.get(id);
+        if (!member) throw new Error('Missing API member: ' + filename + '#' + id);
+        return member;
+      });
+    }
+    const examples = readExamples(original);
+    source = source.replace(/\{\{example:([a-z-]+)\}\}/g, (_, name: string) => {
+      const example = examples.get(name);
+      if (!example) throw new Error('Missing documentation example: ' + name);
+      return example.fence;
+    });
+    return localizeExample(localizeLinks(source, locale), locale);
   }
 
   return { readGuideCopy, readExtensionGuide, readApiTopic, documentTitle, documentSource };

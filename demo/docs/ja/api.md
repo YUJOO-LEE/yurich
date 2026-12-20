@@ -1,3 +1,3 @@
 # API リファレンス {#api-reference}
 
-React にエディターを組み込み、ツールバーの状態を読み取り、文書を保存または置換します。以下はすべて `yurich` からインポートできます。
+React フック、コンポーネント、シリアライザーは `yurich` からインポートします。Markdown を使う場合は `yurich/markdown` から `Markdown` を追加します。

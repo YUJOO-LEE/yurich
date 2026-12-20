@@ -10,6 +10,24 @@ test('bold wraps the selected word', async ({ page }) => {
   await expectHTML(page, '<p>hello <strong>world</strong></p>');
 });
 
+test('joining nested marks after removing underline preserves the selected text', async ({ page }) => {
+  await setContent(page, '<p>ab<strong><em>cd</em></strong><u><strong><em>ef</em></strong></u></p>');
+  await select(page, 'ef');
+  await execute(page, 'toggleUnderline');
+  expect(await page.evaluate(() => window.harness.editors.a.getSelectedText())).toBe('ef');
+  await page.evaluate(() => window.harness.editors.a.insertText('!'));
+  await expectHTML(page, '<p>ab<strong><em>cd!</em></strong></p>');
+});
+
+test('joining bold runs does not extend a partial selection into the unselected suffix', async ({ page }) => {
+  await setContent(page, '<p><strong>ab</strong>cd<strong>ef</strong></p>');
+  await select(page, 'b', 'cd');
+  await execute(page, 'toggleBold');
+  expect(await page.evaluate(() => window.harness.editors.a.getSelectedText())).toBe('bcd');
+  await page.evaluate(() => window.harness.editors.a.insertText('!'));
+  await expectHTML(page, '<p><strong>a!ef</strong></p>');
+});
+
 test('bold across two paragraphs wraps inside each paragraph', async ({ page }) => {
   await setContent(page, '<p>one two</p><p>three four</p>');
   await select(page, 'two', 'three');
@@ -130,6 +148,16 @@ test('neighbouring custom marks merge like built-in ones', async ({ page }) => {
   await select(page, { text: 'cdef', at: 0 }, { text: 'cdef', at: 2 });
   await execute(page, 'toggleHighlight');
   await expectHTML(page, '<p><mark>abcd</mark>ef</p>');
+});
+
+test('adjacent nested marks merge after removing empty wrappers', async ({ page }) => {
+  const html = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    const word = '<strong><em>x</em></strong>';
+    a.setHTML('<p>' + word.repeat(80) + '<em><strong></strong></em>' + word + '</p>');
+    return a.getHTML();
+  });
+  expect(html).toBe('<p><strong><em>' + 'x'.repeat(81) + '</em></strong></p>');
 });
 
 test('a mark is active only when the whole selection has it', async ({ page }) => {

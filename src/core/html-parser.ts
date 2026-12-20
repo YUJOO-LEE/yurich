@@ -8,11 +8,3 @@ export const parseHTMLDocument = (html: string): Document => {
   if (parser.parseHTML && !context.trustedTypes?.defaultPolicy) return parser.parseHTML(html, parserOptions);
   return new DOMParser().parseFromString(html, 'text/html');
 };
-
-export const parseHTMLTemplate = (document: Document, html: string): DocumentFragment => {
-  const template: HTMLTemplateElement & { setHTML?(html: string, options: typeof parserOptions): void } =
-    document.createElement('template');
-  if (template.setHTML && !context.trustedTypes?.defaultPolicy) template.setHTML(html, parserOptions);
-  else template.innerHTML = html;
-  return template.content;
-};

@@ -1,7 +1,36 @@
-# Afficher le champ éditable {#react-components}
+# Composants React {#react-components}
 
-Placez `EditorContent` dans `EditorProvider`. Les descendants lisent l’instance avec `useEditorContext()`. `className` définit la classe CSS, `ariaLabel` nomme le champ et `ariaDescribedBy` pointe vers l’ID du texte d’aide. Remonter le champ avec la même instance conserve le contenu et l’historique. Le glisser-déposer est désactivé.
+Partagez l’éditeur avec `EditorProvider` et affichez le champ avec `EditorContent`.
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+Passez le résultat de `useEditor()` à `editor`. Les enfants y accèdent avec `useEditorContext()`.
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+Le remontage avec la même instance conserve le contenu et l’historique. Le dépôt de contenu est désactivé.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `className?` | `string` | Classe CSS du champ. |
+| `ariaLabel?` | `string` | Nom accessible du champ. |
+| `ariaDescribedBy?` | `string` | ID du texte d’aide. |
+| `placeholder?` | `string` | Indication affichée en CSS lorsque le champ est vide. |
+
+{{example:editor-content}}
+
+`placeholder` définit `aria-placeholder` sur le champ. Un champ sans texte reçoit aussi `data-empty`. Affichez l’indication avec CSS.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [Démarrage rapide](/yurich/#quick-start)

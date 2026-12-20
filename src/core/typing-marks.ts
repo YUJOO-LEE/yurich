@@ -3,11 +3,12 @@ import { getRange } from './selection';
 import type { MarkSpec } from './types';
 
 export const createTypingMarks = () => {
-  let caret: { node: Node; offset: number } | null = null;
+  let caret: Node | null = null;
+  let offset = 0;
   const marks = new Map<MarkSpec, boolean>();
 
   const atCaret = (range: Range | null): boolean => !!range?.collapsed &&
-    caret?.node === range.startContainer && caret.offset === range.startOffset;
+    caret === range.startContainer && offset === range.startOffset;
 
   const clear = (): void => {
     caret = null;
@@ -15,8 +16,9 @@ export const createTypingMarks = () => {
   };
 
   const follow = (range: Range | null): void => {
-    if (range?.collapsed) caret = { node: range.startContainer, offset: range.startOffset };
-    else clear();
+    if (!range?.collapsed) return clear();
+    caret = range.startContainer;
+    offset = range.startOffset;
   };
 
   const sync = (range: Range | null): void => {
@@ -24,20 +26,14 @@ export const createTypingMarks = () => {
   };
 
   return {
+    composing: false,
     clear,
     sync,
-    prepare(root: HTMLElement): void {
-      if (caret) sync(getRange(root));
-    },
-    trackInput(root: HTMLElement): void {
-      if (caret) follow(getRange(root));
-    },
-    toggle(root: HTMLElement, range: Range, spec: MarkSpec): boolean {
-      if (!range.collapsed) return false;
+    follow,
+    toggle(root: HTMLElement, range: Range, spec: MarkSpec): void {
       sync(range);
       follow(range);
       marks.set(spec, !(marks.get(spec) ?? isMarkActive(root, range, spec)));
-      return true;
     },
     isActive(root: HTMLElement, range: Range, spec: MarkSpec): boolean {
       const pending = atCaret(range) ? marks.get(spec) : undefined;

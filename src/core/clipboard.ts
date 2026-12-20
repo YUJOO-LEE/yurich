@@ -1,69 +1,83 @@
-import type { Schema } from './schema';
-import { isBlock } from './schema';
+import { ensureBlock, enclosingFormat, innermostBlock } from './blocks';
+import { endsBlock, isBlock, type Schema } from './schema';
 import { topLevelChild, unwrap } from './dom';
 import { wrapLooseContent } from './normalize';
+import { parseHTML } from './sanitize';
 import { collapseToEnd } from './selection';
 
-const insertInline = (range: Range, fragment: DocumentFragment): void => {
-  range.deleteContents();
-
+const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema): void => {
+  const parent = range.commonAncestorContainer;
   const last = fragment.lastChild;
-  range.insertNode(fragment);
+  // Deleting across sibling blocks leaves the range between the two surviving halves.
+  const left = innermostBlock(range.startContainer, parent, schema);
+  const right = innermostBlock(range.endContainer, parent, schema);
+  range.deleteContents();
+  if (left) {
+    range.selectNodeContents(left);
+    range.collapse(false);
+    if (right && left.parentNode === right.parentNode && !right.querySelector(schema.blockSelector) &&
+        right.localName !== 'pre' && left.localName !== 'pre') {
+      left.append(...right.childNodes);
+      right.remove();
+    }
+  }
+
   if (!last) return;
+  range.insertNode(fragment);
 
   // The browser's <br> that kept the empty line open is stale once content precedes it
   const next = last.nextSibling;
-  if (next?.nodeName === 'BR' && !next.nextSibling) next.remove();
+  if (last.nodeName === 'BR') {
+    last.parentNode!.normalize();
+    if (endsBlock(last, schema)) last.after(last.cloneNode());
+  } else if (next?.nodeName === 'BR' && !next.nextSibling) next.remove();
 
   collapseToEnd(last);
 };
 
-// Blocks cannot live inside the block being edited, so split it at the caret and put them in between
-const insertBlocks = (root: HTMLElement, range: Range, fragment: DocumentFragment, schema: Schema): void => {
-  range.deleteContents();
-
-  const top = topLevelChild(root, range.startContainer);
-  if (!top || !isBlock(top, schema)) {
-    insertInline(range, fragment);
-    return;
+export const insertHTML = (root: HTMLElement, range: Range, schema: Schema, html: string): void => {
+  const fragment = parseHTML(html, schema);
+  // A single copied paragraph is meant to join the current line, not split it
+  const only = fragment.firstChild;
+  if (only instanceof HTMLParagraphElement && !only.nextSibling && !only.querySelector(schema.blockSelector)) {
+    unwrap(only);
   }
 
+  if (!fragment.firstChild) return;
+  if (!fragment.querySelector(schema.blockSelector)) {
+    ensureBlock(root, range);
+    return insertInline(range, fragment, schema);
+  }
+
+  // Split the current block around the inserted blocks.
+  range.deleteContents();
+  const top = topLevelChild(root, range.startContainer);
+  if (!top || !isBlock(top, schema)) return insertInline(range, fragment, schema);
+
   wrapLooseContent(fragment, schema);
-  const last = fragment.lastChild;
-  if (!last) return;
-
-  const tailRange = document.createRange();
-  tailRange.selectNodeContents(top);
-  tailRange.setStart(range.startContainer, range.startOffset);
+  const last = fragment.lastChild!;
+  range.setEnd(top, top.childNodes.length);
   const tail = top.cloneNode(false) as HTMLElement;
-  tail.append(tailRange.extractContents());
-
+  tail.append(range.extractContents());
   top.after(fragment, tail);
   for (const part of [top, tail]) {
     if (!part.textContent?.trim()) part.remove();
   }
-
   collapseToEnd(last);
 };
 
-// The fragment must already be sanitized.
-export const insertFragment = (root: HTMLElement, range: Range, fragment: DocumentFragment, schema: Schema): void => {
-  // A single copied paragraph is meant to join the current line, not split it
-  const only = fragment.childNodes.length === 1 ? fragment.firstChild : null;
-  if (only instanceof HTMLElement && only.localName === 'p' && !only.querySelector(schema.blockSelector)) {
-    unwrap(only);
+export const insertText = (root: HTMLElement, range: Range, schema: Schema, text: string, requireSelection = false): void => {
+  if (range.collapsed && (requireSelection || !text)) return;
+  const parent = range.commonAncestorContainer;
+  if (parent instanceof Text && !/[\r\n]/.test(text)) {
+    const start = range.startOffset;
+    parent.replaceData(start, range.endOffset - start, text);
+    getSelection()?.collapse(parent, start + text.length);
+    return;
   }
-
-  if (fragment.querySelector(schema.blockSelector)) insertBlocks(root, range, fragment, schema);
-  else insertInline(range, fragment);
-};
-
-export const insertText = (root: HTMLElement, range: Range, text: string): void => {
+  ensureBlock(root, range);
   const fragment = document.createDocumentFragment();
-  const start = range.startContainer;
-  const inPre = (start instanceof Element ? start : start.parentElement)?.closest('pre');
-
-  if (inPre && root.contains(inPre)) {
+  if (enclosingFormat(range.startContainer, root, 'pre')) {
     fragment.append(text);
   } else {
     // Outside <pre> a raw newline renders as a space
@@ -73,5 +87,5 @@ export const insertText = (root: HTMLElement, range: Range, text: string): void 
     });
   }
 
-  insertInline(range, fragment);
+  insertInline(range, fragment, schema);
 };

@@ -147,7 +147,7 @@ const samples = {
     '버튼을 전부 누르기 전에 서식 가이드를 읽어 보세요.', '툴바는 직접 만들기', '굵게 버튼부터 하나 붙여 보세요.',
     'Yurich 설치하기', '굵게 버튼 자리 정하기', '굵게 버튼 하나', '코드 리뷰할 때 먹을 간식',
     '툴바를 만드는 것보다 이름 짓는 데 오래 걸렸어요.', '지금은 툴바가 발표할 차례입니다.', '이 줄을 지워 보세요. 실행 취소가 기다리고 있습니다.', '테스트',
-    '배포 준비', '툴바 디자인은 여러분의 몫입니다.', '@Ada에게 굵게 버튼을 눌러 보라고 해 보세요.', '초안은 커피 한 잔 마시고 써도 됩니다.',
+    '회의 일정', '툴바 디자인은 여러분의 몫입니다.', '@Ada에게 굵게 버튼을 눌러 보라고 해 보세요.', '초안은 커피 한 잔 마시고 써도 됩니다.',
   ],
   hi: [
     'अपना टूलबार आज़माएँ', 'बोल्ड तैयार है।', 'इटैलिक ज़रा झुक गया है।',
@@ -238,15 +238,33 @@ export function exampleCopy(locale: Locale) {
   ]) as Record<(typeof controlKeys)[number] | (typeof sampleKeys)[number], string>;
 }
 
+const replacementSamples = {
+  en: ['The meeting is on ', 'Friday', 'Monday', '.'],
+  ko: ['회의는 ', '금요일', '월요일', '입니다.'],
+  hi: ['बैठक ', 'शुक्रवार', 'सोमवार', ' को है।'],
+  'zh-cn': ['会议在', '周五', '周一', '举行。'],
+  'pt-br': ['A reunião é na ', 'sexta-feira', 'segunda-feira', '.'],
+  ja: ['会議は', '金曜日', '月曜日', 'です。'],
+  id: ['Rapat diadakan hari ', 'Jumat', 'Senin', '.'],
+  de: ['Das Treffen ist am ', 'Freitag', 'Montag', '.'],
+  ru: ['Встреча в ', 'пятницу', 'понедельник', '.'],
+  fr: ['La réunion a lieu ', 'vendredi', 'lundi', '.'],
+} satisfies Record<Locale, [string, string, string, string]>;
+
 function exampleValues(locale: Locale) {
   const copy = exampleCopy(locale);
   const [before, selection, after] = articleSamples[locale];
+  const [prefix, selectedText, replacement, suffix] = replacementSamples[locale];
   const headingTwo = copy.heading + ' 2';
   const codeLine = "editor.execute('toggleBold');";
   const ime = { ja: ['ja', '入力'], 'zh-cn': ['zh-CN', '你好'] };
   const [imeLanguage, imeSample] = locale === 'ja' || locale === 'zh-cn' ? ime[locale] : ['ko', '한글'];
   return {
     ...copy,
+    initialText: prefix + selectedText + suffix,
+    selectedText,
+    replacement,
+    replacedText: prefix + replacement + suffix,
     articleInitial: `<p>${before}${selection}${after}</p>`,
     articleResult: `<p>${before}<strong>${selection}</strong>${after}</p>`,
     draftLabels: JSON.stringify(draftLabels[locale], null, 2),

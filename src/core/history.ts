@@ -7,81 +7,53 @@ type HistoryEntry = {
   after: SelectionPath | null;
 };
 
-type HistoryTarget = { blocks: string[]; selection: SelectionPath | null };
+type Restore = (blocks: string[], selection: SelectionPath | null) => void;
 
 const GROUP_INTERVAL = 300;
 
 export const createHistory = (limit: number) => {
-  let undoStack: HistoryEntry[] = [];
-  let redoStack: HistoryEntry[] = [];
+  const undoStack: HistoryEntry[] = [];
+  const redoStack: HistoryEntry[] = [];
   let current: HistoryEntry = { blocks: [], before: null, after: null };
-  let pending: HistoryEntry | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-
-  const cancelTimer = (): void => {
-    if (timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  };
-
-  const commit = (): void => {
-    cancelTimer();
-    if (!pending) return;
-
-    undoStack.push(current);
-    if (undoStack.length > limit) undoStack.shift();
-    current = pending;
-    pending = null;
-    redoStack = [];
-  };
-
-  const step = (direction: 'undo' | 'redo', restore: (blocks: string[]) => void): HistoryTarget | null => {
-    commit();
-    const undoing = direction === 'undo';
-    const from = undoing ? undoStack : redoStack;
-    const to = undoing ? redoStack : undoStack;
-    const next = from[from.length - 1];
-    if (!next) return null;
-
-    const previous = current;
-    restore(next.blocks);
-    from.pop();
-    to.push(previous);
-    current = next;
-    return { blocks: next.blocks, selection: undoing ? previous.before : next.after };
-  };
+  let typingUntil = 0;
 
   return {
-    finishTyping: commit,
+    finishTyping(): void {
+      typingUntil = 0;
+    },
 
     reset(blocks: string[]): void {
-      cancelTimer();
-      undoStack = [];
-      redoStack = [];
-      pending = null;
+      typingUntil = 0;
+      undoStack.length = redoStack.length = 0;
       current = { blocks, before: null, after: null };
     },
 
     record(entry: HistoryEntry, isTyping: boolean): void {
-      // Only typing is grouped into one undo step; a command or a paste is a step of its own
-      if (!isTyping) {
-        commit();
-        pending = entry;
-        commit();
-        return;
+      const now = performance.now();
+      if (isTyping && now < typingUntil) {
+        entry.before = current.before;
+      } else {
+        undoStack.push(current);
+        if (undoStack.length > limit) undoStack.shift();
+        redoStack.length = 0;
       }
-      pending = pending ? { ...entry, before: pending.before } : entry;
-      cancelTimer();
-      timer = setTimeout(commit, GROUP_INTERVAL);
+      current = entry;
+      typingUntil = isTyping ? now + GROUP_INTERVAL : 0;
     },
 
-    undo: (restore: (blocks: string[]) => void) => step('undo', restore),
-    redo: (restore: (blocks: string[]) => void) => step('redo', restore),
+    step(undo: boolean, restore: Restore): boolean {
+      typingUntil = 0;
+      const from = undo ? undoStack : redoStack;
+      const next = from[from.length - 1];
+      if (!next) return false;
 
-    canUndo: (): boolean => undoStack.length > 0 || pending !== null,
-    canRedo: (): boolean => redoStack.length > 0 && pending === null,
+      restore(next.blocks, undo ? current.before : next.after);
+      from.pop();
+      (undo ? redoStack : undoStack).push(current);
+      current = next;
+      return true;
+    },
 
-    cancelTimer,
+    canStep: (undo: boolean): boolean => (undo ? undoStack : redoStack).length > 0,
   };
 };

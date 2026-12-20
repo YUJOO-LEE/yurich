@@ -1,7 +1,36 @@
-# 显示可编辑区域 {#react-components}
+# React 组件 {#react-components}
 
-把 `EditorContent` 放在 `EditorProvider` 里面。后代使用 `useEditorContext()` 取得实例。`className` 设置样式类，`ariaLabel` 命名输入区，`ariaDescribedBy` 指向说明元素 ID。使用同一实例重新挂载时，内容和历史记录会保留。编辑器禁用拖放。
+用 `EditorProvider` 共享实例，用 `EditorContent` 显示编辑区。
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+将 `useEditor()` 的返回值传给 `editor`。子组件可用 `useEditorContext()` 获取。
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+使用同一实例重新挂载时保留内容和历史记录。禁止拖放内容。
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `className?` | `string` | 编辑区的 CSS 类。 |
+| `ariaLabel?` | `string` | 编辑区的无障碍名称。 |
+| `ariaDescribedBy?` | `string` | 帮助文本元素的 ID。 |
+| `placeholder?` | `string` | 为空时用 CSS 显示的提示。 |
+
+{{example:editor-content}}
+
+`placeholder` 设置输入框的 `aria-placeholder`。没有文本时，输入框还会带有 `data-empty`。使用 CSS 显示提示。
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [快速开始](/yurich/#quick-start)

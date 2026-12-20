@@ -1,7 +1,52 @@
-# Einen Editor erstellen {#use-editor}
+# React-Hooks {#use-editor}
 
-{{example:api-options}}
+Hooks aus `yurich` auf der obersten Ebene einer React-Komponente aufrufen.
 
-`extensions` ist erforderlich. `initialValue` ist das einmal gelesene Start-HTML. `historyLimit` hat den Standardwert 100. `sanitize` ist standardmäßig `true` und steuert die Bereinigung des ausgegebenen HTML.
+{{member:use-editor-hook}}
 
-`onChange` liefert HTML, `onChangeJSON` liefert JSON. Pro Animationsframe kommt höchstens eine Meldung. `{ history: false }` kann auch bei unverändertem HTML eine Meldung auslösen.
+Liefert für die Lebensdauer der Komponente dieselbe Instanz.
+
+| Option | Typ | Beschreibung |
+| --- | --- | --- |
+| `extensions` | `Extension[]` | Erforderliche Liste der Erweiterungen. |
+| `initialValue?` | `string` | Einmalig gelesenes HTML. |
+| `readOnly?` | `boolean` | Sperrt Änderungen und reagiert auf neue Werte. (Standard `false`) |
+| [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Empfängt das aktualisierte HTML. |
+| [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Empfängt den aktualisierten Dokumentbaum. |
+| `sanitize?` | `boolean` | Filtert ausgegebenes HTML. (Standard `true`) |
+| `historyLimit?` | `number` | Maximale Anzahl an Rücknahmen. (Standard `100`) |
+| [`markdown?`](/yurich/api/editor-instance/#get-markdown) | `typeof Markdown` | Aktiviert Markdown-Import und -Export. |
+
+{{example:use-editor-hook}}
+
+{{member:use-editor-context}}
+
+Liefert den Editor des nächsten `EditorProvider`. Außerhalb tritt ein Fehler auf.
+
+{{example:use-editor-context}}
+
+{{member:use-editor-state}}
+
+Aktualisiert die Komponente bei Wertänderungen. Ständig neue Objekte verursachen zusätzliche Renderzyklen.
+
+{{example:use-editor-state}}
+
+{{member:use-is-active}}
+
+Abonniert den aktiven Zustand eines Befehls oder Formats für die Symbolleiste.
+
+{{example:use-is-active}}
+
+{{member:use-can-undo}}
+
+Abonniert die Verfügbarkeit der Rücknahme.
+
+{{example:use-can-undo}}
+
+{{member:use-can-redo}}
+
+Abonniert die Verfügbarkeit der Wiederholung.
+
+{{example:use-can-redo}}
+
+[React-Zustand anbinden](/yurich/features/react-state/)

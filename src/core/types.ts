@@ -49,6 +49,7 @@ export type MarkdownAdapter = {
 export type EditorOptions = {
   extensions: Extension[];
   initialValue?: string;
+  readOnly?: boolean;
   onChange?: (html: string) => void;
   onChangeJSON?: (json: DocumentJSON) => void;
   sanitize?: boolean;
@@ -69,6 +70,9 @@ export type EditorHistory = {
 
 export type ReplaceDocumentOptions = { history?: boolean };
 
+/** Pass the original snapshot back to the same editor before its content changes. */
+export type EditorSelection = { readonly collapsed: boolean };
+
 export type EditorInstance = {
   /** The editable element. Null until the editor is first mounted. */
   readonly el: HTMLElement | null;
@@ -85,6 +89,20 @@ export type EditorInstance = {
 
   execute: (command: string, value?: unknown) => void;
   isActive: (commandOrName: string, value?: unknown) => boolean;
+  readonly isEditable: boolean;
+  setEditable: (editable: boolean) => void;
+  focus: () => void;
+  getSelection: () => EditorSelection | null;
+  restoreSelection: (selection: EditorSelection | null) => boolean;
+  getSelectedText: () => string;
+  getSelectionRect: () => DOMRect | null;
+  insertText: (text: string) => void;
+  insertHTML: (html: string) => void;
+  /** Replaces a non-collapsed selection with plain text. */
+  replaceSelection: (text: string) => void;
+  getText: () => string;
+  isEmpty: () => boolean;
+  clearContent: () => void;
   getHTML: () => string;
   getJSON: () => DocumentJSON;
   /** Replaces the whole document. `history: false` clears the undo history instead of adding a step. */
@@ -128,6 +146,7 @@ export type MarkJSON = {
 
 export type EditorContentProps = {
   className?: string;
+  placeholder?: string;
   ariaLabel?: string;
   ariaDescribedBy?: string;
 };

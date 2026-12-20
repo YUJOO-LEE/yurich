@@ -1,9 +1,28 @@
 import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
-import { createSchema } from './schema';
+import { createSchema, endsBlock, isBlock } from './schema';
 import { readChildren } from './dom';
 import { readBlockStyles } from './html-policy';
 import { sanitizeNodes } from './sanitize';
+
+export const plainText = (parent: Node, schema: Schema, range?: Range): string => {
+  let text = '';
+  let afterBlock: boolean | undefined;
+  for (let node = parent.firstChild; node; node = node.nextSibling) {
+    if (range && !range.intersectsNode(node)) continue;
+    const block = isBlock(node, schema);
+    if (afterBlock !== undefined && (afterBlock || block)) text += '\n';
+    if (node instanceof Text) {
+      text += range ? node.data.slice(node === range.startContainer ? range.startOffset : 0,
+        node === range.endContainer ? range.endOffset : undefined) : node.data;
+    } else if (node.nodeName === 'BR') {
+      // A trailing break alone or after another break holds the last empty line open.
+      if (!endsBlock(node, schema) || (node.previousSibling ? node.previousSibling.nodeName !== 'BR' : !isBlock(parent, schema))) text += '\n';
+    } else text += plainText(node, schema, range);
+    afterBlock = block;
+  }
+  return text;
+};
 
 const camelCase = (property: string): string =>
   property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
@@ -18,8 +37,8 @@ const appendNodes = (
   nodes: Iterable<Node>, output: NodeJSON[], marks: MarkJSON[], schema: Schema, atRoot = false,
 ): void => {
   for (const node of nodes) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent ?? '';
+    if (node instanceof Text) {
+      const text = node.data;
       if (atRoot ? text.trim() : text) appendText(output, text, marks);
       continue;
     }

@@ -1,25 +1,20 @@
 import { prepareBackspaceLift } from './blocks';
-import { insertFragment, insertText } from './clipboard';
-import { resolveShortcut } from './commands';
+import { lookup } from './commands';
 import { parseKeyEvent } from './keymap';
-import { parseHTML } from './sanitize';
 import type { Schema } from './schema';
 import { getRange } from './selection';
 import type { EditorInstance } from './types';
+import type { createTypingMarks } from './typing-marks';
 
-type InputState = {
-  readonly schema: Schema;
-  readonly composing: boolean;
-  prepareTyping(): void;
-  formatTyping(text: string): void;
-  flushTyping(): void;
-  beginComposition(): void;
-  endComposition(text: string): void;
-};
-
-export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, state: InputState): void => {
+export const bindEditorEvents = (
+  root: HTMLElement,
+  editor: EditorInstance,
+  schema: () => Schema,
+  typing: ReturnType<typeof createTypingMarks>,
+  flushTyping: (followCaret?: boolean) => void,
+): void => {
   root.addEventListener('keydown', event => {
-    if (event.isComposing) return;
+    if (!editor.isEditable || event.isComposing) return;
 
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
@@ -30,7 +25,7 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
       return;
     }
 
-    const command = resolveShortcut(editor.extensions, parseKeyEvent(event));
+    const command = lookup(editor.extensions, 'keyboardShortcuts', parseKeyEvent(event));
     if (command) {
       event.preventDefault();
       editor.execute(command);
@@ -38,47 +33,47 @@ export const bindEditorEvents = (root: HTMLElement, editor: EditorInstance, stat
   });
 
   root.addEventListener('beforeinput', event => {
-    if (state.composing || event.isComposing) return;
-    state.prepareTyping();
+    if (!editor.isEditable || typing.composing || event.isComposing) return;
+    typing.sync(getRange(root));
     if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.defaultPrevented) return;
-    state.flushTyping();
+    flushTyping();
     const range = getRange(root);
     if (!range) return;
-    const lift = prepareBackspaceLift(root, range, state.schema);
+    const lift = prepareBackspaceLift(root, range, schema());
     if (!lift) return;
     const start = range.startContainer;
     event.preventDefault();
     editor.change(() => {
       const line = lift();
-      if (line) window.getSelection()?.collapse(line.contains(start) ? start : line, 0);
+      if (line) getSelection()?.collapse(line.contains(start) ? start : line, 0);
     });
   });
 
   root.addEventListener('input', event => {
-    if (!(event instanceof InputEvent) || state.composing || event.isComposing) return;
-    if (event.inputType === 'insertText') {
-      state.formatTyping(event.data ?? '');
-    }
+    if (!(event instanceof InputEvent) || typing.composing || event.isComposing) return;
+    if (event.inputType === 'insertText' && typing.applyToInput(root, event.data ?? '')) flushTyping(true);
   });
 
   root.addEventListener('paste', event => {
     event.preventDefault();
     const html = event.clipboardData?.getData('text/html');
-    const text = event.clipboardData?.getData('text/plain');
-    editor.change(() => {
-      const range = getRange(root);
-      if (!range) return;
-      if (html) {
-        const schema = state.schema;
-        insertFragment(root, range, parseHTML(html, schema), schema);
-      } else if (text) {
-        insertText(root, range, text);
-      }
-    });
+    if (html) editor.insertHTML(html);
+    else {
+      const text = event.clipboardData?.getData('text/plain');
+      if (text) editor.insertText(text);
+    }
   });
 
   // Dropped content would bypass the sanitizer.
   root.addEventListener('drop', event => event.preventDefault());
-  root.addEventListener('compositionstart', () => state.beginComposition());
-  root.addEventListener('compositionend', event => state.endComposition(event.data));
+  root.addEventListener('compositionstart', () => {
+    if (!editor.isEditable) return;
+    typing.sync(getRange(root));
+    typing.composing = true;
+  });
+  root.addEventListener('compositionend', event => {
+    if (!typing.composing) return;
+    typing.composing = false;
+    flushTyping(typing.applyToInput(root, event.data));
+  });
 };

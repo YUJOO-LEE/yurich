@@ -1,9 +1,69 @@
-# 读取、替换和撤销 {#editor-instance}
+# 编辑器 {#editor-instance}
 
-{{example:api-document}}
+使用 `useEditor()` 返回的实例切换编辑模式、读取或替换整篇文档。
 
-`getHTML()` 读取 HTML，`getJSON()` 返回文档树。`setHTML` 替换整个文档，默认增加一步撤销。`{ history: false }` 清空历史。首次挂载前调用将设置初始内容。
+{{member:is-editable}}
 
-`history` 管理撤销和重做。`subscribe` 监听内容、选区和历史记录变化，并返回取消订阅函数。首次挂载前 `el` 为 `null`。
+可编辑时为 `true`。工具栏可用 [useEditorState](/yurich/api/use-editor/#use-editor-state) 订阅变化。
+
+{{example:is-editable}}
+
+{{member:set-editable}}
+
+传入 `false` 后会禁用输入、粘贴、命令、撤销和重做。仍可选择、复制和加载文档，历史记录也会保留。
+
+{{example:set-editable}}
+
+{{member:el}}
+
+编辑区的 DOM 元素。首次挂载前为 `null`。
+
+{{example:el}}
+
+{{member:extensions}}
+
+已注册的扩展列表。通过 `name` 读取扩展名。
+
+{{example:extensions}}
+
+{{member:get-html}}
+
+返回文档的 HTML。默认只保留 schema 允许的标签和属性。
+
+{{example:get-html}}
+
+{{member:set-html}}
+
+替换整篇文档。在首次挂载前调用会设置初始内容。
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `html` | `string` | 新文档的 HTML。 |
+| `options.history?` | `boolean` | 默认为 `true`，将替换记为一次可撤销的操作。传入 `false` 可清空历史记录。 |
+
+{{example:set-html}}
+
+{{member:get-json}}
+
+返回文档树。顶层块按顺序存放在 `doc.content` 中。请勿修改返回的对象。
+
+{{example:get-json}}
+
+{{member:get-markdown}}
+
+把 `yurich/markdown` 提供的 `Markdown` 注册到 `useEditor` 后即可导出 Markdown。
+
+{{example:get-markdown}}
+
+{{member:set-markdown}}
+
+启用 `Markdown` 后可替换整篇文档。要保留示例中的粗体，还需注册 `Bold`。
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `source` | `string` | 新文档的 Markdown。 |
+| `options.history?` | `boolean` | 默认为 `true`，将替换记为一次可撤销的操作。传入 `false` 可清空历史记录。 |
+
+{{example:set-markdown}}
 
 [提交和恢复 HTML](/yurich/#save-and-restore-html) · [编辑和历史记录](/yurich/features/history/)

@@ -1,9 +1,69 @@
-# 읽기, 교체하기, 실행 취소하기 {#editor-instance}
+# 에디터 {#editor-instance}
 
-{{example:api-document}}
+`useEditor()`가 반환한 `editor`로 편집 모드를 바꾸고 문서 전체를 읽거나 교체합니다.
 
-`getHTML()`로 HTML을, `getJSON()`으로 `DocumentJSON` 트리를 읽습니다. `setHTML`은 문서 전체를 교체하며 기본적으로 실행 취소 한 단계가 됩니다. 다른 문서를 열 때는 `{ history: false }`로 이전 실행 이력을 비웁니다. 처음 마운트하기 전 호출하면 입력창을 열 때 보여 줄 내용이 바뀝니다.
+{{member:is-editable}}
 
-`history`에서 실행 취소와 다시 실행을 처리합니다. `subscribe`는 내용, 선택 영역, 실행 이력의 변경을 구독하고 해제 함수를 반환합니다. `el`은 편집 가능한 HTML 요소로 처음 마운트하기 전에는 `null`입니다.
+편집할 수 있으면 `true`입니다. 툴바에는 [useEditorState](/yurich/api/use-editor/#use-editor-state)로 변경을 구독하세요.
+
+{{example:is-editable}}
+
+{{member:set-editable}}
+
+`false`를 전달하면 입력, 붙여넣기, 명령, 실행 취소와 다시 실행을 막습니다. 선택, 복사, 문서 불러오기는 계속 가능하며 실행 이력도 유지됩니다.
+
+{{example:set-editable}}
+
+{{member:el}}
+
+편집 영역의 DOM 요소입니다. 처음 마운트하기 전에는 `null`입니다.
+
+{{example:el}}
+
+{{member:extensions}}
+
+현재 등록된 확장 목록입니다. 각 확장의 `name`으로 사용 중인 서식을 확인할 수 있습니다.
+
+{{example:extensions}}
+
+{{member:get-html}}
+
+현재 문서를 HTML로 반환합니다. 기본적으로 schema에서 허용한 태그와 속성만 남깁니다.
+
+{{example:get-html}}
+
+{{member:set-html}}
+
+문서 전체를 교체합니다. 마운트 전에는 처음 표시할 내용을 지정합니다.
+
+| 매개변수 | 타입 | 설명 |
+| --- | --- | --- |
+| `html` | `string` | 새 문서의 HTML입니다. |
+| `options.history?` | `boolean` | 기본값인 `true`는 문서 교체를 실행 취소 한 단계로 기록합니다. `false`를 전달하면 이전 실행 이력을 비웁니다. |
+
+{{example:set-html}}
+
+{{member:get-json}}
+
+문서 트리를 반환합니다. 최상위 블록은 `doc.content`에 순서대로 들어갑니다. 반환된 객체는 읽기 전용으로 다루세요.
+
+{{example:get-json}}
+
+{{member:get-markdown}}
+
+`yurich/markdown`에서 가져온 `Markdown`을 `useEditor`에 등록하면 현재 문서를 Markdown으로 읽을 수 있습니다.
+
+{{example:get-markdown}}
+
+{{member:set-markdown}}
+
+`Markdown`을 등록한 에디터에서 문서 전체를 교체합니다. 예제의 굵은 서식을 유지하려면 `Bold`도 등록하세요.
+
+| 매개변수 | 타입 | 설명 |
+| --- | --- | --- |
+| `source` | `string` | 새 문서의 Markdown입니다. |
+| `options.history?` | `boolean` | 기본값인 `true`는 문서 교체를 실행 취소 한 단계로 기록합니다. `false`를 전달하면 이전 실행 이력을 비웁니다. |
+
+{{example:set-markdown}}
 
 [HTML 제출과 복원](/yurich/#save-and-restore-html) · [편집과 실행 이력](/yurich/features/history/)

@@ -1,7 +1,90 @@
-# Execute comandos e conecte os controles {#commands-and-state}
+# Formatação {#commands-and-state}
 
-{{example:api-commands}}
+Execute comandos das extensões e confira a formatação da seleção.
 
-`execute` roda um comando pelo nome. `isActive` consulta o formato na seleção. A instância é estável. Use os hooks para acompanhar o estado dos controles e retorne valores primitivos de `useEditorState` quando puder.
+{{member:execute}}
+
+Executa o comando pelo nome. Um nome desconhecido gera um erro. O exemplo requer `Bold` e `Heading`.
+
+| Parâmetro | Tipo | Descrição |
+| --- | --- | --- |
+| `command` | `string` | Nome do comando. |
+| `value?` | `unknown` | Valor passado ao comando. |
+
+{{example:execute}}
+
+{{member:is-active}}
+
+Verifica se o comando ou a extensão está ativo. No React, use [useIsActive](/yurich/api/use-editor/#use-is-active).
+
+{{example:is-active}}
+
+{{member:toggle-mark}}
+
+Remove a marca se ela cobrir toda a seleção. Caso contrário, aplica a marca. No cursor, altera a próxima digitação.
+
+{{example:toggle-mark}}
+
+{{member:set-mark}}
+
+Valida os atributos e aplica ou atualiza a marca. No cursor, insere `text` com a marca.
+
+{{example:set-mark}}
+
+{{member:remove-mark}}
+
+Remove a marca da seleção ou toda a marca ao redor do cursor.
+
+{{example:remove-mark}}
+
+{{member:is-mark-active}}
+
+Verifica a marca em toda a seleção ou na posição de digitação.
+
+{{example:is-mark-active}}
+
+{{member:set-block}}
+
+Converte os blocos selecionados para a tag registrada. Use `p` para parágrafos.
+
+{{example:set-block}}
+
+{{member:toggle-block}}
+
+Se todos os blocos tiverem a tag, converte-os em parágrafos. Caso contrário, aplica a tag.
+
+{{example:toggle-block}}
+
+{{member:is-block-active}}
+
+Verifica se todos os blocos selecionados têm a tag indicada.
+
+{{example:is-block-active}}
+
+{{member:toggle-list}}
+
+Alterna entre ativar e desativar listas numeradas (`ol`) ou com marcadores (`ul`).
+
+{{example:toggle-list}}
+
+{{member:is-list-active}}
+
+Verifica se todos os blocos são itens do tipo de lista indicado.
+
+{{example:is-list-active}}
+
+{{member:set-block-style}}
+
+Aplica uma propriedade e um valor permitidos por `blockStyles`.
+
+{{example:set-block-style}}
+
+{{member:get-block-style}}
+
+Lê o estilo inline do primeiro bloco selecionado, ou retorna `null` quando ausente.
+
+{{example:get-block-style}}
 
 [Conecte o estado React](/yurich/features/react-state/)
+
+[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

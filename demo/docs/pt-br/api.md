@@ -1,3 +1,3 @@
 # Referência da API {#api-reference}
 
-Conecte o editor React, acompanhe o estado da barra e leia ou substitua o documento. Todos os imports vêm de `yurich`.
+Importe os hooks do React, os componentes e os serializadores de `yurich`. Para usar Markdown, importe `Markdown` de `yurich/markdown`.

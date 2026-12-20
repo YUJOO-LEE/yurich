@@ -10,16 +10,14 @@ type BlockCache = { raw?: string; html?: string; json?: NodeJSON[] };
 export const createEditableDocument = (root: HTMLElement, onMutation: () => void) => {
   let cache = new WeakMap<Node, BlockCache>();
   const dirty = new Set<Node>();
-  let mutated = false;
   let rootChanged = false;
 
-  const cached = (node: Node): BlockCache => {
-    let entry = cache.get(node);
-    if (!entry) {
-      entry = {};
-      cache.set(node, entry);
+  const eachBlock = (visit: (block: Element, entry: BlockCache) => void): void => {
+    for (let block = root.firstElementChild; block; block = block.nextElementSibling) {
+      let entry = cache.get(block);
+      if (!entry) cache.set(block, entry = {});
+      visit(block, entry);
     }
-    return entry;
   };
 
   const markDirty = (node: Node): void => {
@@ -29,14 +27,18 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
 
   const collect = (records: MutationRecord[]): void => {
     for (const record of records) {
-      mutated = true;
       if (record.target === root) {
+        if (record.type === 'attributes') continue;
+        dirty.add(root);
         rootChanged = true;
         record.addedNodes.forEach(markDirty);
         continue;
       }
       const block = topLevelChild(root, record.target);
-      if (block) markDirty(block);
+      if (!block) continue;
+      cache.delete(block);
+      // A nonempty text edit leaves the block structure intact.
+      dirty.add(!rootChanged && record.target.nodeValue ? record.target : block);
     }
   };
 
@@ -45,61 +47,62 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     onMutation();
   });
 
+  observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true });
+
   const clearChanges = (checkRootNextTime = false): void => {
     dirty.clear();
-    mutated = false;
     rootChanged = checkRootNextTime;
   };
 
-  const replace = (source: string | DocumentFragment, schema: Schema): void => {
+  const replace = (source: string | DocumentFragment, schema: Schema, beforeReplace?: () => void): void => {
     const fragment = typeof source === 'string' ? parseHTML(source, schema) : sanitizeFragment(source.childNodes, schema);
+    beforeReplace?.();
     root.textContent = '';
     root.appendChild(fragment);
   };
 
   return {
     root,
-    observe(): void {
-      observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true });
-    },
-    normalizeChanges(schema: Schema, composing: boolean): boolean {
-      collect(observer.takeRecords());
-      if (!mutated || composing) return false;
-
-      normalize(root, schema, dirty, rootChanged);
-      collect(observer.takeRecords());
+    normalizeChanges(schema: Schema, full = false): boolean {
+      if (!full) {
+        collect(observer.takeRecords());
+        if (!dirty.size) return false;
+      }
+      normalize(root, schema, full ? undefined : dirty, full || rootChanged);
+      const mutations = observer.takeRecords();
+      if (!full) collect(mutations);
       clearChanges();
       return true;
-    },
-    normalizeDocument(schema: Schema): void {
-      normalize(root, schema);
-      observer.takeRecords();
-      clearChanges();
     },
     invalidateCache(): void {
       cache = new WeakMap();
       rootChanged = true;
     },
     rawBlocks(): string[] {
-      return Array.from(root.children, child => (cached(child).raw ??= child.outerHTML));
+      const blocks: string[] = [];
+      // The HTML parser consumes the first newline after an opening pre tag.
+      eachBlock((child, entry) => blocks.push(entry.raw ??= child.outerHTML.replace(/<pre\b[^>]*>\n/g, '$&\n')));
+      return blocks;
     },
     getHTML(schema: Schema, sanitize: boolean): string {
       if (!sanitize) return root.innerHTML;
       let html = '';
-      for (const child of root.children) html += cached(child).html ??= sanitizeNodes([child], schema);
+      eachBlock((child, entry) => {
+        html += entry.html ??= sanitizeNodes([child], schema);
+      });
       return html;
     },
     getJSON(schema: Schema): DocumentJSON {
       const content: NodeJSON[] = [];
-      for (const child of Array.from(root.children)) {
-        for (const node of cached(child).json ??= nodeToJSON(child, schema)) content.push(node);
-      }
+      eachBlock((child, entry) => {
+        for (const node of entry.json ??= nodeToJSON(child, schema)) content.push(node);
+      });
       return { type: 'doc', content };
     },
     replace,
     replaceBlocks(previous: string[], next: string[], schema: Schema): void {
       let start = 0;
-      while (start < previous.length && start < next.length && previous[start] === next[start]) start++;
+      while (start < previous.length && previous[start] === next[start]) start++;
       let oldEnd = previous.length;
       let newEnd = next.length;
       while (oldEnd > start && newEnd > start && previous[oldEnd - 1] === next[newEnd - 1]) {
@@ -107,15 +110,9 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
         newEnd--;
       }
 
-      const after = root.children.item(oldEnd);
-      let block = root.children.item(start);
       const fragment = parseHTML(next.slice(start, newEnd).join(''), schema);
-      while (block && block !== after) {
-        const sibling = block.nextElementSibling;
-        block.remove();
-        block = sibling;
-      }
-      root.insertBefore(fragment, after);
+      for (let i = oldEnd - 1; i >= start; i--) root.children[i].remove();
+      root.insertBefore(fragment, root.children.item(start));
 
       collect(observer.takeRecords());
       clearChanges(true);

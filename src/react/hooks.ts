@@ -1,27 +1,24 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import type { EditorInstance } from '../core/types';
+
+// Object snapshots must stay stable within each revision of a single editor.
+const createSnapshotReader = <T>(editor: EditorInstance, selector: (editor: EditorInstance) => T) => {
+  let revision: number;
+  let value: T;
+  return () => {
+    if (revision !== editor.revision) {
+      value = selector(editor);
+      revision = editor.revision;
+    }
+    return value;
+  };
+};
 
 export const useEditorState = <T>(
   editor: EditorInstance,
   selector: (editor: EditorInstance) => T,
 ): T => {
-  const cacheRef = useRef<{
-    revision: number;
-    selector: (editor: EditorInstance) => T;
-    value: T;
-  } | null>(null);
-
-  // useSyncExternalStore needs the same value back until the editor changes, even when the selector builds an object
-  const getSnapshot = (): T => {
-    const cache = cacheRef.current;
-    if (cache && cache.revision === editor.revision && cache.selector === selector) {
-      return cache.value;
-    }
-    const value = selector(editor);
-    cacheRef.current = { revision: editor.revision, selector, value };
-    return value;
-  };
-
+  const getSnapshot = useMemo(() => createSnapshotReader(editor, selector), [editor, selector]);
   return useSyncExternalStore(editor.subscribe, getSnapshot, getSnapshot);
 };
 

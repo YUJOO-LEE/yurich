@@ -25,6 +25,7 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
     : copy.intro);
   const pageTitle = documentTitle(page) + ' · Yurich';
   const outline = subheadings(tokens);
+  const outlineLinks = outline.map(({ id, label }) => '<a href="#' + id + '">' + escapeHtml(label) + '</a>').join('\n');
   const localeRoot = publicUrl(localePath(locale, ''));
   const localizedCopy = Object.fromEntries(Object.entries(copy).map(([key, value]) => [key, escapeHtml(value)]));
   const homeSections = section === 'home' ? outline
@@ -43,7 +44,7 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
   );
   const { breadcrumbs, slots: articleSlots } = renderArticle({
     site, page, tokens, quickStart: { url: quickStartUrl, label: quickStartSection.label }, catalog,
-    localizedCopy, title: titleText, paragraph,
+    localizedCopy, title: titleText, paragraph, outlineLinks,
   });
   const slots: Record<string, string> = {
     ...localizedCopy,
@@ -56,7 +57,7 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
     primaryNavigation,
     navigation: renderNavigation('desktop'),
     mobileNavigation: renderNavigation('mobile'),
-    articleStyle: guide ? ' feature-guide' : section === 'overview' ? ' overview-page' : '',
+    articleStyle: page.apiTopic ? ' api-topic' : guide ? ' feature-guide' : section === 'overview' ? ' overview-page' : '',
     metadata: renderMetadata(site, page, titleText, pageTitle, description, breadcrumbs),
     languageItems: renderLanguageLinks(site, page),
     localeRoot,
@@ -68,7 +69,7 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
     externalIcon: icon(ArrowUpRight),
     chevronIcon: icon(ChevronDown),
     menuIcon: icon(Menu),
-    outline: outline.map(({ id, label }) => '<a href="#' + id + '">' + escapeHtml(label) + '</a>').join('\n'),
+    outline: outlineLinks,
   };
   const shell = template
     .replace('<!-- header -->', () => read('header.html'))

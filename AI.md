@@ -14,6 +14,10 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 
 ## Save and load content
 
+- For a dialog, keep the original object from `editor.getSelection()`. Only apply the edit if `editor.restoreSelection(saved)` returns true. Edits and document replacements invalidate saved selections. Use `insertText` or `insertHTML` at a caret or over selected text. Use `replaceSelection` to require a nonempty range.
+- Use `editor.getText()` to read plain text and `editor.isEmpty()` to check for missing text. `editor.clearContent()` is undoable. Set `readOnly: true` in `useEditor` or call `editor.setEditable(false)` to prevent edits while keeping document loading available.
+- `<EditorContent placeholder="Write here" />` exposes `aria-placeholder` and `data-empty`. Provide CSS for the hint and a separate accessible name.
+
 - `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.
 - Use `onChange(html)` for a preview or deferred persistence outside the editor. Keep that state outside `EditorContent` and avoid calling `setHTML` in the change callback. Replacing the document on each input can interrupt typing and IME composition.
 - Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML to preserve editor-specific formatting when reopening a document. To enable `editor.setMarkdown()` and `editor.getMarkdown()`, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor()`. Call `setMarkdown()` in the browser. Check the supported formatting in the README before choosing Markdown as the storage format.
@@ -24,5 +28,7 @@ Select a word and click the formatting button. Submit and check the exact HTML, 
 
 - [Runnable article form](https://github.com/YUJOO-LEE/yurich/tree/master/examples/article-form)
 - [React setup and HTML persistence](https://leeyujoo.com/yurich/quick-start.md)
-- [Command names and control state](https://leeyujoo.com/yurich/api/commands-and-state.md)
+- [Formatting commands](https://leeyujoo.com/yurich/api/commands-and-state.md)
+- [React hooks and editor options](https://leeyujoo.com/yurich/api/use-editor.md)
+- [Saving and restoring a selection](https://leeyujoo.com/yurich/api/selection.md)
 - [Extension field reference](https://leeyujoo.com/yurich/extensions/reference.md)

@@ -1,5 +1,5 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test';
-import { openHarness, setContent, select, caret, execute, expectHTML, getHTML, undoKey, redoKey } from './helpers';
+import { openHarness, setContent, select, caret, execute, expectHTML, getHTML, undoKey, redoKey, settle } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -11,6 +11,67 @@ const compose = async (cdp: CDPSession, steps: string[], commit: string): Promis
 };
 
 const changeCount = (page: Page) => page.evaluate(() => window.harness.changes.a.length);
+
+test('insertion, clearing and selection restoration leave Korean composition alone', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await caret(page, 'Hello');
+  const saved = await page.evaluateHandle(() => window.harness.editors.a.getSelection());
+  await page.keyboard.press('End');
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  expect(await page.evaluate(snapshot => {
+    const { a } = window.harness.editors;
+    a.insertText('x');
+    a.insertHTML('<p>x</p>');
+    a.replaceSelection('x');
+    a.clearContent();
+    return [a.restoreSelection(snapshot), a.getSelection()];
+  }, saved)).toEqual([false, null]);
+  await cdp.send('Input.insertText', { text: '한' });
+  await expectHTML(page, '<p>Hello World한</p>');
+});
+
+test('a rejected document replacement preserves composition and pending formatting', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setOptions({ extensions: [...a.extensions, {
+      name: 'citation',
+      marks: [{ tag: 'cite', type: 'citation', attrs: {
+        title() { throw new Error('Attribute validation failed'); },
+      } }],
+    }] });
+  });
+  await caret(page, 'Hello');
+  await execute(page, 'toggleBold');
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  await expect(page.evaluate(() => {
+    window.harness.editors.a.setHTML('<p><cite title="source">replacement</cite></p>');
+  })).rejects.toThrow('Attribute validation failed');
+  await settle(page);
+  expect(await changeCount(page)).toBe(0);
+  expect(await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.insertText('!');
+    return [a.getSelection(), a.history.canUndo()];
+  })).toEqual([null, false]);
+
+  await cdp.send('Input.insertText', { text: '한' });
+  await expectHTML(page, '<p>Hello<strong>한</strong> World</p>');
+  await expect.poll(() => changeCount(page)).toBe(1);
+  await undoKey(page);
+  await expectHTML(page, '<p>Hello World</p>');
+});
+
+test('unmounting the editor owner during composition does not report unfinished input', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await caret(page, 'Hello');
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  await expectHTML(page, '<p>Helloㅎ World</p>');
+  await page.evaluate(() => window.unmountHarness());
+  await settle(page);
+  expect(await changeCount(page)).toBe(0);
+  expect(await page.evaluate(() => window.harness.jsonChanges)).toEqual([]);
+});
 
 test('Korean syllables composed by the IME land as typed and are reported once each', async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);

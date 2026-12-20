@@ -1,3 +1,3 @@
 # API-Referenz {#api-reference}
 
-Binde den React-Editor ein, verfolge den Zustand der Werkzeugleiste und lies oder ersetze Dokumente. Alle Importe stammen aus `yurich`.
+Importiere React-Hooks, Komponenten und Serializer aus `yurich`. Den optionalen Adapter `Markdown` importierst du aus `yurich/markdown`.

@@ -24,6 +24,13 @@ test('toggling the list off with every item selected removes the list', async ({
   await expectHTML(page, '<p>one</p><p>two</p>');
 });
 
+test('a selection extending to an outer sibling lifts each nested item only once', async ({ page }) => {
+  await setContent(page, '<ul><li>parent<ul><li>one</li><li>two</li></ul></li><li>beta</li></ul>');
+  await select(page, 'one', 'beta');
+  await execute(page, 'toggleUnorderedList');
+  await expectHTML(page, '<ul><li>parent</li><li>one</li><li>two</li></ul><p>beta</p>');
+});
+
 test('emptying the middle list merges its adjacent lists', async ({ page }) => {
   await setContent(page, '<ul><li>first</li></ul><ol><li>remove</li></ol><ul><li>last</li></ul>');
   await page.evaluate(() => {

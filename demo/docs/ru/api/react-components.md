@@ -1,7 +1,36 @@
-# Покажите редактируемое поле {#react-components}
+# Компоненты React {#react-components}
 
-Поместите `EditorContent` в `EditorProvider`. Потомки получают редактор через `useEditorContext()`. `className` задаёт класс CSS, `ariaLabel` называет поле, а `ariaDescribedBy` указывает ID подсказки. Повторное монтирование с тем же экземпляром сохраняет содержимое и историю. Перетаскивание отключено.
+Передайте редактор через `EditorProvider` и выведите поле с помощью `EditorContent`.
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+Передайте результат `useEditor()` в `editor`. В дочерних компонентах используйте `useEditorContext()`.
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+Повторное монтирование поля с тем же экземпляром сохраняет содержимое и историю. Вставка перетаскиванием отключена.
+
+| Свойство | Тип | Описание |
+| --- | --- | --- |
+| `className?` | `string` | Класс CSS для поля. |
+| `ariaLabel?` | `string` | Доступное имя поля. |
+| `ariaDescribedBy?` | `string` | ID элемента с подсказкой. |
+| `placeholder?` | `string` | Подсказка, которую CSS показывает в пустом поле. |
+
+{{example:editor-content}}
+
+`placeholder` задаёт полю атрибут `aria-placeholder`. Если текста нет, добавляется `data-empty`. Используйте CSS для отображения подсказки.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [Быстрый старт](/yurich/#quick-start)

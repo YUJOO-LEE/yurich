@@ -1,7 +1,52 @@
-# Crie um editor {#use-editor}
+# Hooks do React {#use-editor}
 
-{{example:api-options}}
+Importe os hooks de `yurich` e chame-os no nível superior do componente.
 
-`extensions` é obrigatório. `initialValue` define o HTML inicial e é lido uma vez. `historyLimit` tem padrão de 100 etapas. `sanitize` tem padrão `true` e controla a limpeza do HTML de saída.
+{{member:use-editor-hook}}
 
-`onChange` entrega HTML e `onChangeJSON` entrega JSON. Há no máximo uma notificação por quadro. Com `{ history: false }`, até o mesmo HTML pode disparar o callback.
+Retorna a mesma instância enquanto o componente estiver montado.
+
+| Opção | Tipo | Descrição |
+| --- | --- | --- |
+| `extensions` | `Extension[]` | Lista obrigatória de extensões. |
+| `initialValue?` | `string` | HTML lido apenas no início. |
+| `readOnly?` | `boolean` | Desativa a edição e aceita alterações. (Padrão `false`) |
+| [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Recebe o HTML atualizado. |
+| [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Recebe a árvore do documento atualizada. |
+| `sanitize?` | `boolean` | Filtra o HTML de saída. (Padrão `true`) |
+| `historyLimit?` | `number` | Número máximo de etapas para desfazer. (Padrão `100`) |
+| [`markdown?`](/yurich/api/editor-instance/#get-markdown) | `typeof Markdown` | Ativa a importação e exportação de Markdown. |
+
+{{example:use-editor-hook}}
+
+{{member:use-editor-context}}
+
+Retorna o editor do `EditorProvider` mais próximo. Fora dele, gera um erro.
+
+{{example:use-editor-context}}
+
+{{member:use-editor-state}}
+
+Renderiza novamente quando o valor escolhido muda. Retornar um objeto novo sempre causa renderizações extras.
+
+{{example:use-editor-state}}
+
+{{member:use-is-active}}
+
+Acompanha o estado de um comando ou formato para os botões da barra.
+
+{{example:use-is-active}}
+
+{{member:use-can-undo}}
+
+Acompanha a disponibilidade de desfazer.
+
+{{example:use-can-undo}}
+
+{{member:use-can-redo}}
+
+Acompanha a disponibilidade de refazer.
+
+{{example:use-can-redo}}
+
+[Conecte o estado React](/yurich/features/react-state/)

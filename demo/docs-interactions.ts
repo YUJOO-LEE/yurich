@@ -30,6 +30,14 @@ function rememberDocumentLinks() {
   }
 }
 
+function syncApiLanguageLinks() {
+  if (!article.classList.contains('api-topic')) return;
+  const hash = document.getElementById(location.hash.slice(1))?.matches('.api-topic > h2') ? location.hash : '';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.language-menu a')) {
+    if (link.hash !== hash) link.hash = hash;
+  }
+}
+
 function syncDocument(next: Document, nextLayout: HTMLElement) {
   const sameLanguage = document.documentElement.lang === next.documentElement.lang;
   document.documentElement.lang = next.documentElement.lang;
@@ -52,11 +60,13 @@ function syncDocument(next: Document, nextLayout: HTMLElement) {
   const contents = nextLayout.querySelector('.section-nav');
   if (contents) layout.append(contents);
   rememberDocumentLinks();
+  syncApiLanguageLinks();
 }
 
 const initialLoad = new AbortController();
 const initialUrl = location.href;
 function scrollToFragment() {
+  syncApiLanguageLinks();
   revealFragment(location.hash)?.scrollIntoView();
 }
 
@@ -66,7 +76,7 @@ document.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a');
   if (!link) return;
-  if (link.closest('.section-nav') && link.hash === location.hash) scrollToFragment();
+  if (link.closest('.section-nav, .api-outline') && link.hash === location.hash) scrollToFragment();
 });
 scrollToFragment();
 
@@ -131,13 +141,15 @@ navigation?.addEventListener('navigate', event => {
       renderedEntry = navigation.currentEntry;
       previousArticle.replaceWith(article);
       syncDocument(next, nextLayout);
-      const target = document.getElementById(destination.hash.slice(1)) ?? article.querySelector('h1');
+      const fragment = document.getElementById(destination.hash.slice(1));
+      const target = fragment ?? article.querySelector('h1');
       if (target) {
         if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
         target.focus({ preventScroll: true });
       }
-      if (restoredY === undefined) request.scroll();
-      else window.scrollTo(0, restoredY);
+      if (restoredY !== undefined) window.scrollTo(0, restoredY);
+      else if (fragment) fragment.scrollIntoView();
+      else request.scroll();
       disposePrevious?.();
     } catch {
       if (!request.signal.aborted) window.location.reload();

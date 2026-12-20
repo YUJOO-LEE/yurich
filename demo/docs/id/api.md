@@ -1,3 +1,3 @@
 # Referensi API {#api-reference}
 
-Hubungkan editor React, ikuti status bilah alat, dan baca atau ganti dokumen. Semua impor berasal dari `yurich`.
+Impor hook React, komponen, dan fungsi serialisasi dari `yurich`. Untuk menggunakan Markdown, impor `Markdown` dari `yurich/markdown`.

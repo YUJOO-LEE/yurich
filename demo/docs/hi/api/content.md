@@ -1,0 +1,51 @@
+# सामग्री {#content}
+
+कर्सर पर सामग्री डालें या चुना गया हिस्सा बदलें। रीड-ओनली मोड और IME कंपोज़िशन के दौरान बदलाव लागू नहीं होते।
+
+{{member:insert-text}}
+
+सादा टेक्स्ट डालता है या चुने गए हिस्से को बदलता है। लाइन ब्रेक बनाए रखता है और HTML टैग को टेक्स्ट मानता है।
+
+{{example:insert-text}}
+
+{{member:insert-html}}
+
+HTML डालने से पहले पेस्ट वाला स्कीमा लागू करता है। उदाहरण के लिए `Bold` चालू करें।
+
+{{example:insert-html}}
+
+{{member:replace-selection}}
+
+चुनी गई रेंज को सादे टेक्स्ट से बदलता है। खाली स्ट्रिंग देने पर चुना गया हिस्सा हट जाता है। सिर्फ़ कर्सर होने पर दस्तावेज़ नहीं बदलता।
+
+| पैरामीटर | टाइप | विवरण |
+| --- | --- | --- |
+| `text` | `string` | चुने गए हिस्से की जगह डालने वाला सादा टेक्स्ट। |
+
+{{example:replace-selection}}
+
+{{member:get-text}}
+
+सादा टेक्स्ट लौटाता है। ब्लॉक के बीच और `<br>` की जगह नई लाइन आती है।
+
+{{example:get-text}}
+
+{{member:is-empty}}
+
+दस्तावेज़ में टेक्स्ट न हो तो `true` लौटाता है। खाली लाइनें नहीं गिनी जातीं। स्पेस को टेक्स्ट माना जाता है।
+
+{{example:is-empty}}
+
+{{member:clear-content}}
+
+दस्तावेज़ खाली करता है। एक बार अनडू करने पर पिछली सामग्री वापस मिलती है।
+
+{{example:clear-content}}
+
+{{member:change}}
+
+DOM में बदलाव करता है, दस्तावेज़ की संरचना सामान्य करता है और बदलाव इतिहास में दर्ज करता है।
+
+{{example:change}}
+
+[getHTML](/yurich/api/editor-instance/#get-html) · [setHTML](/yurich/api/editor-instance/#set-html) · [getJSON](/yurich/api/editor-instance/#get-json)

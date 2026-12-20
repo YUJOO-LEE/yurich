@@ -1,7 +1,36 @@
-# Das Eingabefeld anzeigen {#react-components}
+# React-Komponenten {#react-components}
 
-Setze `EditorContent` in `EditorProvider`. Darunter liefert `useEditorContext()` die Instanz. `className` setzt die CSS-Klasse, `ariaLabel` benennt das Feld und `ariaDescribedBy` verweist auf die ID eines Hilfetexts. Erneutes Mounten mit derselben Instanz erhält Inhalt und Verlauf. Drag-and-drop ist deaktiviert.
+`EditorProvider` stellt die Instanz bereit. `EditorContent` zeigt das Eingabefeld an.
 
-{{example:api-components}}
+{{member:editor-provider}}
+
+Das Ergebnis von `useEditor()` als `editor` übergeben. Kinder greifen mit `useEditorContext()` darauf zu.
+
+{{example:editor-provider}}
+
+{{member:editor-content}}
+
+Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Ablegen per Drag-and-drop ist deaktiviert.
+
+| Prop | Typ | Beschreibung |
+| --- | --- | --- |
+| `className?` | `string` | CSS-Klasse des Felds. |
+| `ariaLabel?` | `string` | Barrierefreier Name des Felds. |
+| `ariaDescribedBy?` | `string` | ID des Hilfetexts. |
+| `placeholder?` | `string` | Bei leerem Feld per CSS sichtbarer Hinweis. |
+
+{{example:editor-content}}
+
+`placeholder` setzt `aria-placeholder` am Feld. Bei leerem Text kommt `data-empty` hinzu. Zeige den Hinweis mit CSS an.
+
+```css
+.body[data-empty]:not(:focus)::before {
+  content: attr(aria-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: #767676;
+}
+```
 
 [Schnellstart](/yurich/#quick-start)
