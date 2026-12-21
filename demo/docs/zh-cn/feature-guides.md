@@ -131,6 +131,6 @@
 
 用 `useEditorState` 的 selector 读取由编辑器派生的值。
 
-“{{copy:stateSample}}” 长度为 {{copy:stateLength}}。再输入一个字符检查计数更新。
+“{{copy:stateSample}}”的初始长度为 {{copy:stateLength}}。在末尾按 Enter 键，长度会增加 1。`getText().length` 按 UTF-16 代码单元计算长度，包含换行符。
 
 简单指示器返回数字或字符串。用 `useIsActive` 或历史钩子读取专用状态。

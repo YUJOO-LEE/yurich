@@ -131,6 +131,6 @@ Traitez le JSON comme immuable. Lisez [Enregistrer et restaurer le HTML](/yurich
 
 Utilisez `useEditorState` pour suivre une valeur dérivée. Lisez-la à l’intérieur du sélecteur.
 
-La longueur de « {{copy:stateSample}} » est {{copy:stateLength}}. Ajoutez un caractère pour voir le compteur évoluer.
+La longueur initiale de « {{copy:stateSample}} » est de {{copy:stateLength}}. Appuyez sur Entrée à la fin du texte pour augmenter cette valeur de 1. `getText().length` compte les unités de code UTF-16, sauts de ligne compris.
 
 Renvoyez une valeur primitive pour un indicateur simple. Les états de format et d’historique ont des hooks dédiés.

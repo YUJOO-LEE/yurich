@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Обязательный список расширений. |
 | `initialValue?` | `string` | HTML, который считывается один раз при создании. |
-| `readOnly?` | `boolean` | Отключает редактирование. Можно менять во время работы. (По умолчанию `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Отключает редактирование. Можно менять во время работы. (По умолчанию `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Получает обновлённый HTML. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Получает обновлённое дерево документа. |
 | `sanitize?` | `boolean` | Фильтрует HTML при выводе. (По умолчанию `true`) |

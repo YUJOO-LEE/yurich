@@ -131,6 +131,6 @@ Behandle JSON als unveränderlich. Zum Laden verwende HTML, wie unter [Speichern
 
 Abonniere mit `useEditorState` einen im Selektor berechneten Wert.
 
-„{{copy:stateSample}}“ hat Länge {{copy:stateLength}}. Gib ein weiteres Zeichen ein und sieh dir den aktualisierten Zähler an.
+„{{copy:stateSample}}“ hat anfangs die Länge {{copy:stateLength}}. Drücke am Ende die Eingabetaste, um die Länge um eins zu erhöhen. `getText().length` zählt UTF-16-Codeeinheiten einschließlich Zeilenumbrüchen.
 
 Einfache Statuswerte sollten primitiv sein. Für Formate und Verlauf gibt es `useIsActive`, `useCanUndo` und `useCanRedo`.

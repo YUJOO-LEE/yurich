@@ -1,4 +1,5 @@
 import type { MarkSpec } from './types';
+import { getOutputDocument } from './sanitize';
 import { isList, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
 import { collapseToEnd, keepTextSelection } from './selection';
@@ -38,7 +39,7 @@ const isolatePiece = ({ node, start, end }: Piece): Text => {
 
 const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
   // Rules may inspect other pending attributes, so give them an element in an inert document.
-  const candidate = el.ownerDocument.createElement('template').content.ownerDocument.createElement(spec.tag);
+  const candidate = getOutputDocument().createElement(spec.tag);
   candidate.textContent = text;
   for (const { name, value } of el.attributes) {
     if (isAllowedAttributeName(name)) candidate.setAttribute(name, value);
@@ -110,7 +111,7 @@ export const applyMark = (
 };
 
 const liftOut = (mark: HTMLElement, target: Text): void => {
-  const before = document.createRange();
+  const before = new Range();
   before.selectNodeContents(mark);
   const after = before.cloneRange();
   before.setEndBefore(target);

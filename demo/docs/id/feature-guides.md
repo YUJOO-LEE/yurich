@@ -131,6 +131,6 @@ Jangan ubah JSON langsung. Muat ulang dari [HTML yang disimpan](/yurich/id/#save
 
 Gunakan `useEditorState` untuk memantau nilai yang dihitung dari editor.
 
-“{{copy:stateSample}}” memiliki panjang {{copy:stateLength}}. Ketik satu karakter untuk melihat hitungan berubah.
+Panjang awal “{{copy:stateSample}}” adalah {{copy:stateLength}}. Tekan Enter di akhir teks untuk menambah panjangnya satu unit. `getText().length` menghitung unit kode UTF-16, termasuk karakter baris baru.
 
 Kembalikan nilai primitif untuk indikator sederhana. Gunakan `useIsActive` atau hook riwayat untuk status khusus.

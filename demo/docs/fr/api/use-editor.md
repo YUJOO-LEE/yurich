@@ -10,7 +10,7 @@ Renvoie la même instance pendant toute la durée de vie du composant.
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Liste obligatoire des extensions. |
 | `initialValue?` | `string` | HTML lu une seule fois. |
-| `readOnly?` | `boolean` | Désactive les modifications et suit les changements. (Par défaut `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Désactive les modifications et suit les changements. (Par défaut `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Reçoit le HTML mis à jour. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Reçoit l’arbre du document mis à jour. |
 | `sanitize?` | `boolean` | Filtre le HTML en sortie. (Par défaut `true`) |

@@ -12,6 +12,8 @@
 
 `false`를 전달하면 입력, 붙여넣기, 명령, 실행 취소와 다시 실행을 막습니다. 선택, 복사, 문서 불러오기는 계속 가능하며 실행 이력도 유지됩니다.
 
+`useEditor`에 `readOnly`도 지정했다면 같은 값으로 다시 렌더링해도 `setEditable()`로 정한 모드가 유지됩니다. `readOnly` 값이 바뀌면 새 값이 적용됩니다.
+
 {{example:set-editable}}
 
 {{member:el}}

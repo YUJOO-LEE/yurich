@@ -12,6 +12,8 @@ Vaut `true` si la modification est possible. Pour la barre d’outils, utilisez 
 
 Passez `false` pour bloquer la saisie, le collage, les commandes, l’annulation et le rétablissement. La sélection, la copie et le chargement restent possibles. L’historique est conservé.
 
+Si vous passez aussi `readOnly` à `useEditor`, le mode défini par `setEditable()` est conservé d’un rendu à l’autre tant que la valeur de `readOnly` ne change pas.
+
 {{example:set-editable}}
 
 {{member:el}}

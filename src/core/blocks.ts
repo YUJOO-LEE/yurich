@@ -2,7 +2,7 @@ import type { Schema } from './schema';
 import { isBlock } from './schema';
 import { isList, renameElement, topLevelChild } from './dom';
 import { convertListItem, isIndentation, liftListItems, liftQuote } from './lifting';
-import { childIndex, clampPosition, collapseToEnd, setSelection } from './selection';
+import { childIndex, clampPosition, collapseToEnd, isBackward, setSelection } from './selection';
 
 const isTextBlock = (node: Node, schema: Schema): node is HTMLElement =>
   isBlock(node, schema) && !isList(node);
@@ -17,7 +17,7 @@ export const innermostBlock = (node: Node, root: Node, schema: Schema): HTMLElem
 // Only the end boundary can cut through the last of several disjoint text blocks.
 const endsBeforeText = (range: Range, last: HTMLElement): boolean => {
   if (!last.contains(range.endContainer)) return !last.textContent;
-  const prefix = document.createRange();
+  const prefix = new Range();
   prefix.setStart(last, 0);
   prefix.setEnd(range.endContainer, range.endOffset);
   return prefix.toString() === '';
@@ -71,7 +71,7 @@ export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Ran
   };
 
   const { startContainer, startOffset, endContainer, endOffset, collapsed } = range;
-  const backward = !collapsed && selection.anchorNode === endContainer && selection.anchorOffset === endOffset;
+  const backward = isBackward(selection, range);
   const start = boundary(startContainer, startOffset);
   const end = collapsed ? start : boundary(endContainer, endOffset, true);
   const last = edit();

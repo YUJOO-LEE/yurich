@@ -12,6 +12,8 @@ Bei aktivierter Bearbeitung ist der Wert `true`. Für reaktive Schaltflächen ei
 
 `false` sperrt Eingabe, Einfügen, Befehle und Änderungen am Verlauf. Auswählen, Kopieren und Laden bleiben möglich. Der Verlauf bleibt erhalten.
 
+Wenn du auch `readOnly` an `useEditor` übergibst, bleibt der mit `setEditable()` gesetzte Modus beim erneuten Rendern erhalten, bis sich der Wert von `readOnly` ändert.
+
 {{example:set-editable}}
 
 {{member:el}}

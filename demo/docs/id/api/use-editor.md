@@ -10,7 +10,7 @@ Mengembalikan instans yang sama selama komponen terpasang.
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Daftar ekstensi wajib. |
 | `initialValue?` | `string` | HTML yang dibaca sekali di awal. |
-| `readOnly?` | `boolean` | Menonaktifkan penyuntingan dan mengikuti perubahan. (Bawaan `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Menonaktifkan penyuntingan dan mengikuti perubahan. (Bawaan `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Menerima HTML terbaru. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Menerima pohon dokumen terbaru. |
 | `sanitize?` | `boolean` | Menyaring HTML keluaran. (Bawaan `true`) |

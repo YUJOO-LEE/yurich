@@ -19,6 +19,8 @@ const disabled = !editor.isEditable;
 
 Pass `false` to block typing, paste, commands, undo and redo. Selection, copying and document loading remain available. Switching modes preserves history.
 
+If you also pass `readOnly` to `useEditor`, re-rendering with the same value preserves the mode set by `setEditable()`. Changing `readOnly` sets the mode again.
+
 <!-- example:set-editable -->
 ```ts
 editor.setEditable(false);

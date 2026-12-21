@@ -12,6 +12,8 @@ Retorna `true` quando a edição está ativa. Para atualizar a barra, use [useEd
 
 Passe `false` para impedir digitação, colagem, comandos, desfazer e refazer. Ainda é possível selecionar, copiar e carregar documentos. O histórico fica preservado.
 
+Se também passar `readOnly` para `useEditor`, o modo definido por `setEditable()` será mantido nas renderizações seguintes até que o valor de `readOnly` mude.
+
 {{example:set-editable}}
 
 {{member:el}}

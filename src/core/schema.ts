@@ -1,5 +1,5 @@
 import type { BlockSpec, Extension, MarkSpec } from './types';
-import { canEmitTag, isDroppedTag, isTagName, validatedMarkAttributes } from './html-policy';
+import { isAllowedTag, isDroppedTag, validatedMarkAttributes } from './html-policy';
 
 export type Schema = {
   /** Keyed by tag and by alias */
@@ -20,8 +20,9 @@ export const createSchema = (extensions: Extension[]): Schema => {
   const blockStyles = new Map<string, ReadonlySet<string>>();
 
   const add = <T extends MarkSpec | BlockSpec>(map: Map<string, T>, spec: T): void => {
-    if (!canEmitTag(spec.tag)) return;
-    const aliases = spec.aliases?.filter(tag => isTagName(tag) && !isDroppedTag(tag) && tag !== 'form');
+    // Custom elements may be read as aliases, but never created by the editor.
+    if (!isAllowedTag(spec.tag) || spec.tag.includes('-')) return;
+    const aliases = spec.aliases?.filter(isAllowedTag);
     const validated = { ...spec, aliases };
     for (const tag of [validated.tag, ...(aliases ?? [])]) map.set(tag, validated);
   };
@@ -36,7 +37,7 @@ export const createSchema = (extensions: Extension[]): Schema => {
   }
 
   return {
-    marks, blocks, blockStyles, blockSelector: Array.from(blocks.keys()).join(','),
+    marks, blocks, blockStyles, blockSelector: [...blocks.keys()].join(),
     isDroppedTag, markAttributes: validatedMarkAttributes,
   };
 };

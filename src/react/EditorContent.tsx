@@ -25,9 +25,7 @@ export const EditorContent = ({ className, ariaLabel, ariaDescribedBy, placehold
     setAttribute(el, 'aria-label', ariaLabel);
     setAttribute(el, 'aria-describedby', ariaDescribedBy);
     setAttribute(el, 'aria-placeholder', placeholder);
-    const update = () => el.toggleAttribute('data-empty', !!placeholder && editor.isEmpty());
-    update();
-    if (placeholder) return editor.subscribe(update);
+    el.toggleAttribute('data-empty', !!placeholder && editor.isEmpty());
   }, [editor, className, ariaLabel, ariaDescribedBy, placeholder]);
 
   return <div ref={hostRef} style={{ display: 'contents' }} />;

@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `extensions` | `Extension[]` | एक्सटेंशन की अनिवार्य सूची। |
 | `initialValue?` | `string` | शुरुआत में एक बार पढ़ा जाने वाला HTML। |
-| `readOnly?` | `boolean` | संपादन बंद करता है। बाद में मान बदल सकते हैं। (डिफ़ॉल्ट `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | संपादन बंद करता है। बाद में मान बदल सकते हैं। (डिफ़ॉल्ट `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | अपडेट किया गया HTML मिलता है। |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | अपडेट किया गया दस्तावेज़ ट्री मिलता है। |
 | `sanitize?` | `boolean` | आउटपुट में HTML फ़िल्टर करता है। (डिफ़ॉल्ट `true`) |

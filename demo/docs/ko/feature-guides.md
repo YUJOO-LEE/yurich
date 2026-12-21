@@ -131,6 +131,6 @@ URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있
 
 에디터 상태로부터 계산한 값을 UI에 표시하려면 `useEditorState`를 사용하세요. selector에서 값을 읽어야 해당 컴포넌트가 변경을 구독합니다.
 
-“{{copy:stateSample}}” 아래에 “{{copy:length}} {{copy:stateLength}}”이 표시됩니다. 한 글자를 더 입력하면 글자 수가 하나 늘어납니다.
+“{{copy:stateSample}}” 아래에 “{{copy:length}} {{copy:stateLength}}”이 표시됩니다. 문장 끝에서 Enter를 누르면 길이가 1 늘어납니다. `getText().length`는 줄바꿈을 포함해 UTF-16 코드 단위로 길이를 셉니다.
 
 간단한 상태는 문자열이나 숫자 같은 원시값으로 반환하세요. 서식과 이력 상태에는 `useIsActive`, `useCanUndo`, `useCanRedo`를 쓸 수 있습니다. `EditorProvider` 내부 컨트롤에서 인스턴스를 꺼내려면 `useEditorContext`를 사용하세요.

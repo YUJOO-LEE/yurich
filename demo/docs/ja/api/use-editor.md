@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `extensions` | `Extension[]` | 登録する拡張の一覧です。必須です。 |
 | `initialValue?` | `string` | 初回だけ読み込む HTML です。 |
-| `readOnly?` | `boolean` | 編集を無効にします。変更も反映します。 (既定値 `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | 編集を無効にします。変更も反映します。 (既定値 `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | 変更後の HTML を受け取ります。 |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | 変更後の文書ツリーを受け取ります。 |
 | `sanitize?` | `boolean` | 出力 HTML をフィルターします。 (既定値 `true`) |

@@ -9,6 +9,19 @@ test('a child can lock the editor on mount until the readOnly prop changes', asy
   await expect(page.locator('.editor-a')).toHaveAttribute('contenteditable', 'true');
 });
 
+test('setEditable overrides readOnly until the React option changes', async ({ page }) => {
+  await openHarness(page, '/tests/harness/?readOnly');
+  const field = page.locator('.editor-a');
+  await page.evaluate(() => window.harness.editors.a.setEditable(true));
+  await page.click('#toggle');
+  await page.click('#toggle');
+  await expect(field).toHaveAttribute('contenteditable', 'true');
+  await page.click('#read-only');
+  await page.click('#read-only');
+  await expect(field).toHaveAttribute('contenteditable', 'false');
+  await expect(field).toHaveAttribute('aria-readonly', 'true');
+});
+
 test('a toolbar mounted before the field reads the initial document without interaction', async ({ page }) => {
   await openHarness(page, '/tests/harness/?readOnly');
   await settle(page);

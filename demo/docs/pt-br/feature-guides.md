@@ -131,6 +131,6 @@ Trate o JSON como imutável. O carregamento usa HTML, como em [Salvar e restaura
 
 Use `useEditorState` para observar um valor derivado do editor. Faça a leitura dentro do seletor.
 
-O texto “{{copy:stateSample}}” tem comprimento {{copy:stateLength}}. Digite um caractere e veja a contagem mudar.
+O comprimento inicial de “{{copy:stateSample}}” é {{copy:stateLength}}. Pressione Enter no fim do texto para aumentar o valor em 1. `getText().length` conta unidades de código UTF-16, incluindo quebras de linha.
 
 Retorne um valor primitivo para um indicador simples. Use `useIsActive` e os hooks de histórico para estados específicos.

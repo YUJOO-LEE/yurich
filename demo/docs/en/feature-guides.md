@@ -131,6 +131,6 @@ Treat JSON results as immutable. The public editor loads HTML, so save the HTML 
 
 Use `useEditorState` when your UI depends on a derived value from the editor. Keep reading editor values inside the selector so the component is subscribed to updates.
 
-The example starts with “{{copy:stateSample}}” and displays a length of {{copy:stateLength}}. Type another character and watch the counter update. The selector reads `el` only when it is available.
+The initial length of “{{copy:stateSample}}” is {{copy:stateLength}}. Press Enter at the end to increase the length by one. `getText().length` counts UTF-16 code units, including line breaks.
 
 Return a primitive for a small status value. For formatting buttons and history controls, prefer `useIsActive`, `useCanUndo`, and `useCanRedo`. Use `useEditorContext` when a control receives the editor through `EditorProvider`.

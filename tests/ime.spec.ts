@@ -12,6 +12,46 @@ const compose = async (cdp: CDPSession, steps: string[], commit: string): Promis
 
 const changeCount = (page: Page) => page.evaluate(() => window.harness.changes.a.length);
 
+test('removing callbacks while composing cancels a deferred notification', async ({ page }) => {
+  const calls = await page.evaluate(async () => {
+    const { a } = window.harness.editors;
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    a.setHTML('<p>base</p>', { history: false });
+    a.el!.dispatchEvent(new CompositionEvent('compositionstart'));
+    await frame();
+    a.setOptions({ onChange: undefined, onChangeJSON: undefined });
+    a.el!.dispatchEvent(new CompositionEvent('compositionend'));
+    await frame();
+    const events: string[] = [];
+    a.setOptions({ onChange: html => events.push(html) });
+    a.getHTML();
+    await frame();
+    return events;
+  });
+  expect(calls).toEqual([]);
+});
+
+test('the placeholder follows Korean composition without publishing unfinished text', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  const field = page.locator('.editor-a');
+  await page.evaluate(() => window.harness.editors.a.setHTML('', { history: false }));
+  await field.click();
+  await settle(page);
+  const before = await changeCount(page);
+  await expect(field).toHaveAttribute('data-empty');
+
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  await settle(page);
+  await expect(field).not.toHaveAttribute('data-empty');
+  expect(await changeCount(page)).toBe(before);
+
+  await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
+  await expect(field).toHaveAttribute('data-empty');
+  await compose(cdp, ['ㅎ', '하'], '한');
+  await expect(field).not.toHaveAttribute('data-empty');
+  await expect(field).toHaveText('한');
+});
+
 test('insertion, clearing and selection restoration leave Korean composition alone', async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   await caret(page, 'Hello');

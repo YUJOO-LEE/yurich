@@ -15,7 +15,8 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 ## Save and load content
 
 - For a dialog, keep the original object from `editor.getSelection()`. Only apply the edit if `editor.restoreSelection(saved)` returns true. Edits and document replacements invalidate saved selections. Use `insertText` or `insertHTML` at a caret or over selected text. Use `replaceSelection` to require a nonempty range.
-- Use `editor.getText()` to read plain text and `editor.isEmpty()` to check for missing text. `editor.clearContent()` is undoable. Set `readOnly: true` in `useEditor` or call `editor.setEditable(false)` to prevent edits while keeping document loading available.
+- Use `editor.getText()` to read plain text and `editor.isEmpty()` to check for missing text. `editor.clearContent()` is undoable.
+- Use `readOnly` in `useEditor` for React state or call `editor.setEditable(false)` to block edits while allowing document loading. A direct mode change persists across renders until the `readOnly` value changes.
 - `<EditorContent placeholder="Write here" />` exposes `aria-placeholder` and `data-empty`. Provide CSS for the hint and a separate accessible name.
 
 - `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.

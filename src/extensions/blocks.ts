@@ -46,7 +46,7 @@ export const TextAlign: Extension = {
   name: 'textAlign',
   blockStyles: { 'text-align': /* @__PURE__ */ Object.values(ALIGNMENTS) },
   commands: /* @__PURE__ */ Object.fromEntries(
-    Object.entries(ALIGNMENTS).map(([command, value]) => [
+    /* @__PURE__ */ Object.entries(ALIGNMENTS).map(([command, value]) => [
       command,
       editor => editor.setBlockStyle('text-align', value),
     ]),

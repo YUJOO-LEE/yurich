@@ -10,7 +10,7 @@ Retorna a mesma instância enquanto o componente estiver montado.
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Lista obrigatória de extensões. |
 | `initialValue?` | `string` | HTML lido apenas no início. |
-| `readOnly?` | `boolean` | Desativa a edição e aceita alterações. (Padrão `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Desativa a edição e aceita alterações. (Padrão `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Recebe o HTML atualizado. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Recebe a árvore do documento atualizada. |
 | `sanitize?` | `boolean` | Filtra o HTML de saída. (Padrão `true`) |

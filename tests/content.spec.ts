@@ -286,6 +286,50 @@ test('getText reads inline formatting, breaks, empty lines and nested blocks eve
   }
 });
 
+test('getText reads edits made between notifications without splitting a change', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    const values = [a.getText()];
+    const word = a.el!.firstChild!.firstChild!;
+    a.change(() => {
+      word.nodeValue = 'one';
+      values.push(a.getText());
+      word.nodeValue = 'two';
+      values.push(a.getText());
+    });
+    values.push(a.getText());
+    word.nodeValue = 'three';
+    values.push(a.getText());
+    a.history.undo();
+    values.push(a.getText());
+    a.history.undo();
+    values.push(a.getText());
+    return values;
+  });
+  expect(result).toEqual(['Hello World', 'one', 'two', 'two', 'three', 'two', 'Hello World']);
+});
+
+test('moving the selection notifies subscribers without checking the placeholder again', async ({ page }) => {
+  await caret(page, 'Hello');
+  const result = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    const isEmpty = a.isEmpty;
+    let checks = 0;
+    let notifications = 0;
+    const unsubscribe = a.subscribe(() => notifications++);
+    a.isEmpty = () => {
+      checks++;
+      return isEmpty();
+    };
+    getSelection()!.collapse(a.el!.firstChild!.firstChild!, 1);
+    document.dispatchEvent(new Event('selectionchange'));
+    unsubscribe();
+    a.isEmpty = isEmpty;
+    return { checks, notifications };
+  });
+  expect(result).toEqual({ checks: 0, notifications: 1 });
+});
+
 test('clearing and undoing update the placeholder without serializing it', async ({ page }) => {
   const field = page.locator('.editor-a');
   await expect(field).toHaveAttribute('aria-placeholder', 'Write here');
@@ -298,6 +342,10 @@ test('clearing and undoing update the placeholder without serializing it', async
   })).toEqual(['', '', [], true]);
   await page.click('#undo');
   await expectHTML(page, '<p>Hello World</p>');
+  await expect(field).not.toHaveAttribute('data-empty');
+  await page.click('#redo');
+  await expect(field).toHaveAttribute('data-empty');
+  await setHTML(page, '<p> </p>', { history: false });
   await expect(field).not.toHaveAttribute('data-empty');
   await setHTML(page, '<p><br></p>');
   await expect(field).toHaveAttribute('data-empty');

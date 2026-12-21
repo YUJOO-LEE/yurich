@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `extensions` | `Extension[]` | 등록할 확장 목록입니다. (필수) |
 | `initialValue?` | `string` | 처음 한 번 읽는 HTML입니다. |
-| `readOnly?` | `boolean` | `true`로 설정하면 편집을 막습니다. (기본값 `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | `true`로 설정하면 편집을 막습니다. (기본값 `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | 변경된 HTML을 받습니다. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | 변경된 문서 트리를 받습니다. |
 | `sanitize?` | `boolean` | `getHTML()`과 `onChange`가 내보내는 HTML을 정리합니다. (기본값 `true`) |

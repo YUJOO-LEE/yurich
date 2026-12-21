@@ -10,10 +10,11 @@ export function useEditor(options: EditorOptions | MarkdownEditorOptions): Edito
   const previousReadOnly = useRef(readOnly);
 
   useEffect(() => {
-    const next: Partial<EditorOptions> = { extensions, onChange, onChangeJSON };
-    if (readOnly !== previousReadOnly.current) next.readOnly = readOnly;
+    editor.setOptions({
+      extensions, onChange, onChangeJSON,
+      ...(previousReadOnly.current === readOnly ? {} : { readOnly }),
+    });
     previousReadOnly.current = readOnly;
-    editor.setOptions(next);
   }, [editor, extensions, onChange, onChangeJSON, readOnly]);
 
   useEffect(() => () => editor.destroy(), [editor]);

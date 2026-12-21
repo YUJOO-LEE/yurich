@@ -19,10 +19,8 @@ const BLOCKED_ATTRIBUTES = new Set([
 
 export const isDroppedTag = (tag: string): boolean => DROPPED_TAGS.has(tag);
 
-export const isTagName = (tag: string): boolean => /^[a-z][a-z0-9-]*$/.test(tag);
-
-export const canEmitTag = (tag: string): boolean =>
-  isTagName(tag) && !isDroppedTag(tag) && tag !== 'form' && !tag.includes('-');
+export const isAllowedTag = (tag: string): boolean =>
+  /^[a-z][a-z0-9-]*$/.test(tag) && tag !== 'form' && !isDroppedTag(tag);
 
 export const isAllowedURL = (name: string, value: string): boolean => {
   if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;

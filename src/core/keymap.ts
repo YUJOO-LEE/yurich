@@ -1,8 +1,7 @@
-const isMac =
-  typeof navigator !== 'undefined' &&
-  /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+let isMac: boolean | undefined;
 
 export const parseKeyEvent = (e: KeyboardEvent): string => {
+  isMac ??= /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
   const parts: string[] = [];
 
   if (isMac ? e.metaKey : e.ctrlKey) parts.push('Mod');

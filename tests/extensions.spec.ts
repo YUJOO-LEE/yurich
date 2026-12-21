@@ -107,6 +107,31 @@ test('custom URL attributes are checked on load, edit and export', async ({ page
   await expectHTML(page, '<p><q>reference</q></p>');
 });
 
+test('custom elements can be read as aliases but are never emitted as extension tags', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { editors, toHTML, toJSON } = window.harness;
+    const extensions = [{
+      name: 'note',
+      blocks: [{ tag: 'aside', type: 'note', aliases: ['x-note'] }],
+      marks: [{ tag: 'x-mark', type: 'highlight', aliases: ['span'] }],
+    }];
+    const source = document.createElement('div');
+    source.innerHTML = '<x-note><span>Text</span></x-note>';
+    editors.a.setOptions({ extensions });
+    editors.a.setHTML(source.innerHTML);
+    return {
+      html: toHTML(source, extensions),
+      json: toJSON(source, extensions),
+      editorHTML: editors.a.getHTML(),
+      editorJSON: editors.a.getJSON(),
+    };
+  });
+  expect(result.html).toBe('<aside>Text</aside>');
+  expect(result.json.content).toEqual([{ type: 'note', content: [{ type: 'text', text: 'Text' }] }]);
+  expect(result.editorHTML).toBe(result.html);
+  expect(result.editorJSON).toEqual(result.json);
+});
+
 test('an alias cannot enable a blocked mark or block tag', async ({ page }) => {
   await page.evaluate(() => {
     const editor = window.harness.editors.a;

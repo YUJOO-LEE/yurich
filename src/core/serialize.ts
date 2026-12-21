@@ -87,17 +87,16 @@ const appendNodes = (
   }
 };
 
-export const nodeToJSON = (node: Node, schema: Schema): NodeJSON[] => {
+export const nodesToJSON = (nodes: Iterable<Node>, schema: Schema): NodeJSON[] => {
   const content: NodeJSON[] = [];
-  appendNodes([node], content, [], schema, true);
+  appendNodes(nodes, content, [], schema, true);
   return content;
 };
 
 export const toHTML = (el: HTMLElement, extensions: Extension[]): string =>
   sanitizeNodes(readChildren(el), createSchema(extensions));
 
-export const toJSON = (el: HTMLElement, extensions: Extension[]): DocumentJSON => {
-  const content: NodeJSON[] = [];
-  appendNodes(readChildren(el), content, [], createSchema(extensions), true);
-  return { type: 'doc', content };
-};
+export const toJSON = (el: HTMLElement, extensions: Extension[]): DocumentJSON => ({
+  type: 'doc',
+  content: nodesToJSON(readChildren(el), createSchema(extensions)),
+});

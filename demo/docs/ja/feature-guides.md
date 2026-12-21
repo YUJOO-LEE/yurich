@@ -131,6 +131,6 @@ JSON の戻り値は変更せずに扱います。読み込みの例は[HTML の
 
 `useEditorState` のセレクターでエディターから値を読みます。
 
-「{{copy:stateSample}}」の長さ {{copy:stateLength}} が表示されます。文字を追加するとカウントが変わります。
+「{{copy:stateSample}}」の初期の長さは {{copy:stateLength}} です。末尾で Enter を押すと長さが 1 増えます。`getText().length` は改行を含む UTF-16 コード単位の数を返します。
 
 小さな表示には数値などを返します。書式は `useIsActive`、履歴は専用フックを使えます。

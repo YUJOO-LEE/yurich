@@ -10,7 +10,7 @@ Liefert für die Lebensdauer der Komponente dieselbe Instanz.
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Erforderliche Liste der Erweiterungen. |
 | `initialValue?` | `string` | Einmalig gelesenes HTML. |
-| `readOnly?` | `boolean` | Sperrt Änderungen und reagiert auf neue Werte. (Standard `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Sperrt Änderungen und reagiert auf neue Werte. (Standard `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Empfängt das aktualisierte HTML. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Empfängt den aktualisierten Dokumentbaum. |
 | `sanitize?` | `boolean` | Filtert ausgegebenes HTML. (Standard `true`) |

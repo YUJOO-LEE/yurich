@@ -1,7 +1,6 @@
 import { ensureBlock, enclosingFormat, innermostBlock } from './blocks';
 import { endsBlock, isBlock, type Schema } from './schema';
-import { topLevelChild, unwrap } from './dom';
-import { wrapLooseContent } from './normalize';
+import { topLevelChild, unwrap, wrapLooseContent } from './dom';
 import { parseHTML } from './sanitize';
 import { collapseToEnd } from './selection';
 

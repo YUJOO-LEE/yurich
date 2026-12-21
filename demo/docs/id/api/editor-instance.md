@@ -12,6 +12,8 @@ Bernilai `true` jika penyuntingan aktif. Gunakan [useEditorState](/yurich/api/us
 
 Berikan `false` untuk memblokir pengetikan, penempelan, perintah, urungkan, dan ulangi. Teks tetap bisa dipilih dan disalin. Dokumen bisa dimuat dan riwayat tetap tersimpan.
 
+Jika Anda juga memberikan `readOnly` ke `useEditor`, mode yang ditetapkan dengan `setEditable()` tetap berlaku saat komponen dirender ulang hingga nilai `readOnly` berubah.
+
 {{example:set-editable}}
 
 {{member:el}}

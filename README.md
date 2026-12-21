@@ -186,7 +186,11 @@ editor.getText(); // 'The meeting is on Monday.'
 
 `saved?.collapsed` is true for a caret. A snapshot belongs to one editor and expires on document edits, replacement, undo or redo. Restoration also fails when the field is unmounted or an IME composition is in progress. The insertion and replacement methods require a selection or caret inside the editor and leave composition alone. Each edit is one undo step.
 
-Pass `readOnly: true` to `useEditor` or call `editor.setEditable(false)` to disable typing, pasting, commands, `change`, insertion, clearing, undo and redo. You can still load a document with `setHTML` or the optional `setMarkdown`. Use `useEditorState(editor, e => e.isEditable)` for toolbar controls.
+### Read-only mode
+
+Pass `readOnly` to `useEditor` when React state controls editing. To switch modes directly, call `editor.setEditable(false)` or `editor.setEditable(true)`. If you use both, re-rendering with the same `readOnly` value preserves the last `setEditable()` call. Changing `readOnly` sets the mode again.
+
+Read-only mode blocks typing, pasting, commands, `change`, insertion, clearing, undo and redo. You can still load a document with `setHTML` or the optional `setMarkdown`. Use `useEditorState(editor, e => e.isEditable)` for toolbar controls.
 
 ### Replacing the content
 

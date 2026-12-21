@@ -32,6 +32,12 @@ export default defineConfig({
     },
     rolldownOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
+      output: {
+        // Compact ESM whitespace while keeping pure annotations for library consumers.
+        minify: true,
+        // Omit the synthetic Symbol.toStringTag on CommonJS exports.
+        generatedCode: { symbols: false },
+      },
     },
   },
 })

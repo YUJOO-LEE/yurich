@@ -1,16 +1,19 @@
+import { parseHTMLDocument } from './html-parser';
 import { topLevelChild } from './dom';
 import { normalize } from './normalize';
-import { parseHTML, sanitizeFragment, sanitizeNodes } from './sanitize';
+import { historyFragment, parseHTML, sanitizeFragment, sanitizeNodes } from './sanitize';
 import type { Schema } from './schema';
-import { nodeToJSON } from './serialize';
-import type { DocumentJSON, NodeJSON } from './types';
+import { nodesToJSON, plainText } from './serialize';
+import type { NodeJSON } from './types';
 
 type BlockCache = { raw?: string; html?: string; json?: NodeJSON[] };
 
 export const createEditableDocument = (root: HTMLElement, onMutation: () => void) => {
   let cache = new WeakMap<Node, BlockCache>();
-  const dirty = new Set<Node>();
-  let rootChanged = false;
+  // null records a text-only edit that needs a history entry but no DOM repair.
+  const dirty = new Set<Node | null>();
+  let previousSelector: string | false = false;
+  let text: string | undefined;
 
   const eachBlock = (visit: (block: Element, entry: BlockCache) => void): void => {
     for (let block = root.firstElementChild; block; block = block.nextElementSibling) {
@@ -20,25 +23,21 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     }
   };
 
-  const markDirty = (node: Node): void => {
-    dirty.add(node);
-    cache.delete(node);
-  };
-
-  const collect = (records: MutationRecord[]): void => {
+  const collect = (records: MutationRecord[] = observer.takeRecords()): void => {
     for (const record of records) {
       if (record.target === root) {
-        if (record.type === 'attributes') continue;
+        if (record.type !== 'childList') continue;
         dirty.add(root);
-        rootChanged = true;
-        record.addedNodes.forEach(markDirty);
+        for (const node of record.addedNodes) {
+          dirty.add(node);
+          cache.delete(node);
+        }
         continue;
       }
       const block = topLevelChild(root, record.target);
       if (!block) continue;
       cache.delete(block);
-      // A nonempty text edit leaves the block structure intact.
-      dirty.add(!rootChanged && record.target.nodeValue ? record.target : block);
+      dirty.add(record.target.nodeValue ? null : block);
     }
   };
 
@@ -49,40 +48,44 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
 
   observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true });
 
-  const clearChanges = (checkRootNextTime = false): void => {
+  const finishChanges = (full?: boolean): void => {
+    const records = observer.takeRecords();
+    if (!full) collect(records);
     dirty.clear();
-    rootChanged = checkRootNextTime;
-  };
-
-  const replace = (source: string | DocumentFragment, schema: Schema, beforeReplace?: () => void): void => {
-    const fragment = typeof source === 'string' ? parseHTML(source, schema) : sanitizeFragment(source.childNodes, schema);
-    beforeReplace?.();
-    root.textContent = '';
-    root.appendChild(fragment);
+    text = undefined;
+    previousSelector = false;
   };
 
   return {
     root,
-    normalizeChanges(schema: Schema, full = false): boolean {
+    normalize(schema: Schema, full = false): boolean {
       if (!full) {
-        collect(observer.takeRecords());
+        collect();
         if (!dirty.size) return false;
       }
-      normalize(root, schema, full ? undefined : dirty, full || rootChanged);
-      const mutations = observer.takeRecords();
-      if (!full) collect(mutations);
-      clearChanges();
+      normalize(root, schema, dirty, full, previousSelector);
+      finishChanges(full);
       return true;
     },
-    invalidateCache(): void {
+    invalidate(selector: string | false): void {
       cache = new WeakMap();
-      rootChanged = true;
+      text = undefined;
+      previousSelector = selector || previousSelector;
     },
-    rawBlocks(): string[] {
+    blocks(): string[] {
       const blocks: string[] = [];
       // The HTML parser consumes the first newline after an opening pre tag.
       eachBlock((child, entry) => blocks.push(entry.raw ??= child.outerHTML.replace(/<pre\b[^>]*>\n/g, '$&\n')));
       return blocks;
+    },
+    getText(schema: Schema): string {
+      // Reading from an input handler must not split typing into separate undo steps.
+      if (!dirty.size) {
+        collect();
+        if (!dirty.size) return text ??= plainText(root, schema);
+        queueMicrotask(onMutation);
+      }
+      return plainText(root, schema);
     },
     getHTML(schema: Schema, sanitize: boolean): string {
       if (!sanitize) return root.innerHTML;
@@ -92,30 +95,49 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       });
       return html;
     },
-    getJSON(schema: Schema): DocumentJSON {
+    getJSON(schema: Schema): NodeJSON[] {
       const content: NodeJSON[] = [];
       eachBlock((child, entry) => {
-        for (const node of entry.json ??= nodeToJSON(child, schema)) content.push(node);
+        for (const node of entry.json ??= nodesToJSON([child], schema)) content.push(node);
       });
-      return { type: 'doc', content };
+      return content;
     },
-    replace,
-    replaceBlocks(previous: string[], next: string[], schema: Schema): void {
+    replace(source: string | DocumentFragment, schema: Schema, beforeReplace?: () => void): void {
+      const fragment = typeof source === 'string' ? parseHTML(source, schema) : sanitizeFragment(source.childNodes, schema);
+      beforeReplace?.();
+      previousSelector = false;
+      root.textContent = '';
+      root.appendChild(fragment);
+    },
+    restore(previous: string[], next: string[], schema: Schema, selector: string): boolean {
       let start = 0;
-      while (start < previous.length && previous[start] === next[start]) start++;
       let oldEnd = previous.length;
       let newEnd = next.length;
-      while (oldEnd > start && newEnd > start && previous[oldEnd - 1] === next[newEnd - 1]) {
-        oldEnd--;
-        newEnd--;
+      // Unedited neighbors may still contain marks disabled since the last restore.
+      if (!previousSelector) {
+        while (start < previous.length && previous[start] === next[start]) start++;
+        while (oldEnd > start && newEnd > start && previous[oldEnd - 1] === next[newEnd - 1]) {
+          oldEnd--;
+          newEnd--;
+        }
       }
 
-      const fragment = parseHTML(next.slice(start, newEnd).join(''), schema);
-      for (let i = oldEnd - 1; i >= start; i--) root.children[i].remove();
+      const body = parseHTMLDocument(next.slice(start, newEnd).join('')).body;
+      const fragment = historyFragment(body, schema, selector);
+      // Unwrapping a disabled mark can leave adjacent text nodes that serialize as one.
+      fragment.normalize();
+      // A blur handler may read or replace the entire document. Run it before the first removal.
+      const active = document.activeElement;
+      if (active !== root && root.contains(active)) {
+        root.focus();
+        if (!root.contains(active)) return false;
+      }
+      while (oldEnd > start) root.children[--oldEnd].remove();
       root.insertBefore(fragment, root.children.item(start));
 
-      collect(observer.takeRecords());
-      clearChanges(true);
+      // Removing a focused node can trigger edits in a surviving block.
+      finishChanges();
+      return true;
     },
   };
 };

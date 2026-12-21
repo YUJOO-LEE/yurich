@@ -1,8 +1,8 @@
-import { readChildren } from './dom';
+import { isList, readChildren, renameElement, unwrap, wrapLooseContent } from './dom';
 import { parseHTMLDocument } from './html-parser';
 import { sanitizeStyle } from './html-policy';
-import type { Schema } from './schema';
-import type { BlockSpec, MarkSpec } from './types';
+import { isBlock, type Schema } from './schema';
+import type { MarkSpec } from './types';
 
 // Tags that start a new line in HTML. Outside the schema they still mark where a line ends.
 const HTML_BLOCK_SELECTOR =
@@ -10,7 +10,7 @@ const HTML_BLOCK_SELECTOR =
   'header,hr,li,main,nav,ol,p,pre,section,summary,table,tbody,td,tfoot,th,thead,tr,ul';
 
 let outputDocument: Document | undefined;
-const getOutputDocument = (): Document => outputDocument ??= document.implementation.createHTMLDocument('');
+export const getOutputDocument = (): Document => outputDocument ??= document.createElement('template').content.ownerDocument;
 
 export const sanitizedElement = (
   doc: Document, source: Element, tag: string, schema: Schema, mark?: MarkSpec,
@@ -25,19 +25,17 @@ export const sanitizedElement = (
   return el;
 };
 
-// Unknown block containers keep a paragraph only around inline content.
-export const shouldUnwrap = (node: Element, mark?: MarkSpec, block?: BlockSpec): boolean =>
-  !mark && ((!block && !node.matches(HTML_BLOCK_SELECTOR)) ||
-    ((!block || block.tag === 'p') && !!node.firstElementChild && !!node.querySelector(HTML_BLOCK_SELECTOR)));
-
-const cleanChildren = (doc: Document, parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema): void => {
+const cleanChildren = (
+  doc: Document, parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, point?: { node: Text },
+): void => {
   for (const node of nodes) {
     if (node instanceof HTMLFormElement) {
-      cleanChildren(doc, parent, readChildren(node), schema);
+      cleanChildren(doc, parent, readChildren(node), schema, point);
       continue;
     }
     if (node instanceof Text) {
-      parent.appendChild(doc.createTextNode(node.data));
+      const text = parent.appendChild(doc.createTextNode(node.data));
+      if (point?.node === node) point.node = text;
       continue;
     }
     if (!(node instanceof Element) || schema.isDroppedTag(node.localName)) continue;
@@ -48,15 +46,18 @@ const cleanChildren = (doc: Document, parent: Element | DocumentFragment, nodes:
     }
 
     const mark = schema.marks.get(tag);
-    const block = schema.blocks.get(tag);
-    if (shouldUnwrap(node, mark, block)) {
-      cleanChildren(doc, parent, node.childNodes, schema);
+    const spec = mark ?? schema.blocks.get(tag);
+    const name = spec?.tag ?? 'p';
+    // Unknown block containers keep a paragraph only around inline content.
+    if ((!spec && !node.matches(HTML_BLOCK_SELECTOR)) ||
+        (name === 'p' && !mark && node.querySelector(HTML_BLOCK_SELECTOR))) {
+      cleanChildren(doc, parent, node.childNodes, schema, point);
       continue;
     }
 
-    const spec = mark ?? block;
-    const el = sanitizedElement(doc, node, spec?.tag ?? 'p', schema, mark);
-    cleanChildren(doc, el, node.childNodes, schema);
+    // Mapping a history boundary only needs the structure. Don't call attribute rules twice.
+    const el = point ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
+    cleanChildren(doc, el, node.childNodes, schema, point);
     if (spec || el.firstChild) parent.appendChild(el);
   }
 };
@@ -68,12 +69,31 @@ export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => 
   return container.innerHTML;
 };
 
-export const sanitizeFragment = (nodes: Iterable<Node>, schema: Schema): DocumentFragment => {
+export const sanitizeFragment = (nodes: Iterable<Node>, schema: Schema, point?: { node: Text }): DocumentFragment => {
   const doc = getOutputDocument();
   const fragment = doc.createDocumentFragment();
-  cleanChildren(doc, fragment, nodes, schema);
+  cleanChildren(doc, fragment, nodes, schema, point);
   return fragment;
 };
 
 export const parseHTML = (html: string, schema: Schema): DocumentFragment =>
   sanitizeFragment(html ? parseHTMLDocument(html).body.childNodes : [], schema);
+
+// Visit only blocks from the recorded schema. Parents come first so a list item
+// whose list was removed becomes a paragraph even if another list type still uses li.
+export const adaptBlocks = (body: HTMLElement, schema: Schema, selector: string): void => {
+  for (const child of body.querySelectorAll(selector)) {
+    if (isBlock(child, schema) && (child.localName !== 'li' || isList(child.parentNode))) continue;
+    if (child.querySelector(selector)) unwrap(child);
+    else renameElement(child, 'p');
+  }
+};
+
+export const historyFragment = (
+  body: HTMLElement, schema: Schema, selector: string, point?: { node: Text },
+): DocumentFragment => {
+  if (schema.blockSelector !== selector) adaptBlocks(body, schema, selector);
+  const fragment = sanitizeFragment(body.childNodes, schema, point);
+  wrapLooseContent(fragment, schema, point?.node);
+  return fragment;
+};

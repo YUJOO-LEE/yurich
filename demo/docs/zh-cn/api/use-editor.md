@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `extensions` | `Extension[]` | 必填的扩展列表。 |
 | `initialValue?` | `string` | 仅初始化时读取的 HTML。 |
-| `readOnly?` | `boolean` | 禁用编辑，后续更改也会生效。 (默认值 `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | 禁用编辑，后续更改也会生效。 (默认值 `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | 接收更新后的 HTML。 |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | 接收更新后的文档树。 |
 | `sanitize?` | `boolean` | 过滤输出的 HTML。 (默认值 `true`) |

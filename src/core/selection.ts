@@ -1,12 +1,14 @@
-import { shouldUnwrap } from './sanitize';
-import { unwrap } from './dom';
-import type { Schema } from './schema';
 import { parseHTMLDocument } from './html-parser';
+import { historyFragment } from './sanitize';
+import type { Schema } from './schema';
 
 /** DOM boundary in the recorded document, including element offsets beside a line break. */
 type Position = [path: number[], offset: number];
 
 export type SelectionPath = [anchor: Position, focus: Position];
+
+export const isBackward = (sel: Selection, range: Range): boolean =>
+  !range.collapsed && sel.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset;
 
 export const getRange = (root: Node, sel = getSelection()): Range | null => {
   if (sel?.rangeCount !== 1) return null;
@@ -51,7 +53,7 @@ export const collapseToEnd = (node: Node, beforeBreak = false): void => {
   else sel?.collapse(last.parentNode, childIndex(last) + (beforeBreak ? 0 : 1));
 };
 
-const toPosition = (root: HTMLElement, node: Node, offset: number): Position => {
+const toPosition = (root: Node, node: Node, offset: number): Position => {
   const path: number[] = [];
   for (let current = node; current !== root; current = current.parentNode!) {
     path.push(childIndex(current));
@@ -70,15 +72,16 @@ const fromPosition = (root: Node, [path, offset]: Position): [Node, number] => {
 };
 
 // Track element boundaries with a temporary node as disabled marks are unwrapped.
-const remap = (html: string, position: Position, schema: Schema): Position => {
+const remap = (html: string, position: Position, schema: Schema, selector: string): Position => {
   const body = parseHTMLDocument(html).body;
   const [node, offset] = fromPosition(body, position);
-  const marker = node instanceof Text ? null : node.insertBefore(new Text(), node.childNodes.item(offset));
-  for (const el of body.querySelectorAll(':not(br)')) {
-    const tag = el.localName;
-    if (shouldUnwrap(el, schema.marks.get(tag), schema.blocks.get(tag))) unwrap(el);
-  }
-  return marker ? toPosition(body, marker.parentNode!, childIndex(marker)) : toPosition(body, node, offset);
+  const marker = { node: node instanceof Text ? node : node.insertBefore(new Text(), node.childNodes.item(offset)) };
+  const fragment = historyFragment(body, schema, selector, marker);
+  if (!fragment.contains(marker.node)) return position;
+  const point = new Range();
+  point.setStart(marker.node, node instanceof Text ? offset : 0);
+  fragment.normalize();
+  return toPosition(fragment, point.startContainer, point.startOffset);
 };
 
 export const saveSelection = (root: HTMLElement): SelectionPath | null => {
@@ -86,16 +89,18 @@ export const saveSelection = (root: HTMLElement): SelectionPath | null => {
   if (!sel || !getRange(root, sel)) return null;
   const { anchorNode, focusNode, focusOffset } = sel;
   const anchor = toPosition(root, anchorNode!, sel.anchorOffset);
-  if (sel.isCollapsed) return [anchor, anchor];
-  return [anchor, anchorNode === focusNode ? [anchor[0], focusOffset] : toPosition(root, focusNode!, focusOffset)];
+  return [anchor, sel.isCollapsed ? anchor :
+    anchorNode === focusNode ? [anchor[0], focusOffset] : toPosition(root, focusNode!, focusOffset)];
 };
 
-export const restoreSelection = (root: HTMLElement, path: SelectionPath | null, schema: Schema, originalHTML?: string): void => {
+export const restoreSelection = (
+  root: HTMLElement, path: SelectionPath | null, schema: Schema, originalHTML?: string, selector?: string,
+): void => {
   const sel = getSelection();
   if (!sel || !root.isConnected) return;
   if (!path) return collapseToEnd(root);
-  const resolve = (pos: Position) => fromPosition(root, originalHTML ? remap(originalHTML, pos, schema) : pos);
+  const resolve = (pos: Position) =>
+    fromPosition(root, originalHTML ? remap(originalHTML, pos, schema, selector!) : pos);
   const anchor = resolve(path[0]);
-  const focus = path[1] === path[0] ? anchor : resolve(path[1]);
-  setSelection(sel, ...anchor, ...focus);
+  setSelection(sel, ...anchor, ...(path[1] === path[0] ? anchor : resolve(path[1])));
 };

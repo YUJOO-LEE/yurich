@@ -12,6 +12,8 @@
 
 传入 `false` 后会禁用输入、粘贴、命令、撤销和重做。仍可选择、复制和加载文档，历史记录也会保留。
 
+如果还向 `useEditor` 传入了 `readOnly`，只要它的值不变，重新渲染就会保留 `setEditable()` 设置的模式。更改 `readOnly` 后，新值会生效。
+
 {{example:set-editable}}
 
 {{member:el}}

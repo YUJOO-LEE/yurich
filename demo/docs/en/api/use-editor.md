@@ -13,7 +13,7 @@ Returns the same editor instance for the lifetime of the component.
 | --- | --- | --- |
 | `extensions` | `Extension[]` | Required list of extensions. |
 | `initialValue?` | `string` | HTML read once at initialization. |
-| `readOnly?` | `boolean` | Disables editing and responds to changes. (Default `false`) |
+| [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Disables editing and responds to changes. (Default `false`) |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Receives the updated HTML. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Receives the updated document tree. |
 | `sanitize?` | `boolean` | Filters HTML on output. (Default `true`) |
@@ -24,9 +24,10 @@ Returns the same editor instance for the lifetime of the component.
 ```ts
 import { Bold, useEditor } from 'yurich';
 
-export function useArticleEditor() {
+export function useArticleEditor(readOnly = false) {
   return useEditor({
     extensions: [Bold],
+    readOnly,
     initialValue: {{html:intro}},
   });
 }

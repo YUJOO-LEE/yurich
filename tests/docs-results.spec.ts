@@ -1155,6 +1155,9 @@ test('the React state example counts the initial document before focus and after
   await expect(preview.locator('.workspace-instructions')).toContainText('글자 수 3');
   await editor.fill('테스트용');
   await expect(count).toHaveText('글자 수 4');
+  await editor.selectText();
+  await pasteInto(editor, { html: '<p>가<br>나</p><p>다</p>' });
+  await expect(count).toHaveText('글자 수 5');
 });
 
 test('feature guide links keep their language in the browser and published Markdown', async ({ page, request }) => {

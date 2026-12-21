@@ -1,41 +1,7 @@
 import type { Schema } from './schema';
-import { isBlock } from './schema';
-import { isList, sameAttributes, unwrap } from './dom';
-import { getRange, keepTextSelection, setSelection } from './selection';
-import { sanitizedElement } from './sanitize';
-
-export const wrapLooseContent = (parent: Node, schema: Schema): HTMLElement[] => {
-  const created: HTMLElement[] = [];
-  let hasBlock = false;
-  const run: ChildNode[] = [];
-  const flush = (): void => {
-    if (run.length === 0) return;
-    const hasContent = run.some(node => node instanceof Element || node.textContent?.trim());
-    // Whitespace between blocks is source formatting; whitespace on its own is what the user typed
-    if (hasContent || !hasBlock) {
-      const p = (parent.ownerDocument ?? document).createElement('p');
-      parent.insertBefore(p, run[0]);
-      p.append(...run);
-      created.push(p);
-    } else {
-      for (const node of run) node.remove();
-    }
-    run.length = 0;
-  };
-
-  for (let child = parent.firstChild; child;) {
-    const next = child.nextSibling;
-    if (isBlock(child, schema)) {
-      hasBlock = true;
-      flush();
-    } else if (child instanceof Element || child instanceof Text) run.push(child);
-    else child.remove();
-    child = next;
-  }
-  flush();
-
-  return created;
-};
+import { isList, sameAttributes, unwrap, wrapLooseContent } from './dom';
+import { getRange, isBackward, keepTextSelection, setSelection } from './selection';
+import { adaptBlocks, sanitizedElement } from './sanitize';
 
 const mergeFollowing = (el: Element, caret?: Range | null): void => {
   let next = el.nextSibling;
@@ -79,7 +45,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     const mark = schema.marks.get(tag);
     const spec = mark ?? schema.blocks.get(tag);
     if (!spec) {
-      unwrap(el);
+      keepTextSelection(() => unwrap(el));
       continue;
     }
 
@@ -103,12 +69,16 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
   const sel = getSelection();
   const normalizeText = (candidates: Element[] = []) => {
     const range = getRange(top, sel);
+    const backward = range && isBackward(sel!, range);
     top.normalize();
     // Remove empty children before merging the outer marks and their inner runs.
     for (let i = candidates.length - 1; i >= 0; i--) {
       if (!candidates[i].firstChild) candidates[i].remove();
     }
-    if (range && sel) setSelection(sel, range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+    if (range) {
+      if (backward) setSelection(sel!, range.endContainer, range.endOffset, range.startContainer, range.startOffset);
+      else setSelection(sel!, range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+    }
   };
   normalizeText(marks);
 
@@ -125,10 +95,18 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
   }
 };
 
-export const normalize = (root: HTMLElement, schema: Schema, dirty?: Iterable<Node>, rootChanged = true): void => {
+export const normalize = (
+  root: HTMLElement, schema: Schema, dirty: Set<Node | null>, full: boolean, previousSelector: string | false,
+): void => {
+  full ||= !!previousSelector;
+  dirty.delete(null);
+  if (!full && !dirty.size) return;
+
   keepTextSelection(() => {
+    if (previousSelector) adaptBlocks(root, schema, previousSelector);
+    let rootChanged = full || dirty.has(root);
     const wrapped = rootChanged ? wrapLooseContent(root, schema) : [];
-    const blocks = dirty ? [...wrapped, ...dirty] : Array.from(root.children);
+    const blocks = full ? Array.from(root.children) : [...wrapped, ...dirty];
 
     for (const block of blocks) {
       if (!(block instanceof Element) || block.parentNode !== root) continue;

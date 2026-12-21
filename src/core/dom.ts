@@ -1,3 +1,39 @@
+import { isBlock, type Schema } from './schema';
+
+export const wrapLooseContent = (parent: Node, schema: Schema, marker?: Node): HTMLElement[] => {
+  const created: HTMLElement[] = [];
+  let hasBlock = false;
+  const run: ChildNode[] = [];
+  const flush = (): void => {
+    if (run.length === 0) return;
+    const hasContent = run.some(node => node instanceof Element || node.textContent?.trim());
+    // Whitespace between blocks is source formatting; whitespace on its own is what the user typed
+    if (hasContent || !hasBlock) {
+      const p = (parent.ownerDocument ?? document).createElement('p');
+      parent.insertBefore(p, run[0]);
+      p.append(...run);
+      created.push(p);
+    } else {
+      // Keep the temporary selection boundary until text nodes have been merged.
+      for (const node of run) if (node !== marker) node.remove();
+    }
+    run.length = 0;
+  };
+
+  for (let child = parent.firstChild; child;) {
+    const next = child.nextSibling;
+    if (isBlock(child, schema)) {
+      hasBlock = true;
+      flush();
+    } else if (child instanceof Element || child instanceof Text) run.push(child);
+    else child.remove();
+    child = next;
+  }
+  flush();
+
+  return created;
+};
+
 export const renameElement = (el: Element, tag: string): HTMLElement => {
   const renamed = el.ownerDocument.createElement(tag);
   for (const { name, value } of el.attributes) renamed.setAttribute(name, value);
@@ -13,7 +49,7 @@ export const unwrap = (el: Element): void => {
 export const readChildren = (element: Element): NodeListOf<ChildNode> => {
   if (!(element instanceof HTMLFormElement)) return element.childNodes;
   // Named controls can shadow DOM properties on a form.
-  const range = document.createRange();
+  const range = new Range();
   range.selectNodeContents(element);
   return range.cloneContents().childNodes;
 };
