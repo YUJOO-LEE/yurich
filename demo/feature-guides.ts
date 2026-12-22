@@ -245,7 +245,7 @@ export function CountedEditor() {
     extensions: [],
     initialValue: {{html:stateSample}},
   });
-  const length = useEditorState(editor, e => e.getText().length);
+  const length = useEditorState(editor, e => e.getCharacterCount());
 
   return (
     <EditorProvider editor={editor}>

@@ -1,3 +1,4 @@
+import { enclosingFormat } from './blocks';
 import type { Schema } from './schema';
 import { isList, sameAttributes, unwrap, wrapLooseContent } from './dom';
 import { getRange, isBackward, keepTextSelection, setSelection } from './selection';
@@ -6,10 +7,7 @@ import { adaptBlocks, sanitizedElement } from './sanitize';
 const mergeFollowing = (el: Element, caret?: Range | null): void => {
   let next = el.nextSibling;
   while (next instanceof Element && next.localName === el.localName && (isList(el) || sameAttributes(el, next))) {
-    if (caret?.startContainer.childNodes[caret.startOffset] === next) {
-      // Moving the end before the start collapses the caret at the join.
-      caret.setEnd(el, el.childNodes.length);
-    }
+    if (caret?.startContainer.childNodes[caret.startOffset] === next) caret.setEnd(el, el.childNodes.length);
     el.append(...next.childNodes);
     next.remove();
     next = el.nextSibling;
@@ -17,7 +15,7 @@ const mergeFollowing = (el: Element, caret?: Range | null): void => {
 };
 
 const normalizeList = (list: HTMLElement): void => {
-  for (const child of Array.from(list.childNodes)) {
+  for (const child of [...list.childNodes]) {
     if (child.nodeName === 'LI') continue;
     if (child instanceof Text && !child.data.trim()) {
       child.remove();
@@ -58,16 +56,15 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     if (el === top) top = current;
     if (isList(current)) lists.push(current);
 
-    if (mark) {
-      const outer = current.parentElement?.closest(spec.tag);
-      if (outer && outer !== root && root.contains(outer)) keepTextSelection(() => unwrap(current));
-      else if (current !== top) marks.push(current);
+    if (mark && current !== top) {
+      if (enclosingFormat(current.parentElement!, root, spec.tag)) keepTextSelection(() => unwrap(current));
+      else marks.push(current);
     }
   }
 
   // WebKit tracks text merges in a live range, but its visible selection can lag behind.
   const sel = getSelection();
-  const normalizeText = (candidates: Element[] = []) => {
+  const normalizeText = (candidates: Element[]) => {
     const range = getRange(top, sel);
     const backward = range && isBackward(sel!, range);
     top.normalize();
@@ -87,7 +84,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     keepTextSelection(() => {
       for (const el of marks) mergeFollowing(el, range?.collapsed ? range : null);
     });
-    normalizeText();
+    normalizeText([]);
   }
 
   for (const list of lists) {
@@ -106,7 +103,7 @@ export const normalize = (
     if (previousSelector) adaptBlocks(root, schema, previousSelector);
     let rootChanged = full || dirty.has(root);
     const wrapped = rootChanged ? wrapLooseContent(root, schema) : [];
-    const blocks = full ? Array.from(root.children) : [...wrapped, ...dirty];
+    const blocks = full ? [...root.children] : [...wrapped, ...dirty];
 
     for (const block of blocks) {
       if (!(block instanceof Element) || block.parentNode !== root) continue;

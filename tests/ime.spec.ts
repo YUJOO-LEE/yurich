@@ -217,3 +217,32 @@ test('Korean composition can add underline and turn off strikethrough in one und
   await redoKey(page);
   await expectHTML(page, edited);
 });
+
+test('bold waits for composition to finish and undo restores the complete shortcut', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await select(page, 'Hello World');
+  await page.keyboard.type('**');
+  await cdp.send('Input.imeSetComposition', { text: '한**', selectionStart: 3, selectionEnd: 3 });
+  await expect(page.locator('.editor-a')).toHaveText('**한**');
+  await cdp.send('Input.insertText', { text: '한글**' });
+  expect(await getHTML(page)).toBe('<p><strong>한글</strong></p>');
+  await undoKey(page);
+  expect(await getHTML(page)).toBe('<p>**한글**</p>');
+});
+
+test('a composition is counted at commit and never leaves a partial over-limit word', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setOptions({ maxLength: 2 });
+    a.setHTML('<p>👍🏽</p>', { history: false });
+  });
+  await caret(page, '👍🏽');
+  await compose(cdp, ['ㅎ', '하'], '한');
+  expect(await getHTML(page)).toBe('<p>👍🏽한</p>');
+  await compose(cdp, ['ㄱ', '그'], '글');
+  expect(await getHTML(page)).toBe('<p>👍🏽한</p>');
+  expect(await page.evaluate(() => window.harness.editors.a.getCharacterCount())).toBe(2);
+  await undoKey(page);
+  expect(await getHTML(page)).toBe('<p>👍🏽</p>');
+});

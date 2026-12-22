@@ -30,6 +30,18 @@
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` と `maxLength` の数え方は同じです。`👍🏽`、`👨‍👩‍👧‍👦`、改行はそれぞれ 1 文字です。
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+`Intl.Segmenter` の単語区間のうち、文字または数字を含むものを数えます。
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 文字がなければ `true` です。空行は空とみなし、スペースは文字として数えます。

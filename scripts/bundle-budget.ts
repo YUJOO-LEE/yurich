@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import type { Plugin } from 'vite';
 
-const coreBudgets = { 'index.mjs': 12_800, 'index.cjs': 11_500 };
+const coreBudget = 14_000;
 const markdownModule = /[/\\](?:node_modules[/\\]marked(?:[/\\]|$)|src[/\\]markdown(?:\.ts$|[/\\]))/;
 
 export const bundleBudget = (): Plugin => ({
@@ -30,8 +30,7 @@ export const bundleBudget = (): Plugin => ({
     };
     visit(entry);
 
-    const budget = coreBudgets[entry];
-    if (gzipBytes > budget) this.error(`${entry} is ${gzipBytes} bytes gzip, above its ${budget} byte budget.`);
-    this.info(`${entry}: ${gzipBytes}/${budget} bytes gzip including reachable chunks.`);
+    if (gzipBytes > coreBudget) this.error(`${entry} is ${gzipBytes} bytes gzip, above its ${coreBudget} byte budget.`);
+    this.info(`${entry}: ${gzipBytes}/${coreBudget} bytes gzip including reachable chunks.`);
   },
 });

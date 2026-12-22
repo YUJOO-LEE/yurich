@@ -30,6 +30,18 @@ HTML डालने से पहले पेस्ट वाला स्क�
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` और `maxLength` की गिनती एक जैसी है। `👍🏽`, `👨‍👩‍👧‍👦` और नई पंक्ति में से हर एक को एक वर्ण गिना जाता है।
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+`Intl.Segmenter` से मिले उन शब्द खंडों को गिनता है जिनमें अक्षर या अंक हैं।
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 दस्तावेज़ में टेक्स्ट न हो तो `true` लौटाता है। खाली लाइनें नहीं गिनी जातीं। स्पेस को टेक्स्ट माना जाता है।

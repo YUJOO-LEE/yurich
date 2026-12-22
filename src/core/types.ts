@@ -50,6 +50,12 @@ export type EditorOptions = {
   extensions: Extension[];
   initialValue?: string;
   readOnly?: boolean;
+  /** Convert typed formatting shortcuts for registered extensions. Defaults to true. */
+  inputRules?: boolean;
+  /** Link typed and pasted URLs when Link is registered. Defaults to true. */
+  autoLink?: boolean;
+  /** Maximum grapheme count for edits. Document loading preserves the source. */
+  maxLength?: number;
   onChange?: (html: string) => void;
   onChangeJSON?: (json: DocumentJSON) => void;
   sanitize?: boolean;
@@ -101,6 +107,8 @@ export type EditorInstance = {
   /** Replaces a non-collapsed selection with plain text. */
   replaceSelection: (text: string) => void;
   getText: () => string;
+  getCharacterCount: () => number;
+  getWordCount: () => number;
   isEmpty: () => boolean;
   clearContent: () => void;
   getHTML: () => string;

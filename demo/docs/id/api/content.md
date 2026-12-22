@@ -30,6 +30,18 @@ Membaca teks biasa dengan baris baru antarblok dan pada `<br>`.
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` dan `maxLength` memakai hitungan yang sama. `👍🏽`, `👨‍👩‍👧‍👦`, dan baris baru masing-masing dihitung satu karakter.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+Menghitung segmen kata dari `Intl.Segmenter` yang berisi huruf atau angka.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 Bernilai `true` jika tidak ada teks. Baris kosong tidak dihitung, tetapi spasi dihitung.

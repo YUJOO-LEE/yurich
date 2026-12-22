@@ -54,6 +54,30 @@ editor.setHTML('<p>A</p><p>B<br>C</p>');
 editor.getText(); // "A\nB\nC"
 ```
 
+## getCharacterCount() {#get-character-count}
+
+`editor.getCharacterCount(): number`
+
+`getCharacterCount()` and `maxLength` count the same graphemes. `👍🏽`, `👨‍👩‍👧‍👦` and a line break each count as one.
+
+<!-- example:get-character-count -->
+```ts
+editor.setHTML('<p>👍🏽</p><p>👨‍👩‍👧‍👦</p>');
+editor.getCharacterCount(); // 3
+```
+
+## getWordCount() {#get-word-count}
+
+`editor.getWordCount(): number`
+
+Counts word segments from `Intl.Segmenter` that contain letters or numbers.
+
+<!-- example:get-word-count -->
+```ts
+editor.setHTML('<p>Yurich 42!</p>');
+editor.getWordCount(); // 2
+```
+
 ## isEmpty() {#is-empty}
 
 `editor.isEmpty(): boolean`

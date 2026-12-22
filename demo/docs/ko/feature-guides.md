@@ -2,7 +2,7 @@
 
 `yurich`에서 `Bold`를 가져와 `extensions` 배열에 넣으세요. 툴바 버튼은 `toggleBold`를 실행하고 `useIsActive`로 굵게 상태를 확인합니다.
 
-예제 문장 중 “Yurich”를 선택하고 **{{copy:bold}}**를 누르세요. `getHTML()` 결과는 `{{copy:boldResult}}`입니다. 같은 선택에서 한 번 더 누르면 굵기가 해제됩니다.
+예제 문장 중 “Yurich”를 선택하고 **{{copy:bold}}**를 누르세요. `getHTML()` 결과는 `{{copy:boldResult}}`입니다. 같은 선택에서 한 번 더 누르면 굵기가 해제됩니다. `**Yurich**`를 직접 입력하면 별표가 사라지고 `Yurich`만 굵어집니다. 바로 실행 취소하면 별표가 돌아옵니다.
 
 커서만 둔 상태에서 `Mod+B`를 누르고 입력하면 새 글자가 굵게 표시됩니다. 한 번 더 누르면 일반 굵기로 계속 입력할 수 있습니다. 선택 영역 일부만 굵다면 명령을 실행했을 때 전체가 굵어집니다.
 
@@ -44,13 +44,13 @@
 
 “{{copy:demoLink}}”를 선택하고 **{{copy:addLink}}**를 눌러 `https://example.com`을 입력하세요. 결과에 `{{copy:linkResult}}`가 생깁니다. 링크 안에 커서를 두거나 링크 텍스트를 선택하고 **{{copy:removeLink}}**를 눌러 해제할 수 있습니다.
 
-URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있을 때 링크를 추가하면 URL 자체가 표시되는 텍스트로 삽입됩니다. 링크 안에 커서를 두고 `removeLink`를 실행하면 링크 전체가 해제됩니다.
+URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있을 때 링크를 추가하면 URL 자체가 표시되는 텍스트로 삽입됩니다. 링크 안에 커서를 두고 `removeLink`를 실행하면 링크 전체가 해제됩니다. `Link`를 등록하면 URL 뒤에 공백이나 Enter를 입력하거나 URL을 붙여넣을 때 자동으로 링크를 겁니다. 텍스트를 선택한 채 URL을 붙여넣으면 해당 문구에 링크를 겁니다.
 
 # 제목 {#heading}
 
 `Heading`을 등록하고 `setHeading`의 두 번째 인수로 1부터 6까지의 숫자를 전달하세요. `useIsActive(editor, 'setHeading', 2)`를 쓰면 H2가 적용됐는지 확인할 수 있습니다.
 
-첫 문단 “{{copy:headingSample}}”에 커서를 놓고 **{{copy:headingTwo}}**를 누르세요. `{{copy:headingResult}}`가 됩니다. **{{copy:paragraph}}**를 누르면 문단으로 돌아갑니다.
+첫 문단 “{{copy:headingSample}}”에 커서를 놓고 **{{copy:headingTwo}}**를 누르세요. `{{copy:headingResult}}`가 됩니다. **{{copy:paragraph}}** 버튼을 누르면 문단으로 돌아갑니다. 문단 맨 앞에 `#` 또는 `##`를 입력하고 스페이스를 누르면 각각 1단계 또는 2단계 제목이 됩니다.
 
 선택 영역이 여러 블록에 걸치면 각 블록에 제목이 적용됩니다. `removeHeading`은 선택 블록을 문단으로 바꿉니다. 목록 항목에 제목을 적용하면 그 항목은 목록에서 빠집니다.
 
@@ -58,7 +58,7 @@ URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있
 
 순서가 중요한 단계에는 `OrderedList`를 등록하고 `toggleOrderedList`를 사용하세요. 기존 문단을 번호 목록으로 바꿀 수 있습니다.
 
-두 문단을 모두 선택하고 **{{copy:ordered}}**를 누르세요. 두 `<li>`가 있는 `<ol>`이 생성됩니다. 목록을 선택해 한 번 더 누르면 다시 일반 문단이 됩니다.
+두 문단을 모두 선택하고 **{{copy:ordered}}**를 누르세요. 두 `<li>`가 있는 `<ol>`이 생성됩니다. 목록을 선택해 한 번 더 누르면 다시 일반 문단이 됩니다. 문단 맨 앞에 `1.`을 입력하고 스페이스를 누르면 번호 목록이 시작됩니다.
 
 한 항목에 커서가 있으면 그 항목에 적용됩니다. 목록 중간 항목만 해제하거나 목록 유형을 바꾸면 주변 목록이 나뉠 수 있습니다.
 
@@ -66,7 +66,7 @@ URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있
 
 순서가 상관없는 항목에는 `UnorderedList`를 등록하고 버튼에 `toggleUnorderedList`를 연결하세요.
 
-“{{copy:unorderedFirst}}”와 “{{copy:unorderedSecond}}” 두 문단을 선택하고 **{{copy:unordered}}**를 누르세요. 두 `<li>`가 있는 `<ul>`이 생성됩니다.
+“{{copy:unorderedFirst}}”와 “{{copy:unorderedSecond}}” 두 문단을 선택하고 **{{copy:unordered}}**를 누르세요. 두 `<li>`가 있는 `<ul>`이 생성됩니다. 문단 맨 앞에 `-`를 입력하고 스페이스를 누르면 글머리 목록이 시작됩니다.
 
 `OrderedList`도 함께 등록하면 선택한 항목을 두 목록 유형 사이에서 바꿀 수 있습니다. 목록 일부를 선택했다면 선택한 항목만 바뀝니다.
 
@@ -74,7 +74,7 @@ URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있
 
 독립된 인용문을 만들려면 `Blockquote`를 등록하고 `toggleBlockquote`를 호출하세요.
 
-예제 문단에 커서를 놓고 **{{copy:quote}}**를 누르면 `{{copy:quoteResult}}`가 됩니다. 다시 누르면 문단으로 돌아갑니다.
+예제 문단에 커서를 놓고 **{{copy:quote}}**를 누르면 `{{copy:quoteResult}}`가 됩니다. 다시 누르면 문단으로 돌아갑니다. 문단 맨 앞에 `>`를 입력하고 스페이스를 누르면 인용 블록이 됩니다.
 
 인용문 디자인은 에디터와 결과를 렌더링하는 쪽에서 CSS로 정합니다. 목록 항목을 인용문으로 바꾸면 목록에서 빠집니다.
 
@@ -131,6 +131,6 @@ URL은 `http://`, `https://`, `mailto:`로 시작해야 합니다. 커서만 있
 
 에디터 상태로부터 계산한 값을 UI에 표시하려면 `useEditorState`를 사용하세요. selector에서 값을 읽어야 해당 컴포넌트가 변경을 구독합니다.
 
-“{{copy:stateSample}}” 아래에 “{{copy:length}} {{copy:stateLength}}”이 표시됩니다. 문장 끝에서 Enter를 누르면 길이가 1 늘어납니다. `getText().length`는 줄바꿈을 포함해 UTF-16 코드 단위로 길이를 셉니다.
+“{{copy:stateSample}}” 아래에 “{{copy:length}} {{copy:stateLength}}”이 표시됩니다. 문장 끝에서 Enter를 누르면 길이가 1 늘어납니다. `getCharacterCount()`와 `maxLength`는 같은 기준으로 셉니다. `👍🏽`, `👨‍👩‍👧‍👦`, 줄바꿈은 각각 1자입니다.
 
 간단한 상태는 문자열이나 숫자 같은 원시값으로 반환하세요. 서식과 이력 상태에는 `useIsActive`, `useCanUndo`, `useCanRedo`를 쓸 수 있습니다. `EditorProvider` 내부 컨트롤에서 인스턴스를 꺼내려면 `useEditorContext`를 사용하세요.

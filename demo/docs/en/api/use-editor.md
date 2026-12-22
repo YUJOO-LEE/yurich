@@ -14,6 +14,9 @@ Returns the same editor instance for the lifetime of the component.
 | `extensions` | `Extension[]` | Required list of extensions. |
 | `initialValue?` | `string` | HTML read once at initialization. |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Disables editing and responds to changes. (Default `false`) |
+| `inputRules?` | `boolean` | Enables typing shortcuts for registered extensions. `inputRules: false` keeps manual commands available. (Default `true`) |
+| `autoLink?` | `boolean` | With `Link`, press Space or Enter after a URL, or paste it, to create a link. Paste a URL over a selection to link the selected text. (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | Maximum characters per document. Unlimited by default. Paste inserts only the portion that fits. |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Receives the updated HTML. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Receives the updated document tree. |
 | `sanitize?` | `boolean` | Filters HTML on output. (Default `true`) |
@@ -43,7 +46,7 @@ Returns the nearest `EditorProvider`’s editor. Throws outside a provider.
 ```ts
 function CharacterCount() {
   const editor = useEditorContext();
-  return useEditorState(editor, e => e.getText().length);
+  return useEditorState(editor, e => e.getCharacterCount());
 }
 ```
 

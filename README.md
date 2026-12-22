@@ -102,6 +102,28 @@ function MyEditor() {
 
 An editor keeps only what its extensions declare. With `extensions: [Bold]`, pasted italic text loses the italic and a pasted heading becomes a paragraph.
 
+### Typing shortcuts
+
+Type the following markers with the corresponding extensions enabled. For block formats, type the marker at the start of a paragraph and press Space.
+
+| Extension | Type | Result |
+|---|---|---|
+| `Heading` | `#` or `##` + Space | Level 1 or 2 heading |
+| `UnorderedList` | `-` + Space | Bulleted list |
+| `OrderedList` | `1.` + Space | Numbered list |
+| `Blockquote` | `>` + Space | Quotation |
+| `Bold` | `**Yurich**` | `<strong>Yurich</strong>` |
+
+Undo once to restore the typed markers. Shortcuts wait for IME composition to finish. Pasting text, calling `insertText()` and loading HTML preserve the literal markers. These shortcuts work without the Markdown adapter.
+
+To keep manual formatting commands and disable automatic formatting, use `useEditor({ extensions: [Heading, Bold], inputRules: false })`.
+
+### Automatic links
+
+With `Link` registered, type `https://example.com` and press Space or Enter. The address becomes a link. Pasting a URL over selected text uses the selection as the label. URLs inside code and existing links stay as they are. The same URL checks apply to manual and automatic links.
+
+Set `autoLink: false` to disable automatic links independently of `inputRules`. The commands `setLink` and `removeLink` remain available. Calls to `insertText()` and `replaceSelection()` always insert plain text.
+
 ### Command values
 
 ```ts
@@ -118,6 +140,7 @@ editor.execute('setLink', { href: 'https://example.com' });
 - At a caret, inline format toggles apply to the text you type next. This also works with custom formats created with `mark()`. Moving the caret returns the toolbar to the formatting at the new position.
 - A mark is active only when all of the selected text has it. Toggling a partly bold selection makes all of it bold.
 - Removing a mark from part of a marked run keeps the mark on the rest.
+- `editor.execute('clearFormatting')` removes inline formatting and links from selected text while preserving block structure. It needs no extension. An app command registered under the same name takes precedence.
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
 - List commands apply to the selected items only. Turning one item of a list off, or into another list type, splits the list around it.
 - A heading, blockquote or code block applied inside a list takes the item out of the list.
@@ -133,6 +156,9 @@ Creates an editor instance that lives as long as the component.
 | `extensions` | `Extension[]` | — | Extensions to enable (required) |
 | `initialValue` | `string` | `undefined` | Initial HTML content. Read once; replace the content later with `setHTML`. |
 | `readOnly` | `boolean` | `false` | Prevent edits while allowing selection, copying and document loading. Responds to changes. |
+| `inputRules` | `boolean` | `true` | Apply [typing shortcuts](#typing-shortcuts) for enabled formats. |
+| `autoLink` | `boolean` | `true` | Create [automatic links](#automatic-links) with `Link`. |
+| `maxLength` | `number` | Unlimited | Limit edits to the [displayed character count](#character-and-word-counts). |
 | `onChange` | `(html: string) => void` | `undefined` | Called when the content changes (HTML) |
 | `onChangeJSON` | `(json: DocumentJSON) => void` | `undefined` | Called when the content changes (JSON) |
 | `sanitize` | `boolean` | `true` | Sanitize the output of `getHTML()` and `onChange`. Read once. |
@@ -156,6 +182,8 @@ Creates an editor instance that lives as long as the component.
 | `insertHTML` | `(html: string) => void` | Insert HTML with the same schema and block rules as paste |
 | `replaceSelection` | `(text: string) => void` | Replace only an expanded selection with plain text. An empty string deletes it. |
 | `getText` | `() => string` | Plain text with newlines between blocks and at soft breaks |
+| `getCharacterCount` | `() => number` | Grapheme count including spaces and line breaks |
+| `getWordCount` | `() => number` | Word segments containing letters or numbers |
 | `isEmpty` | `() => boolean` | Whether there is no text. A blank line is empty. Spaces count as text. |
 | `clearContent` | `() => void` | Clear the document in one undo step |
 | `isEditable` / `setEditable` | `boolean` / `(editable: boolean) => void` | Read or switch editing mode without losing history |
@@ -170,6 +198,20 @@ Creates an editor instance that lives as long as the component.
 The instance itself never changes, so reading `editor.isActive(...)` or `editor.history.canUndo()` during render does not re-render the component. Read them through the hooks below.
 
 The methods for writing extensions are listed under [Custom Extensions](#custom-extensions).
+
+### Character and word counts
+
+```tsx
+const editor = useEditor({ extensions: [Bold], maxLength: 500 });
+const count = useEditorState(editor, e => e.getCharacterCount());
+const words = useEditorState(editor, e => e.getWordCount());
+```
+
+`getCharacterCount()` and `maxLength` use the same unit. For `A\n👨‍👩‍👧‍👦` the counter reads 3. Use `getText()` for the original text. JavaScript string length measures UTF-16 code units.
+
+With a nonnegative integer limit, oversized edits are rejected after composition commits. Paste inserts as many complete characters as fit after replacing the selection. Loading a document preserves the supplied content even if it exceeds the limit. You can shorten that document or change formatting without losing the excess text.
+
+Counts are computed on demand and reused when only the selection changes. The counter uses `Intl.Segmenter` for graphemes and word boundaries. Provide a polyfill before using these features in older browsers without this API.
 
 ### Editing a selection
 
@@ -461,7 +503,7 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 
 The first test run needs the browsers: `pnpm exec playwright install`.
 
-The package build limits the core entry to 12,800 bytes gzip for ESM and 11,500 for CommonJS, including any reachable chunks. It also checks that the Markdown code and lexer stay outside the core bundle.
+The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the Markdown code and lexer stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.

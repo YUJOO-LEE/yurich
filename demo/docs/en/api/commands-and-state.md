@@ -19,6 +19,17 @@ editor.execute('toggleBold');
 editor.execute('setHeading', 2);
 ```
 
+## clearFormatting {#clear-formatting}
+
+`editor.execute('clearFormatting'): void`
+
+Removes inline formatting, including links, from the selection. Text and block structure stay intact. A registered command with this name takes precedence.
+
+<!-- example:clear-formatting -->
+```ts
+editor.execute('clearFormatting');
+```
+
 ## isActive() {#is-active}
 
 `editor.isActive(commandOrName: string, value?: unknown): boolean`

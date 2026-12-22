@@ -1,10 +1,9 @@
 import type { MarkSpec } from './types';
+import { canonicalSpec, type Schema } from './schema';
 import { getOutputDocument } from './sanitize';
 import { isList, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
-import { collapseToEnd, keepTextSelection } from './selection';
-
-type Piece = { node: Text; start: number; end: number };
+import { collapseToEnd, isBackward, keepTextSelection, setSelection } from './selection';
 
 const closestMark = (node: Node, spec: MarkSpec, root: HTMLElement): HTMLElement | null => {
   for (let current: Node | null = node; current && current !== root; current = current.parentNode) {
@@ -14,11 +13,16 @@ const closestMark = (node: Node, spec: MarkSpec, root: HTMLElement): HTMLElement
   return null;
 };
 
-const piecesIn = (root: HTMLElement, range: Range): Piece[] => {
+export const isolatePiece = (node: Text, start: number, end: number): Text => {
+  if (end < node.length) node.splitText(end);
+  return start > 0 ? node.splitText(start) : node;
+};
+
+const selectedTextNodes = (root: HTMLElement, range: Range, split = false): Text[] => {
   const ancestor = range.commonAncestorContainer;
-  const scope = ancestor instanceof Text ? ancestor.parentNode! : ancestor;
-  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-  const pieces: Piece[] = [];
+  if (ancestor instanceof Text) return [isolatePiece(ancestor, range.startOffset, range.endOffset)];
+  const walker = document.createTreeWalker(ancestor, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
 
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     if (!range.intersectsNode(node)) continue;
@@ -27,14 +31,12 @@ const piecesIn = (root: HTMLElement, range: Range): Piece[] => {
 
     const start = node === range.startContainer ? range.startOffset : 0;
     const end = node === range.endContainer ? range.endOffset : node.length;
-    if (start < end) pieces.push({ node, start, end });
+    if (start >= end) continue;
+    const target = split ? isolatePiece(node, start, end) : node;
+    if (target !== node) walker.currentNode = target;
+    nodes.push(target);
   }
-  return pieces;
-};
-
-const isolatePiece = ({ node, start, end }: Piece): Text => {
-  if (end < node.length) node.splitText(end);
-  return start > 0 ? node.splitText(start) : node;
+  return nodes;
 };
 
 const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
@@ -57,15 +59,15 @@ const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string
   }
 };
 
-const piecesAreMarked = (root: HTMLElement, pieces: Piece[], spec: MarkSpec): boolean =>
-  pieces.length > 0 && pieces.every(piece => closestMark(piece.node, spec, root));
+const allMarked = (root: HTMLElement, nodes: Text[], spec: MarkSpec): boolean =>
+  nodes.length > 0 && nodes.every(node => closestMark(node, spec, root));
 
 export const isMarkActive = (root: HTMLElement, range: Range, spec: MarkSpec): boolean =>
   range.collapsed || range.commonAncestorContainer instanceof Text
     ? !!closestMark(range.startContainer, spec, root)
-    : piecesAreMarked(root, piecesIn(root, range), spec);
+    : allMarked(root, selectedTextNodes(root, range), spec);
 
-const wrapMark = (target: Text, spec: MarkSpec, attrs?: Record<string, string>): void => {
+export const wrapMark = (target: Text, spec: MarkSpec, attrs?: Record<string, string>): void => {
   const wrapper = target.ownerDocument.createElement(spec.tag);
   if (attrs) setAttributes(wrapper, spec, attrs, target.data);
   target.replaceWith(wrapper);
@@ -89,13 +91,12 @@ export const applyMark = (
       return;
     }
     if (!text) return;
-    range.insertNode(document.createTextNode(text));
+    range.insertNode(new Text(text));
   }
 
-  const pieces = piecesIn(root, range);
-  const remove = mode === 'remove' || (mode === 'toggle' && piecesAreMarked(root, pieces, spec));
-  if (!pieces.length) return;
-  const targets = pieces.map(isolatePiece);
+  const targets = selectedTextNodes(root, range, true);
+  if (!targets.length) return;
+  const remove = mode === 'remove' || (mode === 'toggle' && allMarked(root, targets, spec));
   for (const target of targets) {
     if (remove) {
       clearMark(root, target, spec);
@@ -111,50 +112,87 @@ export const applyMark = (
 };
 
 const liftOut = (mark: HTMLElement, target: Text): void => {
-  const before = new Range();
-  before.selectNodeContents(mark);
-  const after = before.cloneRange();
-  before.setEndBefore(target);
-  after.setStartAfter(target);
-
-  for (const [part, place] of [[before, 'before'], [after, 'after']] as const) {
-    const content = part.extractContents();
-    if (!content.textContent && !content.querySelector('br')) continue;
-    const clone = mark.cloneNode(false) as HTMLElement;
-    clone.append(content);
-    mark[place](clone);
+  // Including the outer edge of the mark lets extractContents clone the full nesting.
+  if (mark.firstChild !== target) {
+    const before = new Range();
+    before.setStartBefore(mark);
+    before.setEndBefore(target);
+    mark.before(before.extractContents());
+  }
+  if (mark.lastChild !== target) {
+    const after = new Range();
+    after.setStartAfter(target);
+    after.setEndAfter(mark);
+    mark.after(after.extractContents());
   }
   unwrap(mark);
 };
 
 const clearMark = (root: HTMLElement, target: Text, spec: MarkSpec): void => {
-  for (let mark = closestMark(target, spec, root); mark; mark = closestMark(target, spec, root)) {
-    liftOut(mark, target);
+  let mark: HTMLElement | null;
+  while ((mark = closestMark(target, spec, root))) liftOut(mark, target);
+};
+
+export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema): void => {
+  if (range.collapsed) return;
+  const selection = getSelection()!;
+  const backward = isBackward(selection, range);
+  const marked = (node: Text) => node.parentElement !== root && schema.marks.has(node.parentElement!.localName);
+  const strip = (node: Text): void => {
+    while (marked(node)) liftOut(node.parentElement!, node);
+  };
+  const ancestor = range.commonAncestorContainer;
+  if (ancestor instanceof Text) {
+    if (!marked(ancestor)) return;
+    const [target] = selectedTextNodes(root, range, true);
+    strip(target);
+    if (backward) setSelection(selection, target, target.length, target, 0);
+    else range.selectNodeContents(target);
+    return;
   }
+
+  // Split only the two boundaries. Whole marks inside the range can then be unwrapped once.
+  const end = range.cloneRange();
+  end.collapse(false);
+  const first = new Text();
+  const last = new Text();
+  end.insertNode(last);
+  range.insertNode(first);
+  strip(first);
+  strip(last);
+  range.setStart(first, 0);
+  range.setEnd(last, 0);
+  for (const el of (range.commonAncestorContainer as Element).querySelectorAll('*')) {
+    if (schema.marks.has(el.localName) && range.intersectsNode(el)) unwrap(el);
+  }
+  if (backward) setSelection(selection, last, 0, first, 0);
+  first.remove();
+  last.remove();
 };
 
 export const formatTypedText = (
   root: HTMLElement,
   caret: Range,
   text: string,
-  marks: ReadonlyMap<MarkSpec, boolean>,
+  marks: ReadonlyMap<string, boolean>,
+  schema: Schema,
 ): void => {
   const node = caret.startContainer;
   const end = caret.startOffset;
   const start = end - text.length;
-  if (!text || !caret.collapsed || !(node instanceof Text) || start < 0) return;
+  if (!caret.collapsed || !(node instanceof Text) || start < 0) return;
 
   // Resolve all marks before edits because extensions can share aliases.
   let changes: [MarkSpec, boolean][] | undefined;
-  for (const entry of marks) {
-    const [spec, enabled] = entry;
-    if (Boolean(closestMark(node, spec, root)) !== enabled) (changes ??= []).push(entry);
+  for (const [tag, enabled] of marks) {
+    const spec = canonicalSpec(schema.marks, tag);
+    if (spec && !!closestMark(node, spec, root) !== enabled) (changes ??= []).push([spec, enabled]);
   }
   if (!changes) return;
 
   // Browsers can insert non-breaking spaces at the edges of typed text.
   if (node.data.slice(start, end).replaceAll('\u00a0', ' ') !== text.replaceAll('\u00a0', ' ')) return;
-  const target = isolatePiece({ node, start, end });
+  const target = isolatePiece(node, start, end);
   for (const [spec, enabled] of changes) {
     if (enabled) wrapMark(target, spec);
     else clearMark(root, target, spec);

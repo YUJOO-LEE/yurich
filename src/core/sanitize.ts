@@ -1,6 +1,6 @@
 import { isList, readChildren, renameElement, unwrap, wrapLooseContent } from './dom';
 import { parseHTMLDocument } from './html-parser';
-import { sanitizeStyle } from './html-policy';
+import { sanitizeStyle, validatedMarkAttributes, isDroppedTag } from './html-policy';
 import { isBlock, type Schema } from './schema';
 import type { MarkSpec } from './types';
 
@@ -17,7 +17,7 @@ export const sanitizedElement = (
 ): HTMLElement => {
   const el = doc.createElement(tag);
   if (mark) {
-    for (const [name, value] of schema.markAttributes(source, mark)) el.setAttribute(name, value);
+    for (const [name, value] of validatedMarkAttributes(source, mark)) el.setAttribute(name, value);
   } else {
     const style = sanitizeStyle(source.getAttribute('style'), schema.blockStyles);
     if (style) el.setAttribute('style', style);
@@ -26,11 +26,12 @@ export const sanitizedElement = (
 };
 
 const cleanChildren = (
-  doc: Document, parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, point?: { node: Text },
+  parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, point?: { node: Text },
 ): void => {
+  const doc = parent.ownerDocument;
   for (const node of nodes) {
     if (node instanceof HTMLFormElement) {
-      cleanChildren(doc, parent, readChildren(node), schema, point);
+      cleanChildren(parent, readChildren(node), schema, point);
       continue;
     }
     if (node instanceof Text) {
@@ -38,7 +39,7 @@ const cleanChildren = (
       if (point?.node === node) point.node = text;
       continue;
     }
-    if (!(node instanceof Element) || schema.isDroppedTag(node.localName)) continue;
+    if (!(node instanceof Element) || isDroppedTag(node.localName)) continue;
     const tag = node.localName;
     if (tag === 'br') {
       parent.appendChild(doc.createElement('br'));
@@ -51,13 +52,13 @@ const cleanChildren = (
     // Unknown block containers keep a paragraph only around inline content.
     if ((!spec && !node.matches(HTML_BLOCK_SELECTOR)) ||
         (name === 'p' && !mark && node.querySelector(HTML_BLOCK_SELECTOR))) {
-      cleanChildren(doc, parent, node.childNodes, schema, point);
+      cleanChildren(parent, node.childNodes, schema, point);
       continue;
     }
 
     // Mapping a history boundary only needs the structure. Don't call attribute rules twice.
     const el = point ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
-    cleanChildren(doc, el, node.childNodes, schema, point);
+    cleanChildren(el, node.childNodes, schema, point);
     if (spec || el.firstChild) parent.appendChild(el);
   }
 };
@@ -65,14 +66,14 @@ const cleanChildren = (
 export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => {
   const doc = getOutputDocument();
   const container = doc.createElement('div');
-  cleanChildren(doc, container, nodes, schema);
+  cleanChildren(container, nodes, schema);
   return container.innerHTML;
 };
 
 export const sanitizeFragment = (nodes: Iterable<Node>, schema: Schema, point?: { node: Text }): DocumentFragment => {
   const doc = getOutputDocument();
   const fragment = doc.createDocumentFragment();
-  cleanChildren(doc, fragment, nodes, schema, point);
+  cleanChildren(fragment, nodes, schema, point);
   return fragment;
 };
 

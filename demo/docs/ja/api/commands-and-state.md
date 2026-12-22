@@ -4,7 +4,7 @@
 
 {{member:execute}}
 
-名前でコマンドを実行します。未登録の名前はエラーになります。例には `Bold` と `Heading` が必要です。
+名前でコマンドを実行します。不明なコマンド名はエラーになります。例には `Bold` と `Heading` が必要です。
 
 | 引数 | 型 | 説明 |
 | --- | --- | --- |
@@ -12,6 +12,12 @@
 | `value?` | `unknown` | コマンドに渡す値です。 |
 
 {{example:execute}}
+
+{{member:clear-formatting}}
+
+選択したテキストとブロック構造を保ち、リンクなどのインライン書式を解除します。同名の登録済みコマンドが優先されます。
+
+{{example:clear-formatting}}
 
 {{member:is-active}}
 

@@ -9,13 +9,16 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 ## Set up the editor
 
 - Call `useEditor({ extensions, initialValue })`, pass the returned instance to `<EditorProvider editor={editor}>`, and render `<EditorContent ariaLabel="Article body" />` inside it. Provide the editable field and toolbar styles in the app.
-- Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. An unregistered command throws at runtime. Only registered formatting is preserved by the document schema.
+- Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. Unknown command names throw at runtime. Only registered formatting is preserved by the document schema.
+- Typing shortcuts work automatically with `Heading`, `OrderedList`, `UnorderedList`, `Blockquote`, and `Bold`. Pass `inputRules: false` to `useEditor` to keep literal markers while retaining manual commands. These shortcuts do not require `yurich/markdown`.
+- Register `Link` for automatic URLs on Space, Enter and paste. Use `autoLink: false` to keep manual links only. The built-in `editor.execute('clearFormatting')` clears inline formatting on a selection unless the app overrides that command.
 - Give formatting buttons `type="button"` inside forms. Preserve the selection on pointer click with `onMouseDown={event => event.preventDefault()}`. Use `useIsActive` to subscribe to formatting state and expose it with `aria-pressed`. At a caret, inline format toggles apply to the text the user types next, including custom formats created with `mark()`.
 
 ## Save and load content
 
 - For a dialog, keep the original object from `editor.getSelection()`. Only apply the edit if `editor.restoreSelection(saved)` returns true. Edits and document replacements invalidate saved selections. Use `insertText` or `insertHTML` at a caret or over selected text. Use `replaceSelection` to require a nonempty range.
 - Use `editor.getText()` to read plain text and `editor.isEmpty()` to check for missing text. `editor.clearContent()` is undoable.
+- Use `useEditorState(editor, e => e.getCharacterCount())` for the displayed count. `maxLength` uses the same grapheme boundaries and truncates pasted content to fit. Use `getWordCount()` for words. These features require `Intl.Segmenter` for full Unicode support.
 - Use `readOnly` in `useEditor` for React state or call `editor.setEditable(false)` to block edits while allowing document loading. A direct mode change persists across renders until the `readOnly` value changes.
 - `<EditorContent placeholder="Write here" />` exposes `aria-placeholder` and `data-empty`. Provide CSS for the hint and a separate accessible name.
 

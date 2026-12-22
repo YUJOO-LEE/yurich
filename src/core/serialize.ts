@@ -2,23 +2,27 @@ import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
 import { createSchema, endsBlock, isBlock } from './schema';
 import { readChildren } from './dom';
-import { readBlockStyles } from './html-policy';
+import { readBlockStyles, validatedMarkAttributes, isDroppedTag } from './html-policy';
 import { sanitizeNodes } from './sanitize';
 
-export const plainText = (parent: Node, schema: Schema, range?: Range): string => {
-  let text = '';
+// Rich paste needs the start of each node in the text, including generated newlines.
+export const plainText = (
+  parent: Node, schema: Schema, range?: Range, runs?: [ChildNode, number][], text = '',
+): string => {
   let afterBlock: boolean | undefined;
   for (let node = parent.firstChild; node; node = node.nextSibling) {
     if (range && !range.intersectsNode(node)) continue;
     const block = isBlock(node, schema);
     if (afterBlock !== undefined && (afterBlock || block)) text += '\n';
+    runs?.push([node, text.length]);
     if (node instanceof Text) {
       text += range ? node.data.slice(node === range.startContainer ? range.startOffset : 0,
         node === range.endContainer ? range.endOffset : undefined) : node.data;
     } else if (node.nodeName === 'BR') {
-      // A trailing break alone or after another break holds the last empty line open.
-      if (!endsBlock(node, schema) || (node.previousSibling ? node.previousSibling.nodeName !== 'BR' : !isBlock(parent, schema))) text += '\n';
-    } else text += plainText(node, schema, range);
+      // A final break on an empty line is the browser's caret placeholder.
+      if (parent instanceof DocumentFragment || !endsBlock(node, schema) ||
+          (text && !text.endsWith('\n'))) text += '\n';
+    } else text = plainText(node, schema, range, runs, text);
     afterBlock = block;
   }
   return text;
@@ -49,7 +53,7 @@ const appendNodes = (
     }
 
     const tag = node.localName;
-    if (schema.isDroppedTag(tag)) continue;
+    if (isDroppedTag(tag)) continue;
     if (tag === 'br') {
       if (!atRoot) appendText(output, '\n', marks);
       continue;
@@ -58,7 +62,7 @@ const appendNodes = (
     const markSpec = schema.marks.get(tag);
     if (markSpec) {
       const mark: MarkJSON = { type: markSpec.type };
-      const attrs = schema.markAttributes(node, markSpec);
+      const attrs = validatedMarkAttributes(node, markSpec);
       if (attrs.length) mark.attrs = Object.fromEntries(attrs);
       appendNodes(node.childNodes, output, [...marks, mark], schema);
       continue;

@@ -30,6 +30,18 @@
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` и `maxLength` используют один способ подсчёта. `👍🏽`, `👨‍👩‍👧‍👦` и перенос строки считаются за один символ каждый.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+Считает выделенные `Intl.Segmenter` слова, содержащие буквы или цифры.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 Возвращает `true`, если в документе нет текста. Пустые строки не учитываются, пробелы считаются текстом.

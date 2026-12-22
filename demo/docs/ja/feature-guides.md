@@ -2,7 +2,7 @@
 
 `Bold` を `extensions` に追加し、ボタンから `toggleBold` を実行します。
 
-「Yurich」を選択して **{{copy:bold}}** を押すと `<strong>Yurich</strong>` になります。再度押すと解除できます。
+「Yurich」を選択して **{{copy:bold}}** を押すと `<strong>Yurich</strong>` になります。再度押すと解除できます。 `**Yurich**` と入力すると `Yurich` が太字になります。直後に元に戻すとアスタリスクが復元されます。
 
 `Mod+B` でも実行できます。カーソル位置で `Mod+B` を押して入力すると、新しい文字が太字になります。もう一度押すと太字を解除できます。選択範囲の一部が太字なら、範囲全体が太字になります。
 
@@ -44,13 +44,13 @@
 
 「{{copy:demoLink}}」を選択し **{{copy:addLink}}** で `https://example.com` を入力します。リンク内で **{{copy:removeLink}}** を押すと解除されます。
 
-`http://`、`https://`、`mailto:` を使えます。カーソルだけの場合は URL が表示テキストになります。
+`http://`、`https://`、`mailto:` を使えます。カーソルだけの場合は URL が表示テキストになります。 `Link` を登録すると、URL の後にスペースか Enter を入力したときや、URL を貼り付けたときにリンクになります。選択範囲に URL を貼り付けると、選択した文字列にリンクが付きます。
 
 # 見出し {#heading}
 
 `Heading` を有効にし、`setHeading` に 1〜6 を数値で渡します。
 
-「{{copy:headingSample}}」で **{{copy:headingTwo}}** を押すと `{{copy:headingResult}}` になります。**{{copy:paragraph}}** で戻せます。
+「{{copy:headingSample}}」で **{{copy:headingTwo}}** を押すと `{{copy:headingResult}}` になります。**{{copy:paragraph}}** で戻せます。 段落の先頭で `#` または `##` を入力してスペースキーを押すと、それぞれレベル 1 または 2 の見出しになります。
 
 複数の選択ブロックに適用できます。リスト項目を見出しにするとリストから外れます。
 
@@ -58,7 +58,7 @@
 
 `OrderedList` を追加し、順序のある項目に `toggleOrderedList` を使います。
 
-二つの段落を選んで **{{copy:ordered}}** を押すと、二つの `<li>` を持つ `<ol>` になります。
+二つの段落を選んで **{{copy:ordered}}** を押すと、二つの `<li>` を持つ `<ol>` になります。 段落の先頭で `1.` を入力してスペースキーを押すと、番号付きリストが始まります。
 
 カーソルがある項目だけにも適用できます。途中の項目を解除すると前後が分かれる場合があります。
 
@@ -66,7 +66,7 @@
 
 `UnorderedList` を追加し、`toggleUnorderedList` をボタンに接続します。
 
-「{{copy:unorderedFirst}}」と「{{copy:unorderedSecond}}」を選んで **{{copy:unordered}}** を押すと、二つの `<li>` が `<ul>` に入ります。
+「{{copy:unorderedFirst}}」と「{{copy:unorderedSecond}}」を選んで **{{copy:unordered}}** を押すと、二つの `<li>` が `<ul>` に入ります。 段落の先頭で `-` を入力してスペースキーを押すと、箇条書きが始まります。
 
 `OrderedList` も有効にすれば、選択した項目だけを別のリスト形式に変更できます。
 
@@ -74,7 +74,7 @@
 
 `Blockquote` を有効にし、`toggleBlockquote` で引用を切り替えます。
 
-段落内で **{{copy:quote}}** を押すと `{{copy:quoteResult}}` になります。
+段落内で **{{copy:quote}}** を押すと `{{copy:quoteResult}}` になります。 段落の先頭で `>` を入力してスペースキーを押すと、引用ブロックになります。
 
 表示スタイルはアプリ側で設定します。リスト項目を引用に変換するとリストから外れます。
 
@@ -131,6 +131,6 @@ JSON の戻り値は変更せずに扱います。読み込みの例は[HTML の
 
 `useEditorState` のセレクターでエディターから値を読みます。
 
-「{{copy:stateSample}}」の初期の長さは {{copy:stateLength}} です。末尾で Enter を押すと長さが 1 増えます。`getText().length` は改行を含む UTF-16 コード単位の数を返します。
+「{{copy:stateSample}}」の初期の長さは {{copy:stateLength}} です。末尾で Enter を押すと長さが 1 増えます。`getCharacterCount()` と `maxLength` の数え方は同じです。`👍🏽`、`👨‍👩‍👧‍👦`、改行はそれぞれ 1 文字です。
 
 小さな表示には数値などを返します。書式は `useIsActive`、履歴は専用フックを使えます。

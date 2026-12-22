@@ -1,4 +1,5 @@
 import type { Locale } from './locales';
+import { characterCount } from '../src/core/count.ts';
 import { articleLabels, articleSamples, draftLabels } from './form-labels.ts';
 
 const controlKeys = [
@@ -273,7 +274,7 @@ function exampleValues(locale: Locale) {
     codeLine,
     imeLanguage,
     imeSample,
-    stateLength: String(copy.stateSample.length),
+    stateLength: String(characterCount(copy.stateSample)),
     orderedSample: `${copy.orderedFirst}</p><p>${copy.orderedSecond}`,
     unorderedSample: `${copy.unorderedFirst}</p><p>${copy.unorderedSecond}`,
     alignmentResult: `<p style="text-align: center">${copy.alignmentSample}</p>`,

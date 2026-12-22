@@ -2,7 +2,7 @@
 
 Adicione `Bold` a `extensions` e ligue o botão a `toggleBold`.
 
-Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`. Clique novamente para remover.
+Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`. Clique novamente para remover. Digite `**Yurich**` para deixar `Yurich` em negrito. Desfaça uma vez para recuperar os asteriscos.
 
 O atalho é `Mod+B`. Posicione o cursor e pressione `Mod+B` para digitar em negrito. Pressione novamente para continuar sem negrito. Se parte já estiver em negrito, toda a seleção é formatada.
 
@@ -44,13 +44,13 @@ Ative `Link` e execute `editor.execute('setLink', { href })`. A seleção é pre
 
 Selecione “{{copy:demoLink}}”, clique em **{{copy:addLink}}** e digite `https://example.com`. Dentro do link, clique em **{{copy:removeLink}}** para removê-lo.
 
-São aceitos `http://`, `https://` e `mailto:`. Sem seleção, o endereço vira o próprio texto do link.
+São aceitos `http://`, `https://` e `mailto:`. Sem seleção, o endereço vira o próprio texto do link. Com `Link`, pressione Espaço ou Enter após uma URL ou cole a URL para criar um link. Cole uma URL sobre a seleção para vincular o texto selecionado.
 
 # Título {#heading}
 
 Ative `Heading` e passe a `setHeading` um número de 1 a 6.
 
-Em “{{copy:headingSample}}”, clique em **{{copy:headingTwo}}**. O resultado é `{{copy:headingResult}}`. Use **{{copy:paragraph}}** para voltar.
+Em “{{copy:headingSample}}”, clique em **{{copy:headingTwo}}**. O resultado é `{{copy:headingResult}}`. Use **{{copy:paragraph}}** para voltar. Digite `#` ou `##` no início de um parágrafo e pressione Espaço para criar um título de nível 1 ou 2.
 
 O comando vale para todos os blocos selecionados. Um item convertido em título sai da lista.
 
@@ -58,7 +58,7 @@ O comando vale para todos os blocos selecionados. Um item convertido em título 
 
 Ative `OrderedList` e use `toggleOrderedList` para passos em sequência.
 
-Selecione os dois parágrafos e clique em **{{copy:ordered}}**. O resultado é um `<ol>` com dois `<li>`.
+Selecione os dois parágrafos e clique em **{{copy:ordered}}**. O resultado é um `<ol>` com dois `<li>`. Digite `1.` no início de um parágrafo e pressione Espaço para iniciar uma lista numerada.
 
 Com o cursor em um item, apenas ele é alterado. Remover um item intermediário pode dividir a lista.
 
@@ -66,7 +66,7 @@ Com o cursor em um item, apenas ele é alterado. Remover um item intermediário 
 
 Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 
-Selecione “{{copy:unorderedFirst}}” e “{{copy:unorderedSecond}}” e clique em **{{copy:unordered}}**. O HTML tem um `<ul>` com dois `<li>`.
+Selecione “{{copy:unorderedFirst}}” e “{{copy:unorderedSecond}}” e clique em **{{copy:unordered}}**. O HTML tem um `<ul>` com dois `<li>`. Digite `-` no início de um parágrafo e pressione Espaço para iniciar uma lista com marcadores.
 
 Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens selecionados.
 
@@ -74,7 +74,7 @@ Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens sele
 
 Ative `Blockquote` e ligue o botão a `toggleBlockquote`.
 
-Coloque o cursor no parágrafo e clique em **{{copy:quote}}**. A saída é `{{copy:quoteResult}}`.
+Coloque o cursor no parágrafo e clique em **{{copy:quote}}**. A saída é `{{copy:quoteResult}}`. Digite `>` no início de um parágrafo e pressione Espaço para criar um bloco de citação.
 
 Estilize a citação na aplicação. Transformar um item em citação o tira da lista.
 
@@ -131,6 +131,6 @@ Trate o JSON como imutável. O carregamento usa HTML, como em [Salvar e restaura
 
 Use `useEditorState` para observar um valor derivado do editor. Faça a leitura dentro do seletor.
 
-O comprimento inicial de “{{copy:stateSample}}” é {{copy:stateLength}}. Pressione Enter no fim do texto para aumentar o valor em 1. `getText().length` conta unidades de código UTF-16, incluindo quebras de linha.
+O comprimento inicial de “{{copy:stateSample}}” é {{copy:stateLength}}. Pressione Enter no fim do texto para aumentar o valor em 1. `getCharacterCount()` e `maxLength` usam a mesma contagem. `👍🏽`, `👨‍👩‍👧‍👦` e uma quebra de linha contam como um caractere cada.
 
 Retorne um valor primitivo para um indicador simples. Use `useIsActive` e os hooks de histórico para estados específicos.

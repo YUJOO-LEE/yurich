@@ -30,6 +30,18 @@ Liest Klartext mit Umbrüchen zwischen Blöcken und bei `<br>`.
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` und `maxLength` zählen gleich. `👍🏽`, `👨‍👩‍👧‍👦` und ein Zeilenumbruch zählen jeweils als ein Zeichen.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+Zählt Wortsegmente von `Intl.Segmenter`, die Buchstaben oder Ziffern enthalten.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 Ohne Text ist der Wert `true`. Leerzeilen zählen nicht, Leerzeichen schon.

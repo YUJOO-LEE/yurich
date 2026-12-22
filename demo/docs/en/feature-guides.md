@@ -2,7 +2,7 @@
 
 Import `Bold` from `yurich` and add it to the editor’s `extensions` array. The toolbar calls `toggleBold` and reads the active state through `useIsActive`.
 
-Select “Yurich” in the example and click **{{copy:bold}}**. `getHTML()` returns `{{copy:boldResult}}`. Click again with the same selection to remove bold.
+Select “Yurich” in the example and click **{{copy:bold}}**. `getHTML()` returns `{{copy:boldResult}}`. Click again with the same selection to remove bold. Type `**Yurich**` to make just `Yurich` bold. Undo once to restore the asterisks.
 
 At a caret, press `Mod+B` and type to add bold text. Press it again to continue typing without bold. When only part of the selection is bold, toggling applies bold to the entire selection.
 
@@ -44,13 +44,13 @@ Enable `Link` and call `editor.execute('setLink', { href })`. This example opens
 
 Select “{{copy:demoLink}}”, click **{{copy:addLink}}**, and use `https://example.com`. The output includes `{{copy:linkResult}}`. Click inside the link or select its text, then click **{{copy:removeLink}}**.
 
-The supported URL prefixes are `http://`, `https://`, and `mailto:`. At a caret, adding a link inserts its URL as the visible text. `removeLink` can remove a whole link at the caret.
+The supported URL prefixes are `http://`, `https://`, and `mailto:`. At a caret, adding a link inserts its URL as the visible text. `removeLink` can remove a whole link at the caret. With `Link`, press Space or Enter after a URL, or paste it, to create a link. Paste a URL over a selection to link the selected text.
 
 # Heading {#heading}
 
 Enable `Heading` and pass a number from 1 to 6 as the second argument of `setHeading`. The button calls `useIsActive(editor, 'setHeading', 2)` to check for the particular level.
 
-Put the caret in “{{copy:headingSample}}” and click **{{copy:headingTwo}}**. The first block becomes `{{copy:headingResult}}`. Click **{{copy:paragraph}}** to restore a paragraph.
+Put the caret in “{{copy:headingSample}}” and click **{{copy:headingTwo}}**. The first block becomes `{{copy:headingResult}}`. Click **{{copy:paragraph}}** to restore a paragraph. Start a paragraph with `#` or `##` and press Space for a level 1 or 2 heading.
 
 A selection covering multiple blocks applies the heading to each of those blocks. `removeHeading` converts the selected blocks to paragraphs. A heading applied to a list item takes it out of the list.
 
@@ -58,7 +58,7 @@ A selection covering multiple blocks applies the heading to each of those blocks
 
 Enable `OrderedList` and connect a button to `toggleOrderedList`. Choose this for steps where order carries meaning.
 
-Select both paragraphs and click **{{copy:ordered}}**. The result is an `<ol>` with two `<li>` items. Select the list and toggle it again to turn its items into paragraphs.
+Select both paragraphs and click **{{copy:ordered}}**. The result is an `<ol>` with two `<li>` items. Select the list and toggle it again to turn its items into paragraphs. Type `1.` at the start of a paragraph and press Space to start a numbered list.
 
 With the caret in one item, the command operates on that item. Removing or changing a middle item can split the surrounding list.
 
@@ -66,7 +66,7 @@ With the caret in one item, the command operates on that item. Removing or chang
 
 Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The command converts paragraphs or selected list items to a bulleted list.
 
-Select “{{copy:unorderedFirst}}” and “{{copy:unorderedSecond}}” across both paragraphs. Click **{{copy:unordered}}** and check for a `<ul>` with two `<li>` elements.
+Select “{{copy:unorderedFirst}}” and “{{copy:unorderedSecond}}” across both paragraphs. Click **{{copy:unordered}}** and check for a `<ul>` with two `<li>` elements. Type `-` at the start of a paragraph and press Space to start a bulleted list.
 
 You can register `OrderedList` alongside it and convert a selection between the two types. Only the selected items change when converting part of a list.
 
@@ -74,7 +74,7 @@ You can register `OrderedList` alongside it and convert a selection between the 
 
 Enable `Blockquote` and call `toggleBlockquote` to style one or more blocks as a quotation.
 
-Place the caret in the sample paragraph and click **{{copy:quote}}**. The output changes to `{{copy:quoteResult}}`. Toggle again to return to a paragraph.
+Place the caret in the sample paragraph and click **{{copy:quote}}**. The output changes to `{{copy:quoteResult}}`. Toggle again to return to a paragraph. Type `>` at the start of a paragraph and press Space to create a blockquote.
 
 Yurich is headless, so add your own quote styling to the editable area and rendered content. Applying a quote to a list item removes that item from the list.
 
@@ -131,6 +131,6 @@ Treat JSON results as immutable. The public editor loads HTML, so save the HTML 
 
 Use `useEditorState` when your UI depends on a derived value from the editor. Keep reading editor values inside the selector so the component is subscribed to updates.
 
-The initial length of “{{copy:stateSample}}” is {{copy:stateLength}}. Press Enter at the end to increase the length by one. `getText().length` counts UTF-16 code units, including line breaks.
+The initial length of “{{copy:stateSample}}” is {{copy:stateLength}}. Press Enter at the end to increase the length by one. `getCharacterCount()` and `maxLength` count the same graphemes. `👍🏽`, `👨‍👩‍👧‍👦` and a line break each count as one.
 
 Return a primitive for a small status value. For formatting buttons and history controls, prefer `useIsActive`, `useCanUndo`, and `useCanRedo`. Use `useEditorContext` when a control receives the editor through `EditorProvider`.

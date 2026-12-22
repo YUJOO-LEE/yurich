@@ -13,6 +13,12 @@ Exécute une commande par son nom. Un nom inconnu déclenche une erreur. L’exe
 
 {{example:execute}}
 
+{{member:clear-formatting}}
+
+Supprime la mise en forme en ligne et les liens de la sélection. Le texte et les blocs sont conservés. Une commande enregistrée sous ce nom est prioritaire.
+
+{{example:clear-formatting}}
+
 {{member:is-active}}
 
 Vérifie si une commande ou une extension est active. Dans React, utilisez [useIsActive](/yurich/api/use-editor/#use-is-active).

@@ -2,7 +2,7 @@
 
 启用 `Bold`，将按钮连接到 `toggleBold`，并用 `useIsActive` 读取状态。
 
-选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。再次点击可取消。
+选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。再次点击可取消。 输入 `**Yurich**` 后，`Yurich` 会变为粗体。立即撤销一次即可恢复星号。
 
 快捷键为 `Mod+B`。将光标放在文字中，按 `Mod+B` 后输入，新文字会加粗。再按一次可关闭加粗并继续输入。部分加粗的选区会整体变为粗体。
 
@@ -44,13 +44,13 @@
 
 选中 “{{copy:demoLink}}”，点击 **{{copy:addLink}}** 并输入 `https://example.com`。把光标放进链接后，点击 **{{copy:removeLink}}** 来移除链接。
 
-支持 `http://`、`https://` 和 `mailto:`。没有选区时，URL 本身是显示的链接文字。
+支持 `http://`、`https://` 和 `mailto:`。没有选区时，URL 本身是显示的链接文字。 注册 `Link` 后，在网址后按空格或回车，或粘贴网址，即可创建链接。选中文字后粘贴网址可为选中的文字添加链接。
 
 # 标题 {#heading}
 
 启用 `Heading` 并给 `setHeading` 传入 1 到 6 的数字。
 
-将光标放进 “{{copy:headingSample}}” 并点 **{{copy:headingTwo}}**，会生成 `{{copy:headingResult}}`。**{{copy:paragraph}}** 恢复段落。
+将光标放进 “{{copy:headingSample}}” 并点 **{{copy:headingTwo}}**，会生成 `{{copy:headingResult}}`。**{{copy:paragraph}}** 恢复段落。 在段落开头输入 `#` 或 `##` 并按空格键，即可分别创建一级或二级标题。
 
 多块选择会作用于每个选中块。列表项设为标题后会移出列表。
 
@@ -58,7 +58,7 @@
 
 启用 `OrderedList` 并调用 `toggleOrderedList`。
 
-选中两个段落并点击 **{{copy:ordered}}**。将生成包含两个 `<li>` 的 `<ol>`。
+选中两个段落并点击 **{{copy:ordered}}**。将生成包含两个 `<li>` 的 `<ol>`。 在段落开头输入 `1.` 并按空格键，即可开始有序列表。
 
 只有光标时切换当前项。取消中间一项的格式可能会拆分列表。
 
@@ -66,7 +66,7 @@
 
 启用 `UnorderedList` 并调用 `toggleUnorderedList`。
 
-选中 “{{copy:unorderedFirst}}” 和 “{{copy:unorderedSecond}}” 并点击 **{{copy:unordered}}**。将生成包含两个 `<li>` 的 `<ul>`。
+选中 “{{copy:unorderedFirst}}” 和 “{{copy:unorderedSecond}}” 并点击 **{{copy:unordered}}**。将生成包含两个 `<li>` 的 `<ul>`。 在段落开头输入 `-` 并按空格键，即可开始无序列表。
 
 也可启用 `OrderedList`。转换时只改变选中的列表项。
 
@@ -74,7 +74,7 @@
 
 启用 `Blockquote` 并调用 `toggleBlockquote`。
 
-把光标放进示例段落，点击 **{{copy:quote}}** 后会得到 `{{copy:quoteResult}}`。
+把光标放进示例段落，点击 **{{copy:quote}}** 后会得到 `{{copy:quoteResult}}`。 在段落开头输入 `>` 并按空格键，即可创建引用块。
 
 引用样式由应用设置。列表项变成引用时会移出列表。
 
@@ -131,6 +131,6 @@
 
 用 `useEditorState` 的 selector 读取由编辑器派生的值。
 
-“{{copy:stateSample}}”的初始长度为 {{copy:stateLength}}。在末尾按 Enter 键，长度会增加 1。`getText().length` 按 UTF-16 代码单元计算长度，包含换行符。
+“{{copy:stateSample}}”的初始长度为 {{copy:stateLength}}。在末尾按 Enter 键，长度会增加 1。`getCharacterCount()` 和 `maxLength` 的计数规则一致。`👍🏽`、`👨‍👩‍👧‍👦` 和换行符各算一个字符。
 
 简单指示器返回数字或字符串。用 `useIsActive` 或历史钩子读取专用状态。

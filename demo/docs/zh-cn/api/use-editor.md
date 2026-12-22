@@ -11,6 +11,9 @@
 | `extensions` | `Extension[]` | 必填的扩展列表。 |
 | `initialValue?` | `string` | 仅初始化时读取的 HTML。 |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | 禁用编辑，后续更改也会生效。 (默认值 `false`) |
+| `inputRules?` | `boolean` | 输入时自动应用已注册扩展的格式。设置 `inputRules: false` 后仍可使用手动命令。 (默认值 `true`) |
+| `autoLink?` | `boolean` | 注册 `Link` 后，在网址后按空格或回车，或粘贴网址，即可创建链接。选中文字后粘贴网址可为选中的文字添加链接。 (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | 最大字符数，默认不设上限。粘贴时仅插入剩余字数能容纳的内容。 |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | 接收更新后的 HTML。 |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | 接收更新后的文档树。 |
 | `sanitize?` | `boolean` | 过滤输出的 HTML。 (默认值 `true`) |

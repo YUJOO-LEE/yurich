@@ -30,6 +30,18 @@ Retorna texto simples com quebras entre blocos e em `<br>`.
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` e `maxLength` usam a mesma contagem. `👍🏽`, `👨‍👩‍👧‍👦` e uma quebra de linha contam como um caractere cada.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+Conta os segmentos de palavras de `Intl.Segmenter` que contêm letras ou números.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 Retorna `true` quando não há texto. Linhas vazias não contam, mas espaços contam.

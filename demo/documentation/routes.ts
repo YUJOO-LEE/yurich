@@ -24,8 +24,8 @@ export const extensionGuideIds = Object.keys(extensionGuides) as ExtensionGuide[
 export const apiTopics = {
   'editor-instance': { glyph: SquareCode, intro: 'isEditable, setEditable, getHTML, setHTML, getJSON, getMarkdown, setMarkdown' },
   selection: { glyph: Keyboard, intro: 'getSelection, restoreSelection, getSelectedText, getSelectionRect, focus' },
-  content: { glyph: Pencil, intro: 'insertText, insertHTML, replaceSelection, getText, isEmpty, clearContent' },
-  'commands-and-state': { glyph: Bold, intro: 'execute, isActive, toggleMark, setBlock, toggleList, setBlockStyle' },
+  content: { glyph: Pencil, intro: 'insertText, insertHTML, replaceSelection, getText, getCharacterCount, getWordCount, isEmpty, clearContent' },
+  'commands-and-state': { glyph: Bold, intro: 'execute, clearFormatting, isActive, toggleMark, setBlock, toggleList, setBlockStyle' },
   history: { glyph: History, intro: 'undo, redo, canUndo, canRedo' },
   events: { glyph: Workflow, intro: 'onChange, onChangeJSON, subscribe, revision' },
   'use-editor': { glyph: Code, intro: 'useEditor, useEditorContext, useEditorState, useIsActive, useCanUndo, useCanRedo' },

@@ -2,7 +2,7 @@
 
 Tambahkan `Bold` ke `extensions` dan hubungkan tombol ke `toggleBold`.
 
-Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`. Klik lagi untuk melepas format.
+Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`. Klik lagi untuk melepas format. Ketik `**Yurich**` untuk menebalkan `Yurich`. Urungkan sekali untuk mengembalikan tanda bintang.
 
 Pintasan `Mod+B` menjalankan perintah yang sama. Letakkan kursor, tekan `Mod+B`, lalu ketik untuk menambah teks tebal. Tekan lagi untuk melanjutkan tanpa format tebal.
 
@@ -44,13 +44,13 @@ Aktifkan `Link`, lalu panggil `editor.execute('setLink', { href })`. Contoh memp
 
 Pilih “{{copy:demoLink}}”, klik **{{copy:addLink}}**, dan masukkan `https://example.com`. Dari dalam tautan, klik **{{copy:removeLink}}** untuk menghapusnya.
 
-Gunakan `http://`, `https://`, atau `mailto:`. Tanpa pilihan, URL menjadi teks tautan.
+Gunakan `http://`, `https://`, atau `mailto:`. Tanpa pilihan, URL menjadi teks tautan. Dengan `Link`, tekan Spasi atau Enter setelah URL atau tempel URL untuk membuat tautan. Tempel URL pada teks yang dipilih untuk menautkannya.
 
 # Judul {#heading}
 
 Aktifkan `Heading` dan kirim angka 1 sampai 6 sebagai nilai `setHeading`.
 
-Pada “{{copy:headingSample}}”, klik **{{copy:headingTwo}}**. Keluaran memuat `{{copy:headingResult}}`. Klik **{{copy:paragraph}}** untuk mengembalikan paragraf.
+Pada “{{copy:headingSample}}”, klik **{{copy:headingTwo}}**. Keluaran memuat `{{copy:headingResult}}`. Klik **{{copy:paragraph}}** untuk mengembalikan paragraf. Ketik `#` atau `##` di awal paragraf lalu tekan Spasi untuk membuat judul tingkat 1 atau 2.
 
 Perintah berlaku pada blok terpilih. Item yang diubah menjadi judul keluar dari daftar.
 
@@ -58,7 +58,7 @@ Perintah berlaku pada blok terpilih. Item yang diubah menjadi judul keluar dari 
 
 Aktifkan `OrderedList` dan panggil `toggleOrderedList` untuk langkah berurutan.
 
-Pilih dua paragraf dan klik **{{copy:ordered}}**. Hasilnya `<ol>` dengan dua `<li>`.
+Pilih dua paragraf dan klik **{{copy:ordered}}**. Hasilnya `<ol>` dengan dua `<li>`. Ketik `1.` di awal paragraf lalu tekan Spasi untuk memulai daftar bernomor.
 
 Kursor di dalam item menargetkan item itu. Melepas format item di tengah dapat membagi daftar.
 
@@ -66,7 +66,7 @@ Kursor di dalam item menargetkan item itu. Melepas format item di tengah dapat m
 
 Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 
-Pilih “{{copy:unorderedFirst}}” dan “{{copy:unorderedSecond}}”, lalu klik **{{copy:unordered}}**. HTML berisi `<ul>` dengan dua `<li>`.
+Pilih “{{copy:unorderedFirst}}” dan “{{copy:unorderedSecond}}”, lalu klik **{{copy:unordered}}**. HTML berisi `<ul>` dengan dua `<li>`. Ketik `-` di awal paragraf lalu tekan Spasi untuk memulai daftar berpoin.
 
 Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih.
 
@@ -74,7 +74,7 @@ Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih.
 
 Aktifkan `Blockquote` dan jalankan `toggleBlockquote` untuk mengubah blok.
 
-Klik **{{copy:quote}}** pada paragraf contoh untuk mendapatkan `{{copy:quoteResult}}`.
+Klik **{{copy:quote}}** pada paragraf contoh untuk mendapatkan `{{copy:quoteResult}}`. Ketik `>` di awal paragraf lalu tekan Spasi untuk membuat blok kutipan.
 
 Atur gaya kutipan di aplikasi. Mengubah item menjadi kutipan mengeluarkannya dari daftar.
 
@@ -131,6 +131,6 @@ Jangan ubah JSON langsung. Muat ulang dari [HTML yang disimpan](/yurich/id/#save
 
 Gunakan `useEditorState` untuk memantau nilai yang dihitung dari editor.
 
-Panjang awal “{{copy:stateSample}}” adalah {{copy:stateLength}}. Tekan Enter di akhir teks untuk menambah panjangnya satu unit. `getText().length` menghitung unit kode UTF-16, termasuk karakter baris baru.
+Panjang awal “{{copy:stateSample}}” adalah {{copy:stateLength}}. Tekan Enter di akhir teks untuk menambah panjangnya satu unit. `getCharacterCount()` dan `maxLength` memakai hitungan yang sama. `👍🏽`, `👨‍👩‍👧‍👦`, dan baris baru masing-masing dihitung satu karakter.
 
 Kembalikan nilai primitif untuk indikator sederhana. Gunakan `useIsActive` atau hook riwayat untuk status khusus.

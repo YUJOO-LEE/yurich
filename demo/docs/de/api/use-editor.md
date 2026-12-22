@@ -11,6 +11,9 @@ Liefert für die Lebensdauer der Komponente dieselbe Instanz.
 | `extensions` | `Extension[]` | Erforderliche Liste der Erweiterungen. |
 | `initialValue?` | `string` | Einmalig gelesenes HTML. |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Sperrt Änderungen und reagiert auf neue Werte. (Standard `false`) |
+| `inputRules?` | `boolean` | Aktiviert die automatische Formatierung beim Tippen. Mit `inputRules: false` bleiben die Befehle verfügbar. (Standard `true`) |
+| `autoLink?` | `boolean` | Mit `Link` wird eine URL nach einem Leerzeichen, der Eingabetaste oder beim Einfügen zum Link. Füge eine URL über einer Auswahl ein, um den ausgewählten Text zu verlinken. (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | Maximale Zeichenzahl, standardmäßig unbegrenzt. Beim Einfügen wird nur der passende Teil übernommen. |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Empfängt das aktualisierte HTML. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Empfängt den aktualisierten Dokumentbaum. |
 | `sanitize?` | `boolean` | Filtert ausgegebenes HTML. (Standard `true`) |

@@ -37,14 +37,30 @@ export const keepTextSelection = (mutate: () => void): void => {
   if (!sel) return mutate();
   const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
   mutate();
-  if (anchorNode instanceof Text && focusNode instanceof Text && anchorNode.isConnected && focusNode.isConnected) {
+  // The caret of an empty list item rests on the item itself.
+  const emptyItem = !anchorOffset && !focusOffset && anchorNode === focusNode && anchorNode?.nodeName === 'LI';
+  if ((emptyItem || (anchorNode instanceof Text && focusNode instanceof Text)) && anchorNode.isConnected && focusNode?.isConnected) {
     setSelection(sel, ...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
   }
 };
 
+export const textBefore = (root: Node, node: Node, offset: number): string => {
+  const range = new Range();
+  range.setStart(root, 0);
+  range.setEnd(node, offset);
+  return range.toString();
+};
+
+export const collapseAfter = (node: Node): void => {
+  getSelection()?.collapse(node.parentNode, childIndex(node) + 1);
+};
+
 export const collapseToEnd = (node: Node, beforeBreak = false): void => {
   let last = node;
-  while (last.lastChild) last = last.lastChild;
+  while (last.lastChild) {
+    if (last.nodeName === 'A') return collapseAfter(last);
+    last = last.lastChild;
+  }
 
   const sel = getSelection();
   if (last instanceof Text) sel?.collapse(last, last.length);
@@ -61,7 +77,7 @@ const toPosition = (root: Node, node: Node, offset: number): Position => {
   return [path.reverse(), offset];
 };
 
-const fromPosition = (root: Node, [path, offset]: Position): [Node, number] => {
+export const fromPosition = (root: Node, [path, offset]: Position): [Node, number] => {
   let node: Node = root;
   for (const index of path) {
     const child = node.childNodes.item(index);
@@ -87,10 +103,10 @@ const remap = (html: string, position: Position, schema: Schema, selector: strin
 export const saveSelection = (root: HTMLElement): SelectionPath | null => {
   const sel = getSelection();
   if (!sel || !getRange(root, sel)) return null;
-  const { anchorNode, focusNode, focusOffset } = sel;
-  const anchor = toPosition(root, anchorNode!, sel.anchorOffset);
-  return [anchor, sel.isCollapsed ? anchor :
-    anchorNode === focusNode ? [anchor[0], focusOffset] : toPosition(root, focusNode!, focusOffset)];
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
+  const anchor = toPosition(root, anchorNode!, anchorOffset);
+  if (anchorNode !== focusNode) return [anchor, toPosition(root, focusNode!, focusOffset)];
+  return [anchor, anchorOffset === focusOffset ? anchor : [anchor[0], focusOffset]];
 };
 
 export const restoreSelection = (

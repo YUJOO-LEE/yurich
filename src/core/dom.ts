@@ -1,15 +1,14 @@
 import { isBlock, type Schema } from './schema';
 
-export const wrapLooseContent = (parent: Node, schema: Schema, marker?: Node): HTMLElement[] => {
+export const wrapLooseContent = (parent: HTMLElement | DocumentFragment, schema: Schema, marker?: Node): HTMLElement[] => {
   const created: HTMLElement[] = [];
   let hasBlock = false;
   const run: ChildNode[] = [];
   const flush = (): void => {
     if (run.length === 0) return;
-    const hasContent = run.some(node => node instanceof Element || node.textContent?.trim());
     // Whitespace between blocks is source formatting; whitespace on its own is what the user typed
-    if (hasContent || !hasBlock) {
-      const p = (parent.ownerDocument ?? document).createElement('p');
+    if (!hasBlock || run.some(node => node instanceof Element || node.textContent?.trim())) {
+      const p = parent.ownerDocument.createElement('p');
       parent.insertBefore(p, run[0]);
       p.append(...run);
       created.push(p);
@@ -63,6 +62,8 @@ export const topLevelChild = (root: Node, node: Node): Node | null => {
 export const isList = (node: Node | null): node is HTMLElement =>
   node instanceof HTMLElement && (node.localName === 'ul' || node.localName === 'ol');
 
-export const sameAttributes = (a: Element, b: Element): boolean =>
-  a.attributes.length === b.attributes.length &&
-  Array.from(a.attributes).every(attr => b.getAttribute(attr.name) === attr.value);
+export const sameAttributes = (a: Element, b: Element): boolean => {
+  if (a.attributes.length !== b.attributes.length) return false;
+  for (const { name, value } of a.attributes) if (b.getAttribute(name) !== value) return false;
+  return true;
+};

@@ -13,6 +13,12 @@
 
 {{example:execute}}
 
+{{member:clear-formatting}}
+
+चुने हुए टेक्स्ट से लिंक और इनलाइन फ़ॉर्मैट हटाता है। टेक्स्ट और ब्लॉक बने रहते हैं। इसी नाम से रजिस्टर की गई कमांड को प्राथमिकता मिलती है।
+
+{{example:clear-formatting}}
+
 {{member:is-active}}
 
 जाँचता है कि कमांड या एक्सटेंशन सक्रिय है या नहीं। React के कंट्रोल के लिए [useIsActive](/yurich/api/use-editor/#use-is-active) इस्तेमाल करें।

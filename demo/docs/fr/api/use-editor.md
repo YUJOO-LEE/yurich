@@ -11,6 +11,9 @@ Renvoie la même instance pendant toute la durée de vie du composant.
 | `extensions` | `Extension[]` | Liste obligatoire des extensions. |
 | `initialValue?` | `string` | HTML lu une seule fois. |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Désactive les modifications et suit les changements. (Par défaut `false`) |
+| `inputRules?` | `boolean` | Active le formatage automatique à la saisie. Avec `inputRules: false`, les commandes restent disponibles. (Par défaut `true`) |
+| `autoLink?` | `boolean` | Avec `Link`, appuyez sur Espace ou Entrée après une URL, ou collez-la pour créer un lien. Collez une URL sur une sélection pour lier le texte sélectionné. (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | Nombre maximal de caractères, sans limite par défaut. Seule la partie qui tient dans la limite est collée. |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Reçoit le HTML mis à jour. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Reçoit l’arbre du document mis à jour. |
 | `sanitize?` | `boolean` | Filtre le HTML en sortie. (Par défaut `true`) |

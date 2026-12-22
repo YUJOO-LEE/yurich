@@ -4,7 +4,7 @@ Jalankan perintah ekstensi dan periksa format pada seleksi.
 
 {{member:execute}}
 
-Menjalankan perintah berdasarkan nama. Nama yang tidak terdaftar memicu galat. Contoh ini memerlukan `Bold` dan `Heading`.
+Menjalankan perintah berdasarkan nama. Nama yang tidak dikenal memicu galat. Contoh ini memerlukan `Bold` dan `Heading`.
 
 | Parameter | Tipe | Keterangan |
 | --- | --- | --- |
@@ -12,6 +12,12 @@ Menjalankan perintah berdasarkan nama. Nama yang tidak terdaftar memicu galat. C
 | `value?` | `unknown` | Nilai untuk perintah. |
 
 {{example:execute}}
+
+{{member:clear-formatting}}
+
+Menghapus format sebaris dan tautan pada pilihan tanpa mengubah teks dan struktur blok. Perintah terdaftar dengan nama yang sama diutamakan.
+
+{{example:clear-formatting}}
 
 {{member:is-active}}
 

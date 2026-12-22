@@ -4,7 +4,7 @@
 
 {{member:execute}}
 
-按名称执行命令。未注册的命令会抛出错误。示例需要 `Bold` 和 `Heading`。
+按名称执行命令。未知命令会抛出错误。示例需要 `Bold` 和 `Heading`。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
@@ -12,6 +12,12 @@
 | `value?` | `unknown` | 传给命令的值。 |
 
 {{example:execute}}
+
+{{member:clear-formatting}}
+
+清除选区内的行内格式和链接，保留文字和块结构。已注册的同名命令优先执行。
+
+{{example:clear-formatting}}
 
 {{member:is-active}}
 

@@ -6,16 +6,16 @@ export function useEditor(options: MarkdownEditorOptions): MarkdownEditorInstanc
 export function useEditor(options: EditorOptions): EditorInstance;
 export function useEditor(options: EditorOptions | MarkdownEditorOptions): EditorInstance {
   const [editor] = useState(() => createEditor(options));
-  const { extensions, onChange, onChangeJSON, readOnly } = options;
+  const { extensions, onChange, onChangeJSON, readOnly, inputRules, autoLink, maxLength } = options;
   const previousReadOnly = useRef(readOnly);
 
   useEffect(() => {
     editor.setOptions({
-      extensions, onChange, onChangeJSON,
+      extensions, onChange, onChangeJSON, inputRules, autoLink, maxLength,
       ...(previousReadOnly.current === readOnly ? {} : { readOnly }),
     });
     previousReadOnly.current = readOnly;
-  }, [editor, extensions, onChange, onChangeJSON, readOnly]);
+  }, [editor, extensions, onChange, onChangeJSON, readOnly, inputRules, autoLink, maxLength]);
 
   useEffect(() => () => editor.destroy(), [editor]);
 

@@ -13,6 +13,12 @@
 
 {{example:execute}}
 
+{{member:clear-formatting}}
+
+Удаляет строчное форматирование и ссылки из выделения, сохраняя текст и структуру блоков. Зарегистрированная команда с таким именем имеет приоритет.
+
+{{example:clear-formatting}}
+
 {{member:is-active}}
 
 Проверяет, активна ли команда или расширение. Для кнопок React используйте [useIsActive](/yurich/api/use-editor/#use-is-active).

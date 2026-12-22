@@ -4,7 +4,7 @@
 
 {{member:execute}}
 
-이름으로 명령을 실행합니다. 등록되지 않은 명령은 오류를 일으킵니다. 예제에는 `Bold`와 `Heading`이 필요합니다.
+이름으로 명령을 실행합니다. 알 수 없는 명령 이름을 전달하면 오류가 발생합니다. 예제에는 `Bold`와 `Heading`이 필요합니다.
 
 | 매개변수 | 타입 | 설명 |
 | --- | --- | --- |
@@ -12,6 +12,12 @@
 | `value?` | `unknown` | 명령에 전달할 값입니다. |
 
 {{example:execute}}
+
+{{member:clear-formatting}}
+
+선택한 글자와 블록 구조를 유지하고 링크 등 인라인 서식을 지웁니다. 앱에서 같은 이름으로 등록한 명령이 우선합니다.
+
+{{example:clear-formatting}}
 
 {{member:is-active}}
 

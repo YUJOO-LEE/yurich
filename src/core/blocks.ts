@@ -1,8 +1,7 @@
-import type { Schema } from './schema';
-import { isBlock } from './schema';
+import { canonicalSpec, isBlock, type Schema } from './schema';
 import { isList, renameElement, topLevelChild } from './dom';
 import { convertListItem, isIndentation, liftListItems, liftQuote } from './lifting';
-import { childIndex, clampPosition, collapseToEnd, isBackward, setSelection } from './selection';
+import { childIndex, clampPosition, collapseToEnd, isBackward, setSelection, textBefore } from './selection';
 
 const isTextBlock = (node: Node, schema: Schema): node is HTMLElement =>
   isBlock(node, schema) && !isList(node);
@@ -17,10 +16,7 @@ export const innermostBlock = (node: Node, root: Node, schema: Schema): HTMLElem
 // Only the end boundary can cut through the last of several disjoint text blocks.
 const endsBeforeText = (range: Range, last: HTMLElement): boolean => {
   if (!last.contains(range.endContainer)) return !last.textContent;
-  const prefix = new Range();
-  prefix.setStart(last, 0);
-  prefix.setEnd(range.endContainer, range.endOffset);
-  return prefix.toString() === '';
+  return !textBefore(last, range.endContainer, range.endOffset);
 };
 
 const boundaryNode = (node: Node, offset: number): Node =>
@@ -32,7 +28,7 @@ export const selectedBlocks = (root: HTMLElement, range: Range, schema: Schema):
   const last = !range.collapsed && innermostBlock(boundaryNode(range.endContainer, range.endOffset), root, schema);
   if (!last || first === last) return [first];
 
-  const blocks = Array.from(root.querySelectorAll<HTMLElement>(schema.blockSelector)).filter(el =>
+  const blocks = [...root.querySelectorAll<HTMLElement>(schema.blockSelector)].filter(el =>
     isTextBlock(el, schema) && !el.querySelector(schema.blockSelector) && range.intersectsNode(el));
 
   // Triple-click ends the selection at offset 0 of the next block; that block is not selected
@@ -86,9 +82,8 @@ export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Ran
 };
 
 export const enclosingFormat = (node: Node, root: HTMLElement, selector: string): HTMLElement | null => {
-  const element = node instanceof Element ? node : node.parentElement;
-  const format = element?.closest<HTMLElement>(selector) ?? null;
-  return format !== root && root.contains(format) ? format : null;
+  const format = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(selector);
+  return format && format !== root && root.contains(format) ? format : null;
 };
 
 export const prepareBackspaceLift = (root: HTMLElement, range: Range, schema: Schema): (() => HTMLElement | null) | null => {
@@ -151,8 +146,8 @@ const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement): boole
   block.localName === tag || (tag === 'blockquote' && enclosingFormat(block, root, tag) !== null);
 
 export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, toggle = false): void => {
-  const spec = schema.blocks.get(tag);
-  if (!spec || spec.tag !== tag || tag === 'li' || tag === 'ul' || tag === 'ol') return;
+  const spec = canonicalSpec(schema.blocks, tag);
+  if (!spec || tag === 'li' || tag === 'ul' || tag === 'ol') return;
 
   ensureBlock(root, range);
   const blocks = selectedBlocks(root, range, schema);

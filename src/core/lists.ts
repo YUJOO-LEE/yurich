@@ -8,7 +8,7 @@ const isItemOf = (block: HTMLElement, tag: ListTag): boolean =>
   block.localName === 'li' && block.parentElement?.localName === tag;
 
 const listBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] =>
-  Array.from(new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, 'li') ?? block)));
+  [...new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, 'li') ?? block))];
 
 export const isListActive = (root: HTMLElement, range: Range, schema: Schema, tag: ListTag): boolean => {
   const blocks = listBlocks(root, range, schema);

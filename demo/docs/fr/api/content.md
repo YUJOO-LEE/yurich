@@ -30,6 +30,18 @@ Renvoie le texte brut avec des sauts de ligne entre les blocs et à chaque `<br>
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` et `maxLength` comptent de la même façon. `👍🏽`, `👨‍👩‍👧‍👦` et un saut de ligne comptent chacun pour un caractère.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+Compte les segments de mots de `Intl.Segmenter` contenant une lettre ou un chiffre.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 Renvoie `true` en l’absence de texte. Les lignes vides ne comptent pas, les espaces comptent.

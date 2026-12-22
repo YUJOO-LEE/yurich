@@ -30,6 +30,18 @@
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()` 和 `maxLength` 的计数规则一致。`👍🏽`、`👨‍👩‍👧‍👦` 和换行符各算一个字符。
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+统计 `Intl.Segmenter` 划分出的含有文字或数字的单词片段。
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 没有文字时返回 `true`。空行视为空，空格算作文字。

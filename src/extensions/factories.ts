@@ -1,6 +1,7 @@
 import type { Extension } from '../core/types';
 
-export const commandName = (name: string): string => `toggle${name[0].toUpperCase()}${name.slice(1)}`;
+export const commandName = (name: string, prefix = 'toggle'): string =>
+  `${prefix}${name[0].toUpperCase()}${name.slice(1)}`;
 
 /** An inline format toggled over a selection or for typing at a caret. */
 export const mark = (options: {

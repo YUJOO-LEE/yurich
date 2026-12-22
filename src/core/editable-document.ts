@@ -1,19 +1,21 @@
 import { parseHTMLDocument } from './html-parser';
 import { topLevelChild } from './dom';
+import { measureCharacters, wordCount } from './count';
 import { normalize } from './normalize';
 import { historyFragment, parseHTML, sanitizeFragment, sanitizeNodes } from './sanitize';
 import type { Schema } from './schema';
 import { nodesToJSON, plainText } from './serialize';
 import type { NodeJSON } from './types';
 
-type BlockCache = { raw?: string; html?: string; json?: NodeJSON[] };
+type Counts = { characters?: number; words?: number };
+type BlockCache = Counts & { raw?: string; html?: string; json?: NodeJSON[]; text?: string };
 
 export const createEditableDocument = (root: HTMLElement, onMutation: () => void) => {
   let cache = new WeakMap<Node, BlockCache>();
   // null records a text-only edit that needs a history entry but no DOM repair.
   const dirty = new Set<Node | null>();
   let previousSelector: string | false = false;
-  let text: string | undefined;
+  let totals: Counts & { text?: string } = {};
 
   const eachBlock = (visit: (block: Element, entry: BlockCache) => void): void => {
     for (let block = root.firstElementChild; block; block = block.nextElementSibling) {
@@ -48,11 +50,20 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
 
   observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true });
 
+  // Reading from an input handler must not split typing into separate undo steps.
+  const pending = (): boolean => {
+    if (!dirty.size) {
+      collect();
+      if (dirty.size) queueMicrotask(onMutation);
+    }
+    return !!dirty.size;
+  };
+
   const finishChanges = (full?: boolean): void => {
     const records = observer.takeRecords();
     if (!full) collect(records);
     dirty.clear();
-    text = undefined;
+    totals = {};
     previousSelector = false;
   };
 
@@ -69,7 +80,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     },
     invalidate(selector: string | false): void {
       cache = new WeakMap();
-      text = undefined;
+      totals = {};
       previousSelector = selector || previousSelector;
     },
     blocks(): string[] {
@@ -79,13 +90,21 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       return blocks;
     },
     getText(schema: Schema): string {
-      // Reading from an input handler must not split typing into separate undo steps.
-      if (!dirty.size) {
-        collect();
-        if (!dirty.size) return text ??= plainText(root, schema);
-        queueMicrotask(onMutation);
-      }
-      return plainText(root, schema);
+      return pending() ? plainText(root, schema) : totals.text ??= plainText(root, schema);
+    },
+    count(schema: Schema, byWord = false): number {
+      const measure = byWord ? wordCount : measureCharacters;
+      const key = byWord ? 'words' : 'characters';
+      if (pending() || previousSelector) return measure(plainText(root, schema));
+      if (totals[key] != null) return totals[key];
+      let total = 0;
+      eachBlock((block, entry) => {
+        const value = entry.text ??= plainText(block, schema);
+        total += entry[key] ??= measure(value);
+        // The separator between two blocks forms one grapheme with a preceding CR.
+        if (!byWord && block.nextSibling && !value.endsWith('\r')) total++;
+      });
+      return totals[key] = total;
     },
     getHTML(schema: Schema, sanitize: boolean): string {
       if (!sanitize) return root.innerHTML;

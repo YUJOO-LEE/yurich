@@ -11,6 +11,9 @@
 | `extensions` | `Extension[]` | 登録する拡張の一覧です。必須です。 |
 | `initialValue?` | `string` | 初回だけ読み込む HTML です。 |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | 編集を無効にします。変更も反映します。 (既定値 `false`) |
+| `inputRules?` | `boolean` | 入力時に登録済みの書式を自動で適用します。`inputRules: false` にしてもコマンドは使えます。 (既定値 `true`) |
+| `autoLink?` | `boolean` | `Link` を登録すると、URL の後にスペースか Enter を入力したときや、URL を貼り付けたときにリンクになります。選択範囲に URL を貼り付けると、選択した文字列にリンクが付きます。 (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | 文字数の上限です。既定では無制限です。貼り付け時には上限に収まる分だけ挿入します。 |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | 変更後の HTML を受け取ります。 |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | 変更後の文書ツリーを受け取ります。 |
 | `sanitize?` | `boolean` | 出力 HTML をフィルターします。 (既定値 `true`) |

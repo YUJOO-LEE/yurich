@@ -1,49 +1,36 @@
-import { formatTypedText, isMarkActive } from './marks';
-import { getRange } from './selection';
+import { isMarkActive } from './marks';
 import type { MarkSpec } from './types';
+
+export type PendingMarks = ReadonlyMap<string, boolean>;
 
 export const createTypingMarks = () => {
   let caret: Node | null = null;
-  let offset = 0;
-  const marks = new Map<MarkSpec, boolean>();
+  let offset: number | undefined;
 
-  const atCaret = (range: Range | null): boolean => !!range?.collapsed &&
-    caret === range.startContainer && offset === range.startOffset;
+  const atCaret = (range: Range | null): boolean =>
+    !!range?.collapsed && caret === range.startContainer && offset === range.startOffset;
 
-  const clear = (): void => {
-    caret = null;
-    marks.clear();
-  };
-
-  const follow = (range: Range | null): void => {
-    if (!range?.collapsed) return clear();
-    caret = range.startContainer;
-    offset = range.startOffset;
-  };
-
-  const sync = (range: Range | null): void => {
-    if (caret && !atCaret(range)) clear();
-  };
-
-  return {
+  const state = {
     composing: false,
-    clear,
-    sync,
-    follow,
-    toggle(root: HTMLElement, range: Range, spec: MarkSpec): void {
-      sync(range);
-      follow(range);
-      marks.set(spec, !(marks.get(spec) ?? isMarkActive(root, range, spec)));
+    rejected: false,
+    unlinked: undefined as number[] | undefined,
+    pending: undefined as PendingMarks | undefined,
+    follow(range?: Range | null, marks?: PendingMarks): void {
+      caret = range?.collapsed ? range.startContainer : null;
+      offset = range?.startOffset;
+      state.pending = caret ? marks : undefined;
+    },
+    sync(range: Range | null): void {
+      if (state.pending && !atCaret(range)) state.follow();
     },
     isActive(root: HTMLElement, range: Range, spec: MarkSpec): boolean {
-      const pending = atCaret(range) ? marks.get(spec) : undefined;
-      return pending ?? isMarkActive(root, range, spec);
+      return (atCaret(range) ? state.pending?.get(spec.tag) : undefined) ?? isMarkActive(root, range, spec);
     },
-    applyToInput(root: HTMLElement, text: string): boolean {
-      if (!caret) return false;
-      const range = text ? getRange(root) : null;
-      if (range) formatTypedText(root, range, text, marks);
-      return true;
+    toggle(root: HTMLElement, range: Range, spec: MarkSpec): void {
+      state.sync(range);
+      // Each undo snapshot can keep the map until the next toggle.
+      state.follow(range, new Map(state.pending).set(spec.tag, !state.isActive(root, range, spec)));
     },
   };
+  return state;
 };

@@ -2,7 +2,7 @@
 
 Ajoutez `Bold` à `extensions` et reliez le bouton à `toggleBold`. `useIsActive` indique l’état du format.
 
-Sélectionnez « Yurich » et cliquez sur **{{copy:bold}}**. La sortie contient `<strong>Yurich</strong>`. Cliquez à nouveau pour retirer le gras.
+Sélectionnez « Yurich » et cliquez sur **{{copy:bold}}**. La sortie contient `<strong>Yurich</strong>`. Cliquez à nouveau pour retirer le gras. Tapez `**Yurich**` pour mettre `Yurich` en gras. Annulez la dernière action pour retrouver les astérisques.
 
 Le raccourci est `Mod+B`. Placez le curseur, appuyez sur `Mod+B` et saisissez du texte pour l’écrire en gras. Appuyez de nouveau pour continuer sans gras. Le gras s’applique à toute la sélection si elle n’est formatée qu’en partie.
 
@@ -44,13 +44,13 @@ Activez `Link` et appelez `editor.execute('setLink', { href })`. L’exemple con
 
 Sélectionnez « {{copy:demoLink}} », cliquez sur **{{copy:addLink}}** et saisissez `https://example.com`. Dans le lien, cliquez sur **{{copy:removeLink}}** pour le retirer.
 
-Les préfixes autorisés sont `http://`, `https://` et `mailto:`. Sans sélection, l’URL devient le texte du lien.
+Les préfixes autorisés sont `http://`, `https://` et `mailto:`. Sans sélection, l’URL devient le texte du lien. Avec `Link`, appuyez sur Espace ou Entrée après une URL, ou collez-la pour créer un lien. Collez une URL sur une sélection pour lier le texte sélectionné.
 
 # Titre {#heading}
 
 Activez `Heading` et passez à `setHeading` un niveau de 1 à 6.
 
-Dans « {{copy:headingSample}} », cliquez sur **{{copy:headingTwo}}** pour obtenir `{{copy:headingResult}}`. Cliquez sur **{{copy:paragraph}}** pour revenir au paragraphe.
+Dans « {{copy:headingSample}} », cliquez sur **{{copy:headingTwo}}** pour obtenir `{{copy:headingResult}}`. Cliquez sur **{{copy:paragraph}}** pour revenir au paragraphe. Tapez `#` ou `##` en début de paragraphe puis appuyez sur Espace pour obtenir un titre de niveau 1 ou 2.
 
 La commande peut s’appliquer à plusieurs blocs. Un élément de liste transformé en titre quitte la liste.
 
@@ -58,7 +58,7 @@ La commande peut s’appliquer à plusieurs blocs. Un élément de liste transfo
 
 Activez `OrderedList` et utilisez `toggleOrderedList` pour des étapes qui doivent rester dans l’ordre.
 
-Sélectionnez les deux paragraphes et cliquez sur **{{copy:ordered}}**. Le résultat est un `<ol>` qui contient deux `<li>`.
+Sélectionnez les deux paragraphes et cliquez sur **{{copy:ordered}}**. Le résultat est un `<ol>` qui contient deux `<li>`. Tapez `1.` en début de paragraphe puis appuyez sur Espace pour commencer une liste numérotée.
 
 Le curseur dans un seul élément cible cet élément. Retirer la mise en forme d’un élément intermédiaire peut scinder la liste.
 
@@ -66,7 +66,7 @@ Le curseur dans un seul élément cible cet élément. Retirer la mise en forme 
 
 Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 
-Sélectionnez « {{copy:unorderedFirst}} » et « {{copy:unorderedSecond}} », puis cliquez sur **{{copy:unordered}}**. Le HTML contient un `<ul>` avec deux `<li>`.
+Sélectionnez « {{copy:unorderedFirst}} » et « {{copy:unorderedSecond}} », puis cliquez sur **{{copy:unordered}}**. Le HTML contient un `<ul>` avec deux `<li>`. Tapez `-` en début de paragraphe puis appuyez sur Espace pour commencer une liste à puces.
 
 Activez également `OrderedList` pour convertir les éléments sélectionnés entre les deux types de listes.
 
@@ -74,7 +74,7 @@ Activez également `OrderedList` pour convertir les éléments sélectionnés en
 
 Activez `Blockquote` et appelez `toggleBlockquote` pour mettre les blocs en citation.
 
-Placez le curseur dans le paragraphe et cliquez sur **{{copy:quote}}**. La sortie devient `{{copy:quoteResult}}`.
+Placez le curseur dans le paragraphe et cliquez sur **{{copy:quote}}**. La sortie devient `{{copy:quoteResult}}`. Tapez `>` en début de paragraphe puis appuyez sur Espace pour créer un bloc de citation.
 
 Définissez le style de la citation dans l’application. Transformer un élément de liste en citation le retire de la liste.
 
@@ -131,6 +131,6 @@ Traitez le JSON comme immuable. Lisez [Enregistrer et restaurer le HTML](/yurich
 
 Utilisez `useEditorState` pour suivre une valeur dérivée. Lisez-la à l’intérieur du sélecteur.
 
-La longueur initiale de « {{copy:stateSample}} » est de {{copy:stateLength}}. Appuyez sur Entrée à la fin du texte pour augmenter cette valeur de 1. `getText().length` compte les unités de code UTF-16, sauts de ligne compris.
+La longueur initiale de « {{copy:stateSample}} » est de {{copy:stateLength}}. Appuyez sur Entrée à la fin du texte pour augmenter cette valeur de 1. `getCharacterCount()` et `maxLength` comptent de la même façon. `👍🏽`, `👨‍👩‍👧‍👦` et un saut de ligne comptent chacun pour un caractère.
 
 Renvoyez une valeur primitive pour un indicateur simple. Les états de format et d’historique ont des hooks dédiés.

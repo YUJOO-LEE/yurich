@@ -1158,6 +1158,8 @@ test('the React state example counts the initial document before focus and after
   await editor.selectText();
   await pasteInto(editor, { html: '<p>가<br>나</p><p>다</p>' });
   await expect(count).toHaveText('글자 수 5');
+  await editor.fill('한👨‍👩‍👧‍👦👍🏽');
+  await expect(count).toHaveText('글자 수 3');
 });
 
 test('feature guide links keep their language in the browser and published Markdown', async ({ page, request }) => {

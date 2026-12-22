@@ -13,6 +13,12 @@ Führt einen Befehl aus. Unbekannte Namen lösen einen Fehler aus. Das Beispiel 
 
 {{example:execute}}
 
+{{member:clear-formatting}}
+
+Entfernt Inline-Formatierungen und Links aus der Auswahl. Text und Blockstruktur bleiben erhalten. Ein registrierter Befehl gleichen Namens hat Vorrang.
+
+{{example:clear-formatting}}
+
 {{member:is-active}}
 
 Prüft, ob ein Befehl oder eine Erweiterung aktiv ist. Für React eignet sich [useIsActive](/yurich/api/use-editor/#use-is-active).

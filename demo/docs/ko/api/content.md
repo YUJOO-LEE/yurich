@@ -30,6 +30,18 @@
 
 {{example:get-text}}
 
+{{member:get-character-count}}
+
+`getCharacterCount()`와 `maxLength`는 같은 기준으로 셉니다. `👍🏽`, `👨‍👩‍👧‍👦`, 줄바꿈은 각각 1자입니다.
+
+{{example:get-character-count}}
+
+{{member:get-word-count}}
+
+`Intl.Segmenter`로 나눈 구간 중 문자나 숫자가 포함된 단어를 셉니다.
+
+{{example:get-word-count}}
+
 {{member:is-empty}}
 
 글자가 없으면 `true`입니다. 빈 줄은 비어 있는 것으로 보고 공백 문자는 글자로 셉니다.

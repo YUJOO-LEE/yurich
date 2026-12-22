@@ -42,6 +42,11 @@ export const createSchema = (extensions: Extension[]): Schema => {
   };
 };
 
+export const canonicalSpec = <T extends MarkSpec | BlockSpec>(specs: ReadonlyMap<string, T>, tag: string) => {
+  const spec = specs.get(tag);
+  return spec?.tag === tag ? spec : undefined;
+};
+
 export const isBlock = (node: Node, schema: Schema): node is HTMLElement =>
   node instanceof HTMLElement && schema.blocks.has(node.localName);
 

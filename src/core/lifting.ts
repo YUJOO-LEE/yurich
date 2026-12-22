@@ -6,7 +6,7 @@ type Part = HTMLElement | Node[];
 export const isIndentation = (node: Node): boolean =>
   node instanceof Text && /^[\t\n\f\r ]*$/.test(node.data);
 
-const hasContent = (node: Node): boolean => Array.from(node.childNodes).some(child => !isIndentation(child));
+const hasContent = (node: Node): boolean => ![...node.childNodes].every(isIndentation);
 
 const partsOf = (container: HTMLElement, schema: Schema): Part[] => {
   const parts: Part[] = [];
@@ -123,7 +123,7 @@ export const liftListItems = (items: HTMLElement[], schema: Schema, caret?: Node
   let caretBlock: HTMLElement | null = null;
   for (const list of lists) {
     const parent = list.parentElement?.localName === 'li' ? list.parentElement : undefined;
-    const children = Array.from<ChildNode>(parent ? list.childNodes : list.children);
+    const children: ChildNode[] = [...(parent ? list.childNodes : list.children)];
     last = liftParts(list, children, item => {
       // An outdented item can reappear when a later group lifts its new siblings.
       if (!(item instanceof HTMLElement) || !selected.delete(item)) return null;

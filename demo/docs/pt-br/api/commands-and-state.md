@@ -13,6 +13,12 @@ Executa o comando pelo nome. Um nome desconhecido gera um erro. O exemplo requer
 
 {{example:execute}}
 
+{{member:clear-formatting}}
+
+Remove a formatação em linha e os links da seleção, mantendo o texto e os blocos. Um comando registrado com o mesmo nome tem prioridade.
+
+{{example:clear-formatting}}
+
 {{member:is-active}}
 
 Verifica se o comando ou a extensão está ativo. No React, use [useIsActive](/yurich/api/use-editor/#use-is-active).

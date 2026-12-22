@@ -11,6 +11,9 @@ Mengembalikan instans yang sama selama komponen terpasang.
 | `extensions` | `Extension[]` | Daftar ekstensi wajib. |
 | `initialValue?` | `string` | HTML yang dibaca sekali di awal. |
 | [`readOnly?`](/yurich/api/editor-instance/#set-editable) | `boolean` | Menonaktifkan penyuntingan dan mengikuti perubahan. (Bawaan `false`) |
+| `inputRules?` | `boolean` | Mengaktifkan pemformatan otomatis saat mengetik. Perintah tetap tersedia dengan `inputRules: false`. (Bawaan `true`) |
+| `autoLink?` | `boolean` | Dengan `Link`, tekan Spasi atau Enter setelah URL atau tempel URL untuk membuat tautan. Tempel URL pada teks yang dipilih untuk menautkannya. (`true`) |
+| [`maxLength?`](/yurich/api/content/#get-character-count) | `number` | Batas karakter. Secara bawaan tidak dibatasi. Hanya bagian yang muat yang ditempel. |
 | [`onChange?`](/yurich/api/events/#on-change) | `(html: string) => void` | Menerima HTML terbaru. |
 | [`onChangeJSON?`](/yurich/api/events/#on-change-json) | `(json: DocumentJSON) => void` | Menerima pohon dokumen terbaru. |
 | `sanitize?` | `boolean` | Menyaring HTML keluaran. (Bawaan `true`) |

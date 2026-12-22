@@ -2,7 +2,7 @@
 
 Füge `Bold` zu `extensions` hinzu, verbinde die Schaltfläche mit `toggleBold` und lies den Zustand mit `useIsActive`.
 
-Markiere „Yurich“ und klicke auf **{{copy:bold}}**. Das HTML enthält `<strong>Yurich</strong>`. Ein weiterer Klick entfernt die Formatierung.
+Markiere „Yurich“ und klicke auf **{{copy:bold}}**. Das HTML enthält `<strong>Yurich</strong>`. Ein weiterer Klick entfernt die Formatierung. Gib `**Yurich**` ein, um `Yurich` fett zu schreiben. Mache den letzten Schritt rückgängig, um die Sternchen wiederherzustellen.
 
 `Mod+B` führt denselben Befehl aus. Setze den Cursor in den Text, drücke `Mod+B` und schreibe weiter. Neu eingegebener Text wird fett. Drücke `Mod+B` erneut, um ohne Fettdruck weiterzuschreiben. Teilweise fett formatierte Auswahlen werden vollständig fett.
 
@@ -44,13 +44,13 @@ Aktiviere `Link` und rufe `editor.execute('setLink', { href })` auf. Das Beispie
 
 Wähle „{{copy:demoLink}}“, klicke auf **{{copy:addLink}}** und gib `https://example.com` ein. Im Link kannst du **{{copy:removeLink}}** verwenden.
 
-Erlaubt sind `http://`, `https://` und `mailto:`. Ohne Auswahl wird die URL als Linktext eingefügt.
+Erlaubt sind `http://`, `https://` und `mailto:`. Ohne Auswahl wird die URL als Linktext eingefügt. Mit `Link` wird eine URL nach einem Leerzeichen, der Eingabetaste oder beim Einfügen zum Link. Füge eine URL über einer Auswahl ein, um den ausgewählten Text zu verlinken.
 
 # Überschrift {#heading}
 
 Aktiviere `Heading` und übergib `setHeading` eine Zahl von 1 bis 6.
 
-Klicke im Absatz „{{copy:headingSample}}“ auf **{{copy:headingTwo}}**. Es entsteht `{{copy:headingResult}}`. **{{copy:paragraph}}** wandelt die Überschrift zurück.
+Klicke im Absatz „{{copy:headingSample}}“ auf **{{copy:headingTwo}}**. Es entsteht `{{copy:headingResult}}`. **{{copy:paragraph}}** wandelt die Überschrift zurück. Tippe am Absatzanfang `#` oder `##` und drücke die Leertaste für eine Überschrift der Ebene 1 oder 2.
 
 Der Befehl gilt für alle ausgewählten Blöcke. Als Überschrift verlässt ein Element seine Liste.
 
@@ -58,7 +58,7 @@ Der Befehl gilt für alle ausgewählten Blöcke. Als Überschrift verlässt ein 
 
 Aktiviere `OrderedList` und verwende `toggleOrderedList` für eine Abfolge von Schritten.
 
-Wähle beide Absätze und klicke auf **{{copy:ordered}}**. Die Ausgabe ist ein `<ol>` mit zwei `<li>`-Elementen.
+Wähle beide Absätze und klicke auf **{{copy:ordered}}**. Die Ausgabe ist ein `<ol>` mit zwei `<li>`-Elementen. Tippe am Absatzanfang `1.` und drücke die Leertaste, um eine nummerierte Liste zu beginnen.
 
 Mit dem Cursor in einem Eintrag betrifft der Befehl diesen Eintrag. Das Entfernen eines mittleren Eintrags kann die Liste teilen.
 
@@ -66,7 +66,7 @@ Mit dem Cursor in einem Eintrag betrifft der Befehl diesen Eintrag. Das Entferne
 
 Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedList`.
 
-Wähle „{{copy:unorderedFirst}}“ und „{{copy:unorderedSecond}}“ und klicke auf **{{copy:unordered}}**. Das HTML enthält ein `<ul>` mit zwei `<li>`-Elementen.
+Wähle „{{copy:unorderedFirst}}“ und „{{copy:unorderedSecond}}“ und klicke auf **{{copy:unordered}}**. Das HTML enthält ein `<ul>` mit zwei `<li>`-Elementen. Tippe am Absatzanfang `-` und drücke die Leertaste, um eine Aufzählung zu beginnen.
 
 Ist auch `OrderedList` aktiviert, kannst du den Listentyp ausgewählter Einträge wechseln.
 
@@ -74,7 +74,7 @@ Ist auch `OrderedList` aktiviert, kannst du den Listentyp ausgewählter Einträg
 
 Aktiviere `Blockquote` und verknüpfe die Schaltfläche mit `toggleBlockquote`.
 
-Setze den Cursor in den Absatz und klicke auf **{{copy:quote}}**. Die Ausgabe lautet `{{copy:quoteResult}}`.
+Setze den Cursor in den Absatz und klicke auf **{{copy:quote}}**. Die Ausgabe lautet `{{copy:quoteResult}}`. Tippe am Absatzanfang `>` und drücke die Leertaste, um ein Blockzitat zu erstellen.
 
 Gestalte das Zitat in deiner Anwendung. Ein in ein Zitat umgewandelter Eintrag verlässt seine Liste.
 
@@ -131,6 +131,6 @@ Behandle JSON als unveränderlich. Zum Laden verwende HTML, wie unter [Speichern
 
 Abonniere mit `useEditorState` einen im Selektor berechneten Wert.
 
-„{{copy:stateSample}}“ hat anfangs die Länge {{copy:stateLength}}. Drücke am Ende die Eingabetaste, um die Länge um eins zu erhöhen. `getText().length` zählt UTF-16-Codeeinheiten einschließlich Zeilenumbrüchen.
+„{{copy:stateSample}}“ hat anfangs die Länge {{copy:stateLength}}. Drücke am Ende die Eingabetaste, um die Länge um eins zu erhöhen. `getCharacterCount()` und `maxLength` zählen gleich. `👍🏽`, `👨‍👩‍👧‍👦` und ein Zeilenumbruch zählen jeweils als ein Zeichen.
 
 Einfache Statuswerte sollten primitiv sein. Für Formate und Verlauf gibt es `useIsActive`, `useCanUndo` und `useCanRedo`.

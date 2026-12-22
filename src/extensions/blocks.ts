@@ -35,22 +35,16 @@ const list = (name: string, tag: 'ol' | 'ul'): Extension => {
 export const OrderedList = /* @__PURE__ */ list('orderedList', 'ol');
 export const UnorderedList = /* @__PURE__ */ list('unorderedList', 'ul');
 
-const ALIGNMENTS: Record<string, string> = {
-  alignLeft: 'left',
-  alignCenter: 'center',
-  alignRight: 'right',
-  alignJustify: 'justify',
-};
+const ALIGNMENTS = ['left', 'center', 'right', 'justify'];
 
 export const TextAlign: Extension = {
   name: 'textAlign',
-  blockStyles: { 'text-align': /* @__PURE__ */ Object.values(ALIGNMENTS) },
+  blockStyles: { 'text-align': ALIGNMENTS },
   commands: /* @__PURE__ */ Object.fromEntries(
-    /* @__PURE__ */ Object.entries(ALIGNMENTS).map(([command, value]) => [
-      command,
+    /* @__PURE__ */ ALIGNMENTS.map(value => [
+      commandName(value, 'align'),
       editor => editor.setBlockStyle('text-align', value),
     ]),
   ),
-  isActive: (editor, command) =>
-    command !== undefined && (editor.getBlockStyle('text-align') ?? 'left') === ALIGNMENTS[command],
+  isActive: (editor, command) => command === commandName(editor.getBlockStyle('text-align') || 'left', 'align'),
 };
