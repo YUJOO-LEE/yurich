@@ -1,4 +1,5 @@
 import type { Schema } from './schema';
+import type { ReadContext } from './sanitize';
 
 export type AttributeRule = (value: string | null, el: Element) => string | null;
 
@@ -22,9 +23,34 @@ export type BlockSpec = {
   attrs?: Record<string, unknown>;
 };
 
+/** @internal */
+export type InsertImages = (range: Range, fragment: DocumentFragment, focus: boolean) => void;
+
+/** @internal */
+export type ImageHistory = ReadonlyArray<ReadonlyArray<readonly [string[], ...unknown[]]>>;
+
+/** @internal */
+export type ImageSpec = {
+  tag: 'img';
+  type: 'image';
+  options: import('../image').ImageOptions;
+  attrs: Record<string, AttributeRule>;
+  read: (node: Element, parent: Element | DocumentFragment, schema: Schema, context?: ReadContext) => void;
+  json: (node: Element, output: NodeJSON[], marks: MarkJSON[]) => void;
+  sync: (
+    editor: EditorInstance, schema: Schema, canEdit: () => boolean, beforeRemove: () => void,
+    composing: boolean | undefined,
+    insert: typeof import('./clipboard').insertInline, publish: (removed?: boolean) => void, history: ImageHistory,
+  ) => void;
+  cancel: (editor: EditorInstance, destroy?: boolean) => void;
+  paste: (editor: EditorInstance, data: DataTransfer, context: ReadContext | DragEvent) => boolean;
+};
+
 export type Extension = {
   name: string;
   marks?: MarkSpec[];
+  /** @internal Image integration supplied by yurich/image. */
+  image?: ImageSpec;
   blocks?: BlockSpec[];
   /** CSS properties allowed on blocks, with the values each may take */
   blockStyles?: Record<string, readonly string[]>;
@@ -39,7 +65,7 @@ export type MarkdownAdapter = {
   createMarkdownMethods: (document: {
     readonly ownerDocument: Document;
     replace: (fragment: DocumentFragment, options?: ReplaceDocumentOptions) => void;
-    read: (serialize: (root: HTMLElement | null, schema: Schema) => string) => string;
+    read: <T>(serialize: (root: HTMLElement | null, schema: Schema) => T) => T;
   }) => {
     setMarkdown: (source: string, options?: ReplaceDocumentOptions) => void;
     getMarkdown: () => string;

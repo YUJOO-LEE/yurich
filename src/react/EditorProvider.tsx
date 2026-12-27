@@ -7,10 +7,5 @@ type EditorProviderProps = {
   children: ReactNode;
 };
 
-export const EditorProvider = ({ editor, children }: EditorProviderProps) => {
-  return (
-    <EditorContext.Provider value={editor}>
-      {children}
-    </EditorContext.Provider>
-  );
-};
+export const EditorProvider = ({ editor, children }: EditorProviderProps) =>
+  <EditorContext.Provider value={editor}>{children}</EditorContext.Provider>;

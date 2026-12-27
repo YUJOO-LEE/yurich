@@ -1,17 +1,10 @@
 import type { MarkSpec } from './types';
-import { canonicalSpec, type Schema } from './schema';
+import { canonicalSpec, type ResolvedMark, type Schema } from './schema';
 import { getOutputDocument } from './sanitize';
 import { isList, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
-import { collapseToEnd, isBackward, keepTextSelection, setSelection } from './selection';
-
-const closestMark = (node: Node, spec: MarkSpec, root: HTMLElement): HTMLElement | null => {
-  for (let current: Node | null = node; current && current !== root; current = current.parentNode) {
-    if (!(current instanceof HTMLElement)) continue;
-    if (current.localName === spec.tag || spec.aliases?.includes(current.localName)) return current;
-  }
-  return null;
-};
+import { collapseToEnd, isBackward, keepTextSelection } from './selection';
+import { enclosingFormat } from './blocks';
 
 export const isolatePiece = (node: Text, start: number, end: number): Text => {
   if (end < node.length) node.splitText(end);
@@ -59,12 +52,12 @@ const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string
   }
 };
 
-const allMarked = (root: HTMLElement, nodes: Text[], spec: MarkSpec): boolean =>
-  nodes.length > 0 && nodes.every(node => closestMark(node, spec, root));
+const allMarked = (root: HTMLElement, nodes: Text[], spec: ResolvedMark): boolean =>
+  nodes.length > 0 && nodes.every(node => enclosingFormat(node, root, spec.tags));
 
-export const isMarkActive = (root: HTMLElement, range: Range, spec: MarkSpec): boolean =>
+export const isMarkActive = (root: HTMLElement, range: Range, spec: ResolvedMark): boolean =>
   range.collapsed || range.commonAncestorContainer instanceof Text
-    ? !!closestMark(range.startContainer, spec, root)
+    ? !!enclosingFormat(range.startContainer, root, spec.tags)
     : allMarked(root, selectedTextNodes(root, range), spec);
 
 export const wrapMark = (target: Text, spec: MarkSpec, attrs?: Record<string, string>): void => {
@@ -79,14 +72,14 @@ export type MarkAction = 'set' | 'toggle' | 'remove';
 export const applyMark = (
   root: HTMLElement,
   range: Range,
-  spec: MarkSpec,
+  spec: ResolvedMark,
   mode: MarkAction,
   attrs?: Record<string, string>,
   text?: string,
 ): void => {
   if (range.collapsed) {
     if (mode === 'remove') {
-      const mark = closestMark(range.startContainer, spec, root);
+      const mark = enclosingFormat(range.startContainer, root, spec.tags);
       if (mark) keepTextSelection(() => unwrap(mark));
       return;
     }
@@ -102,7 +95,7 @@ export const applyMark = (
       clearMark(root, target, spec);
       continue;
     }
-    const existing = closestMark(target, spec, root);
+    const existing = enclosingFormat(target, root, spec.tags);
     if (!existing) wrapMark(target, spec, attrs);
     else if (attrs) setAttributes(existing, spec, attrs, existing.textContent ?? '');
   }
@@ -128,9 +121,9 @@ const liftOut = (mark: HTMLElement, target: Text): void => {
   unwrap(mark);
 };
 
-const clearMark = (root: HTMLElement, target: Text, spec: MarkSpec): void => {
+const clearMark = (root: HTMLElement, target: Text, spec: ResolvedMark): void => {
   let mark: HTMLElement | null;
-  while ((mark = closestMark(target, spec, root))) liftOut(mark, target);
+  while ((mark = enclosingFormat(target, root, spec.tags))) liftOut(mark, target);
 };
 
 export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema): void => {
@@ -146,7 +139,7 @@ export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema)
     if (!marked(ancestor)) return;
     const [target] = selectedTextNodes(root, range, true);
     strip(target);
-    if (backward) setSelection(selection, target, target.length, target, 0);
+    if (backward) selection.setBaseAndExtent(target, target.length, target, 0);
     else range.selectNodeContents(target);
     return;
   }
@@ -165,7 +158,7 @@ export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema)
   for (const el of (range.commonAncestorContainer as Element).querySelectorAll('*')) {
     if (schema.marks.has(el.localName) && range.intersectsNode(el)) unwrap(el);
   }
-  if (backward) setSelection(selection, last, 0, first, 0);
+  if (backward) selection.setBaseAndExtent(last, 0, first, 0);
   first.remove();
   last.remove();
 };
@@ -183,10 +176,10 @@ export const formatTypedText = (
   if (!caret.collapsed || !(node instanceof Text) || start < 0) return;
 
   // Resolve all marks before edits because extensions can share aliases.
-  let changes: [MarkSpec, boolean][] | undefined;
+  let changes: [ResolvedMark, boolean][] | undefined;
   for (const [tag, enabled] of marks) {
     const spec = canonicalSpec(schema.marks, tag);
-    if (spec && !!closestMark(node, spec, root) !== enabled) (changes ??= []).push([spec, enabled]);
+    if (spec && !!enclosingFormat(node, root, spec.tags) !== enabled) (changes ??= []).push([spec, enabled]);
   }
   if (!changes) return;
 

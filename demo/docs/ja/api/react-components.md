@@ -10,7 +10,7 @@
 
 {{member:editor-content}}
 
-同じインスタンスで再マウントすると内容と履歴が残ります。ドロップは無効です。
+同じインスタンスで再マウントすると内容と履歴が残ります。`Image` を登録するだけで、画像ファイルの貼り付けとドロップができます。
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 
 {{example:editor-content}}
 
-`placeholder` で `aria-placeholder` を設定します。文字がない場合は `data-empty` も付きます。CSS でヒントを表示します。
+`placeholder` で `aria-placeholder` を設定します。文字も画像もない場合は `data-empty` も付きます。CSS でヒントを表示します。
 
 ```css
 .body[data-empty]:not(:focus)::before {

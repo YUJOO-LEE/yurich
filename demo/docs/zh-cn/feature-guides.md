@@ -2,135 +2,238 @@
 
 启用 `Bold`，将按钮连接到 `toggleBold`，并用 `useIsActive` 读取状态。
 
-选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。再次点击可取消。 输入 `**Yurich**` 后，`Yurich` 会变为粗体。立即撤销一次即可恢复星号。
+1. 选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。
+2. 再次点击可取消。
 
-快捷键为 `Mod+B`。将光标放在文字中，按 `Mod+B` 后输入，新文字会加粗。再按一次可关闭加粗并继续输入。部分加粗的选区会整体变为粗体。
+| 场景 | 行为 |
+| --- | --- |
+| 快捷键 | 将光标放在文字中，按 `Mod+B` 后输入，新文字会加粗。再按一次可关闭加粗并继续输入。 |
+| 部分文字加粗 | 部分加粗的选区会整体变为粗体。 |
+| 自动格式 | 输入 `**Yurich**` 后，`Yurich` 会变为粗体。立即撤销一次即可恢复星号。 |
 
 # 斜体 {#italic}
 
 启用 `Italic` 并调用 `toggleItalic`。用 `onMouseDown` 保留选区。
 
-选中 “Yurich” 并点击 **{{copy:italic}}**。输出为 `<em>Yurich</em>`。
+1. 选中 “Yurich” 并点击 **{{copy:italic}}**。输出为 `<em>Yurich</em>`。
+2. 再次点击同一按钮即可取消格式。
 
-将光标放在文字中，按 `Mod+I` 后输入，新文字会以斜体显示。再按一次可关闭斜体并继续输入。输入的 `<i>` 会规范化为 `<em>`。
+| 场景 | 行为 |
+| --- | --- |
+| 快捷键 | 将光标放在文字中，按 `Mod+I` 后输入，新文字会以斜体显示。再按一次可关闭斜体并继续输入。 |
+| HTML | 输入的 `<i>` 会规范化为 `<em>`。 |
 
 # 下划线 {#underline}
 
 启用 `Underline`，令按钮调用 `toggleUnderline`。
 
-选中 “Yurich” 并点击 **{{copy:underline}}**。结果为 `<u>Yurich</u>`。再次点击可取消。
+1. 选中 “Yurich” 并点击 **{{copy:underline}}**。结果为 `<u>Yurich</u>`。
+2. 再次点击可取消。
 
-在光标处开启格式后，接下来输入的文字将应用该格式。 快捷键是 `Mod+U`。需要点击后跳转时，请使用 `Link`。
+| 场景 | 行为 |
+| --- | --- |
+| 在光标处输入 | 在光标处开启格式后，接下来输入的文字将应用该格式。 |
+| 快捷键 | 快捷键是 `Mod+U`。 |
+| `Link` | 需要点击后跳转时，请使用 `Link`。 |
 
 # 删除线 {#strikethrough}
 
 启用 `Strikethrough` 并连接 `toggleStrikethrough`。
 
-选中 “Yurich” 并点击 **{{copy:strike}}**。结果为 `<s>Yurich</s>`，文本仍然保留。
+1. 选中 “Yurich” 并点击 **{{copy:strike}}**。结果为 `<s>Yurich</s>`，文本仍然保留。
+2. 再次点击同一按钮即可取消格式。
 
-在光标处开启格式后，接下来输入的文字将应用该格式。 快捷键是 `Mod+Shift+S`。输入的 `<del>` 会规范化为 `<s>`。
+| 场景 | 行为 |
+| --- | --- |
+| 在光标处输入 | 在光标处开启格式后，接下来输入的文字将应用该格式。 |
+| 快捷键 | 快捷键是 `Mod+Shift+S`。 |
+| HTML | 输入的 `<del>` 会规范化为 `<s>`。 |
 
 # 行内代码 {#code}
 
 启用 `Code` 并调用 `toggleCode` 来格式化段落内的短代码。
 
-选中 “fetch()” 并点击 **{{copy:inlineCode}}**。输出包含 `<code>fetch()</code>`。
+1. 选中 “fetch()” 并点击 **{{copy:inlineCode}}**。输出包含 `<code>fetch()</code>`。
+2. 再次点击同一按钮即可取消格式。
 
-在光标处开启格式后，接下来输入的文字将应用该格式。 多行独立代码请使用[代码块](/yurich/zh-cn/features/code-block/)。
+| 场景 | 行为 |
+| --- | --- |
+| 在光标处输入 | 在光标处开启格式后，接下来输入的文字将应用该格式。 |
+| 多行代码 | 多行独立代码请使用[代码块](/yurich/zh-cn/features/code-block/)。 |
 
 # 链接 {#link}
 
 启用 `Link`，调用 `editor.execute('setLink', { href })`。示例打开 URL 输入框并保留选区。
 
-选中 “{{copy:demoLink}}”，点击 **{{copy:addLink}}** 并输入 `https://example.com`。把光标放进链接后，点击 **{{copy:removeLink}}** 来移除链接。
+1. 选中 “{{copy:demoLink}}”，点击 **{{copy:addLink}}** 并输入 `https://example.com`。
+2. 把光标放进链接后，点击 **{{copy:removeLink}}** 来移除链接。
 
-支持 `http://`、`https://` 和 `mailto:`。没有选区时，URL 本身是显示的链接文字。 注册 `Link` 后，在网址后按空格或回车，或粘贴网址，即可创建链接。选中文字后粘贴网址可为选中的文字添加链接。
+| 场景 | 行为 |
+| --- | --- |
+| URL | 支持 `http://`、`https://` 和 `mailto:`。 |
+| 未选中文字 | 没有选区时，URL 本身是显示的链接文字。 |
+| 自动链接 | 注册 `Link` 后，在网址后按空格或回车，或粘贴网址，即可创建链接。 |
+| 粘贴到选区 | 选中文字后粘贴网址可为选中的文字添加链接。 |
+
+# 图片 {#image}
+
+从 `yurich/image` 导入并注册 `Image`，在点击按钮时调用 `editor.execute('pickImage')`。所选照片会插入原来的光标位置。如果已有图片地址，请将地址和替代文本传给 `insertImage`。
+
+1. 将光标放在“Yurich”前，点击**{{copy:insertImage}}**。
+2. 选中标志后，用鼠标或手指拖动任意一角，即可按原比例缩放。
+3. 点击 **{{copy:resizeImage}}** 可将宽度设为 48 像素。点击**{{copy:removeImage}}**移除标志。
+4. 点击**{{copy:chooseImages}}**选择照片，或粘贴截图、拖入照片。预览只在编辑器中显示。
+
+| 场景 | 行为 |
+| --- | --- |
+| 本地预览 | 只注册 `Image` 时，所选、粘贴或拖入的文件都保留在本机。HTML 和 JSON 不包含本地预览。 |
+| 自定义选择器 | 直接将 `FileList` 传给 `editor.execute('uploadImage', input.files)`。也可以传入 `File` 或 `File[]`。 |
+| 立即上传 | 使用 `Image.configure({ upload })` 后，每次选择、粘贴或拖入图片时，所有文件都会一次传给 `upload(files, signal)`。即使只有一张图片，也请按文件顺序返回网址数组。 |
+| 手动上传 | 配置 `autoUpload: false` 后，保存时调用 `Image.uploadPending(editor)`。所有剩余文件会一次传给 `upload(files, signal)`。已删除的照片和已有网址的图片会被跳过。 |
+| 保存文档 | 等待 `await Image.uploadPending(editor)` 成功后再保存 `editor.getHTML()`。保存 HTML 可保留图片尺寸。 |
+| 取消上传 | 将 `signal` 传给 `fetch`。删除某张图片的最后一个副本会取消整个请求。同一请求中的其他图片可以重新上传。 |
+| 允许的来源 | 可用 `allowSource` 限制来源。 |
+| 调整大小 | `Image.configure({ resize: false })` 可隐藏四角的控制点。仍可通过 `updateImage` 调整尺寸。 |
+| 字符数 | 图片和替代文本不计入 `maxLength`。图片两侧的字符和单词分开计数。 |
 
 # 标题 {#heading}
 
 启用 `Heading` 并给 `setHeading` 传入 1 到 6 的数字。
 
-将光标放进 “{{copy:headingSample}}” 并点 **{{copy:headingTwo}}**，会生成 `{{copy:headingResult}}`。**{{copy:paragraph}}** 恢复段落。 在段落开头输入 `#` 或 `##` 并按空格键，即可分别创建一级或二级标题。
+1. 将光标放进 “{{copy:headingSample}}” 并点 **{{copy:headingTwo}}**，会生成 `{{copy:headingResult}}`。
+2. **{{copy:paragraph}}** 恢复段落。
 
-多块选择会作用于每个选中块。列表项设为标题后会移出列表。
+| 场景 | 行为 |
+| --- | --- |
+| 自动格式 | 在段落开头输入 `#` 或 `##` 并按空格键，即可分别创建一级或二级标题。 |
+| 多个块 | 多块选择会作用于每个选中块。 |
+| 列表项 | 列表项设为标题后会移出列表。 |
 
 # 有序列表 {#ordered-list}
 
 启用 `OrderedList` 并调用 `toggleOrderedList`。
 
-选中两个段落并点击 **{{copy:ordered}}**。将生成包含两个 `<li>` 的 `<ol>`。 在段落开头输入 `1.` 并按空格键，即可开始有序列表。
+1. 选中两个段落并点击 **{{copy:ordered}}**。将生成包含两个 `<li>` 的 `<ol>`。
+2. 选中两项，再次点击同一按钮，恢复为两个段落。
 
-只有光标时切换当前项。取消中间一项的格式可能会拆分列表。
+| 场景 | 行为 |
+| --- | --- |
+| 自动格式 | 在段落开头输入 `1.` 并按空格键，即可开始有序列表。 |
+| 列表项 | 只有光标时切换当前项。 |
+| 中间的列表项 | 取消中间一项的格式可能会拆分列表。 |
 
 # 无序列表 {#unordered-list}
 
 启用 `UnorderedList` 并调用 `toggleUnorderedList`。
 
-选中 “{{copy:unorderedFirst}}” 和 “{{copy:unorderedSecond}}” 并点击 **{{copy:unordered}}**。将生成包含两个 `<li>` 的 `<ul>`。 在段落开头输入 `-` 并按空格键，即可开始无序列表。
+1. 选中 “{{copy:unorderedFirst}}” 和 “{{copy:unorderedSecond}}” 并点击 **{{copy:unordered}}**。将生成包含两个 `<li>` 的 `<ul>`。
+2. 选中两项，再次点击同一按钮，恢复为两个段落。
 
-也可启用 `OrderedList`。转换时只改变选中的列表项。
+| 场景 | 行为 |
+| --- | --- |
+| 自动格式 | 在段落开头输入 `-` 并按空格键，即可开始无序列表。 |
+| 切换列表类型 | 也可启用 `OrderedList`。转换时只改变选中的列表项。 |
 
 # 引用块 {#blockquote}
 
 启用 `Blockquote` 并调用 `toggleBlockquote`。
 
-把光标放进示例段落，点击 **{{copy:quote}}** 后会得到 `{{copy:quoteResult}}`。 在段落开头输入 `>` 并按空格键，即可创建引用块。
+1. 把光标放进示例段落，点击 **{{copy:quote}}** 后会得到 `{{copy:quoteResult}}`。
+2. 再次点击同一按钮即可取消格式。
 
-引用样式由应用设置。列表项变成引用时会移出列表。
+| 场景 | 行为 |
+| --- | --- |
+| 自动格式 | 在段落开头输入 `>` 并按空格键，即可创建引用块。 |
+| 样式 | 引用样式由应用设置。 |
+| 列表项 | 列表项变成引用时会移出列表。 |
 
 # 代码块 {#code-block}
 
 启用 `CodeBlock` 并调用 `toggleCodeBlock` 创建 `<pre>`。
 
-在示例段落中点击 **{{copy:codeBlock}}**。结果是 `{{copy:codeBlockResult}}`。
+1. 在示例段落中点击 **{{copy:codeBlock}}**。结果是 `{{copy:codeBlockResult}}`。
+2. 在代码块中粘贴两行纯文本，确认换行仍然保留。
 
-在块中粘贴纯文本会保留换行。语法高亮可由应用提供。
+| 场景 | 行为 |
+| --- | --- |
+| 语法高亮 | 语法高亮可由应用提供。 |
+| 纯文本 | 在块中粘贴纯文本会保留换行。 |
 
 # 文本对齐 {#text-align}
 
 启用 `TextAlign` 并分别连接左、中、右和两端对齐命令。
 
-在示例段落中点击 **{{copy:center}}**。HTML 包含 `style="text-align: center"`，JSON 中的 `attrs.textAlign` 为 `"center"`。
+1. 在示例段落中点击 **{{copy:center}}**。
+2. 点击**{{copy:left}}**，文字恢复左对齐。
 
-命令可作用于多个选中的块。载入保存的内容时也要启用 `TextAlign`。
+| 场景 | 行为 |
+| --- | --- |
+| HTML / JSON | HTML 包含 `style="text-align: center"`，JSON 中的 `attrs.textAlign` 为 `"center"`。 |
+| 多个块 | 命令可作用于多个选中的块。 |
+| 重新打开 | 载入保存的内容时也要启用 `TextAlign`。 |
 
 # 撤销与重做 {#history}
 
 历史记录内置。用 `useCanUndo` 和 `useCanRedo` 更新按钮状态。
 
-编辑后点击 **{{copy:undo}}**，再点击 **{{copy:redo}}**。内容和选区一并恢复。
+1. 在句末输入 `!`。
+2. 点击**{{copy:undo}}**，`!` 消失。
+3. 点击**{{copy:redo}}**，`!` 重新出现。
 
-`historyLimit` 默认 100。用 `setHTML(html, { history: false })` 加载新文档可重置历史。
+| 场景 | 行为 |
+| --- | --- |
+| `Mod+Z` | 内容和选区一并恢复。 |
+| 历史记录上限 | `historyLimit` 默认 100。本例保留 50 步。 |
+| 切换文档 | 用 `setHTML(html, { history: false })` 加载新文档可重置历史。 |
 
 # 粘贴与格式 {#clipboard}
 
 通过注册扩展决定保留的格式。粘贴时会按当前文档规则过滤 HTML。
 
-复制下面的示例并粘贴到编辑器。粗体和链接会保留，斜体只保留文字。
+1. 复制下面的示例并粘贴到编辑器。
+2. 粗体和链接会保留，斜体只保留文字。
 <div class="clipboard-sample"><p data-clipboard-sample><strong>粗体文字</strong> · <em>斜体文字</em> · <a href="https://example.com/">链接</a></p></div>
 
-此示例启用了 `Heading`、`Code` 和 `Link`。复制本节标题到下方的功能链接并粘贴，即可保留标题、行内代码和链接。 纯文本不会被解析为 HTML，拖放被禁用。启用 `Italic` 可保留斜体。
+| 场景 | 行为 |
+| --- | --- |
+| 富文本 | 此示例启用了 `Heading`、`Code` 和 `Link`。复制本节标题到下方的功能链接并粘贴，即可保留标题、行内代码和链接。 |
+| 纯文本 | 纯文本不会被解析为 HTML。 |
+| `Italic` | 启用 `Italic` 可保留斜体。 |
 
 # 输入法组合 {#ime}
 
 使用浏览器的原生 IME，并用 `onChange` 更新 HTML 预览。
 
-输入并确认“你好”，再检查预览。编辑器在组合期间暂停文档规范化。
+1. 输入并确认“{{copy:imeSample}}”，再检查预览。
+2. 确认编辑器和 HTML 输出中都显示“{{copy:imeSample}}”。
 
-将预览放在编辑区之外。每次变化后调用 `setHTML` 会替换整个文档。
+| 场景 | 行为 |
+| --- | --- |
+| 输入法组字 | 编辑器在组合期间暂停文档规范化。 |
+| 预览 | 将预览放在编辑区之外。 |
+| 编辑时 | 每次变化后调用 `setHTML` 会替换整个文档。 |
 
 # 导出 HTML 和 JSON {#html-and-json}
 
 通过 `getHTML()` 保存可重新打开的文档，用 `getJSON()` 读取结构化输出。
 
-点击 **{{copy:export}}**。回调会收到 HTML 和带 `bold` 标记的 JSON。
+1. 点击 **{{copy:export}}**。
+2. 回调会收到 HTML 和带 `bold` 标记的 JSON。
 
-将 JSON 视为不可变。载入文档请用 HTML，见[保存和恢复](/yurich/zh-cn/#save-and-restore-html)。
+| 场景 | 行为 |
+| --- | --- |
+| JSON | 将 JSON 视为不可变。 |
+| 重新打开 | 载入文档请用 HTML，见[保存和恢复](/yurich/zh-cn/#save-and-restore-html)。 |
 
 # 订阅 React 状态 {#react-state}
 
 用 `useEditorState` 的 selector 读取由编辑器派生的值。
 
-“{{copy:stateSample}}”的初始长度为 {{copy:stateLength}}。在末尾按 Enter 键，长度会增加 1。`getCharacterCount()` 和 `maxLength` 的计数规则一致。`👍🏽`、`👨‍👩‍👧‍👦` 和换行符各算一个字符。
+1. “{{copy:stateSample}}”的初始长度为 {{copy:stateLength}}。
+2. 在末尾按 Enter 键，长度会增加 1。
 
-简单指示器返回数字或字符串。用 `useIsActive` 或历史钩子读取专用状态。
+| 场景 | 行为 |
+| --- | --- |
+| 字符数 | `getCharacterCount()` 和 `maxLength` 的计数规则一致。`👍🏽`、`👨‍👩‍👧‍👦` 和换行符各算一个字符。 |
+| 简单值 | 简单指示器返回数字或字符串。 |
+| 工具栏按钮 | 用 `useIsActive` 或历史钩子读取专用状态。 |

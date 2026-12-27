@@ -14,7 +14,10 @@ export default defineConfig({
   cacheDir: '../node_modules/.vite-demo',
   plugins: [react(), createExampleModules(root), plugin],
   resolve: {
-    alias: { yurich: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+    alias: {
+      'yurich/image': fileURLToPath(new URL('./src/image.ts', import.meta.url)),
+      yurich: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+    },
   },
   base,
   appType: 'mpa',

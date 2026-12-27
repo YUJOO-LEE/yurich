@@ -10,7 +10,7 @@ Berikan hasil `useEditor()` melalui `editor`. Komponen anak dapat mengaksesnya d
 
 {{member:editor-content}}
 
-Pemasangan ulang dengan instans yang sama mempertahankan isi dan riwayat. Menjatuhkan konten dinonaktifkan.
+Pemasangan ulang dengan instans yang sama mempertahankan isi dan riwayat. Daftarkan `Image` untuk menempelkan atau menyeret berkas gambar ke editor.
 
 | Prop | Tipe | Keterangan |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Pemasangan ulang dengan instans yang sama mempertahankan isi dan riwayat. Menjat
 
 {{example:editor-content}}
 
-`placeholder` menetapkan `aria-placeholder` pada bidang. Jika teks kosong, bidang juga memiliki `data-empty`. Tampilkan petunjuk dengan CSS.
+`placeholder` menetapkan `aria-placeholder` pada bidang. Jika tidak ada teks atau gambar, bidang juga memiliki `data-empty`. Tampilkan petunjuk dengan CSS.
 
 ```css
 .body[data-empty]:not(:focus)::before {

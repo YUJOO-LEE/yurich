@@ -12,6 +12,7 @@ Parágrafos e quebras de linha funcionam por padrão. Registre extensões para a
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` é Command no macOS e Control no Windows e Linux. Os formatos em linha se aplicam ao texto selecionado ou ao texto digitado após ativar o formato na posição do cursor. Quando somente parte dela está formatada, o comando aplica a formatação à seleção inteira.
 
@@ -38,7 +39,7 @@ Ative [`TextAlign`](/yurich/features/text-align/) e execute `alignLeft`, `alignC
 [Desfazer e refazer](/yurich/features/history/), [Colagem e esquema](/yurich/features/clipboard/), [Composição por IME](/yurich/features/ime/)
 
 - O editor usa a entrada de texto do navegador e pausa a normalização durante a composição por IME.
-- O HTML colado passa pelo esquema ativo. Texto simples continua sendo texto. Soltar conteúdo no editor é desativado.
+- O HTML colado passa pelo esquema ativo. Texto simples continua sendo texto. Registre `Image` para colar ou arrastar arquivos de imagem para o editor.
 - Use `editor.history.undo()` e `editor.history.redo()`, ou `Mod+Z`, `Mod+Shift+Z` e `Mod+Y`. Desfazer e refazer recuperam tanto o conteúdo quanto a seleção.
 - Use `useCanUndo(editor)` e `useCanRedo(editor)` para atualizar o estado dos botões.
 

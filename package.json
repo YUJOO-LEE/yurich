@@ -1,6 +1,6 @@
 {
   "name": "yurich",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Headless React rich text editor with custom toolbars, HTML save and restore, and IME support. Built on native contentEditable with zero runtime dependencies.",
   "keywords": [
     "react",
@@ -38,6 +38,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./image": {
+      "import": {
+        "types": "./dist/image.d.ts",
+        "default": "./dist/image.mjs"
+      },
+      "require": {
+        "types": "./dist/image.d.cts",
+        "default": "./dist/image.cjs"
       }
     },
     "./markdown": {

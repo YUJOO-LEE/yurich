@@ -1,7 +1,7 @@
 import { enclosingFormat } from './blocks';
 import type { Schema } from './schema';
 import { isList, sameAttributes, unwrap, wrapLooseContent } from './dom';
-import { getRange, isBackward, keepTextSelection, setSelection } from './selection';
+import { getRange, isBackward, keepTextSelection } from './selection';
 import { adaptBlocks, sanitizedElement } from './sanitize';
 
 const mergeFollowing = (el: Element, caret?: Range | null): void => {
@@ -21,9 +21,7 @@ const normalizeList = (list: HTMLElement): void => {
       child.remove();
       continue;
     }
-    const li = list.ownerDocument.createElement('li');
-    child.replaceWith(li);
-    li.append(child);
+    list.insertBefore(list.ownerDocument.createElement('li'), child).append(child);
   }
 
   if (list.firstChild) mergeFollowing(list);
@@ -38,7 +36,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
   for (const el of [block, ...block.querySelectorAll('*')]) {
     if (!root.contains(el)) continue;
     const tag = el.localName;
-    if (tag === 'br') continue;
+    if (tag === 'br' || (schema.image && tag === 'img')) continue;
 
     const mark = schema.marks.get(tag);
     const spec = mark ?? schema.blocks.get(tag);
@@ -57,7 +55,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     if (isList(current)) lists.push(current);
 
     if (mark && current !== top) {
-      if (enclosingFormat(current.parentElement!, root, spec.tag)) keepTextSelection(() => unwrap(current));
+      if (enclosingFormat(current.parentElement!, root, [spec.tag])) keepTextSelection(() => unwrap(current));
       else marks.push(current);
     }
   }
@@ -69,12 +67,12 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     const backward = range && isBackward(sel!, range);
     top.normalize();
     // Remove empty children before merging the outer marks and their inner runs.
-    for (let i = candidates.length - 1; i >= 0; i--) {
+    for (let i = candidates.length; i--;) {
       if (!candidates[i].firstChild) candidates[i].remove();
     }
     if (range) {
-      if (backward) setSelection(sel!, range.endContainer, range.endOffset, range.startContainer, range.startOffset);
-      else setSelection(sel!, range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+      if (backward) sel!.setBaseAndExtent(range.endContainer, range.endOffset, range.startContainer, range.startOffset);
+      else sel!.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
     }
   };
   normalizeText(marks);

@@ -26,7 +26,7 @@ export function ArticleEditor() {
 
 `<EditorContent className="body" ariaLabel="{{copy:editor}}" />`
 
-Remounting the field with the same instance preserves content and history. Dropping content is disabled.
+Remounting the field with the same instance preserves content and history. Register `Image` to paste or drop image files.
 
 | Prop | Type | Description |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Remounting the field with the same instance preserves content and history. Dropp
 />
 ```
 
-Use `placeholder` for a hint. The field exposes `aria-placeholder` and sets `data-empty` when it has no text. Show the hint with CSS.
+Use `placeholder` for a hint. The field exposes `aria-placeholder` and sets `data-empty` when it contains neither text nor images. Show the hint with CSS.
 
 ```css
 .body[data-empty]:not(:focus)::before {

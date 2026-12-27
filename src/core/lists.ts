@@ -1,6 +1,7 @@
 import type { Schema } from './schema';
 import { ensureBlock, enclosingFormat, selectedBlocks, withBlockSelection } from './blocks';
 import { convertListItem, liftListItems } from './lifting';
+import { renameElement } from './dom';
 
 type ListTag = 'ol' | 'ul';
 
@@ -8,7 +9,7 @@ const isItemOf = (block: HTMLElement, tag: ListTag): boolean =>
   block.localName === 'li' && block.parentElement?.localName === tag;
 
 const listBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] =>
-  [...new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, 'li') ?? block))];
+  [...new Set(selectedBlocks(root, range, schema).map(block => enclosingFormat(block, root, ['li']) ?? block))];
 
 export const isListActive = (root: HTMLElement, range: Range, schema: Schema, tag: ListTag): boolean => {
   const blocks = listBlocks(root, range, schema);
@@ -18,13 +19,9 @@ export const isListActive = (root: HTMLElement, range: Range, schema: Schema, ta
 // Each block becomes a list of its own; normalization joins the neighbours into one
 const wrapInList = (block: HTMLElement, tag: ListTag): HTMLElement => {
   const list = document.createElement(tag);
-  const item = document.createElement('li');
-  const style = block.getAttribute('style');
-  if (style) item.setAttribute('style', style);
-
-  item.append(...block.childNodes);
+  const item = renameElement(block, 'li');
+  item.replaceWith(list);
   list.append(item);
-  block.replaceWith(list);
   return item;
 };
 

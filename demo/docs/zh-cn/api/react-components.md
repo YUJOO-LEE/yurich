@@ -10,7 +10,7 @@
 
 {{member:editor-content}}
 
-使用同一实例重新挂载时保留内容和历史记录。禁止拖放内容。
+使用同一实例重新挂载时保留内容和历史记录。只需注册 `Image` 即可粘贴或拖放图片文件。
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 
 {{example:editor-content}}
 
-`placeholder` 设置输入框的 `aria-placeholder`。没有文本时，输入框还会带有 `data-empty`。使用 CSS 显示提示。
+`placeholder` 设置输入框的 `aria-placeholder`。没有文本和图片时，输入框还会带有 `data-empty`。使用 CSS 显示提示。
 
 ```css
 .body[data-empty]:not(:focus)::before {

@@ -51,21 +51,67 @@ export function LinkEditor() {
 
   return (
     <EditorProvider editor={editor}>
-      <div role="group" aria-label="{{copy:link}}">
-        <button
-          type="button"
-          onMouseDown={event => event.preventDefault()}
-          onClick={addLink}
-        >
+      <div role="group" aria-label="{{copy:link}}" onMouseDown={e => e.preventDefault()}>
+        <button type="button" onClick={addLink}>
           {{copy:addLink}}
         </button>
         <button
           type="button"
           disabled={!active}
-          onMouseDown={event => event.preventDefault()}
           onClick={() => editor.execute('removeLink')}
         >
           {{copy:removeLink}}
+        </button>
+      </div>
+      <EditorContent ariaLabel="{{copy:editor}}" />
+    </EditorProvider>
+  );
+}`,
+  image: `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { Image } from 'yurich/image';
+
+const image = Image.configure({
+  allowSource: url => url.origin === location.origin,
+});
+
+export function ImageEditor() {
+  const editor = useEditor({
+    extensions: [image],
+    initialValue: {{html:imageSample}},
+  });
+  const selected = useIsActive(editor, 'image');
+
+  function insert() {
+    editor.focus();
+    editor.execute('insertImage', {
+      src: new URL('/yurich/favicon.png', location.origin).href,
+      alt: {{js:imageAlt}},
+      width: 32,
+    });
+  }
+
+  return (
+    <EditorProvider editor={editor}>
+      <div role="group" aria-label="{{copy:imageLabel}}" onMouseDown={e => e.preventDefault()}>
+        <button type="button" onClick={insert}>
+          {{copy:insertImage}}
+        </button>
+        <button
+          type="button"
+          disabled={!selected}
+          onClick={() => editor.execute('updateImage', { width: 48, height: null })}
+        >
+          {{copy:resizeImage}}
+        </button>
+        <button
+          type="button"
+          disabled={!selected}
+          onClick={() => editor.execute('removeImage')}
+        >
+          {{copy:removeImage}}
+        </button>
+        <button type="button" onClick={() => editor.execute('pickImage')}>
+          {{copy:chooseImages}}
         </button>
       </div>
       <EditorContent ariaLabel="{{copy:editor}}" />
@@ -83,20 +129,15 @@ export function HeadingEditor() {
 
   return (
     <EditorProvider editor={editor}>
-      <div role="group" aria-label="{{copy:headings}}">
+      <div role="group" aria-label="{{copy:headings}}" onMouseDown={e => e.preventDefault()}>
         <button
           type="button"
           aria-pressed={isH2}
-          onMouseDown={event => event.preventDefault()}
           onClick={() => editor.execute('setHeading', 2)}
         >
           {{copy:headingTwo}}
         </button>
-        <button
-          type="button"
-          onMouseDown={event => event.preventDefault()}
-          onClick={() => editor.execute('removeHeading')}
-        >
+        <button type="button" onClick={() => editor.execute('removeHeading')}>
           {{copy:paragraph}}
         </button>
       </div>
@@ -139,7 +180,6 @@ function AlignButton({ editor, command, label }: {
     <button
       type="button"
       aria-pressed={active}
-      onMouseDown={event => event.preventDefault()}
       onClick={() => editor.execute(command)}
     >
       {label}
@@ -155,7 +195,7 @@ export function AlignmentEditor() {
 
   return (
     <EditorProvider editor={editor}>
-      <div role="group" aria-label="{{copy:alignment}}">
+      <div role="group" aria-label="{{copy:alignment}}" onMouseDown={e => e.preventDefault()}>
         {choices.map(([command, label]) => (
           <AlignButton key={command} editor={editor} command={command} label={label} />
         ))}

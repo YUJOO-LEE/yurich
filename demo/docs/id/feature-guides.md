@@ -2,135 +2,237 @@
 
 Tambahkan `Bold` ke `extensions` dan hubungkan tombol ke `toggleBold`.
 
-Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`. Klik lagi untuk melepas format. Ketik `**Yurich**` untuk menebalkan `Yurich`. Urungkan sekali untuk mengembalikan tanda bintang.
+1. Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`.
+2. Klik lagi untuk melepas format.
 
-Pintasan `Mod+B` menjalankan perintah yang sama. Letakkan kursor, tekan `Mod+B`, lalu ketik untuk menambah teks tebal. Tekan lagi untuk melanjutkan tanpa format tebal.
+| Situasi | Perilaku |
+| --- | --- |
+| Pintasan | Letakkan kursor, tekan `Mod+B`, lalu ketik untuk menambah teks tebal. Tekan lagi untuk melanjutkan tanpa format tebal. |
+| Format otomatis | Ketik `**Yurich**` untuk menebalkan `Yurich`. Urungkan sekali untuk mengembalikan tanda bintang. |
 
 # Miring {#italic}
 
 Aktifkan `Italic` untuk menjalankan `toggleItalic` pada pilihan teks.
 
-Pilih “Yurich” dan klik **{{copy:italic}}** untuk menghasilkan `<em>Yurich</em>`.
+1. Pilih “Yurich” dan klik **{{copy:italic}}** untuk menghasilkan `<em>Yurich</em>`.
+2. Klik tombol yang sama lagi untuk menghapus format.
 
-Letakkan kursor dan tekan `Mod+I` untuk mulai mengetik miring. Tekan lagi untuk melanjutkan tanpa format miring. Tag masukan `<i>` dinormalisasi menjadi `<em>`.
+| Situasi | Perilaku |
+| --- | --- |
+| Pintasan | Letakkan kursor dan tekan `Mod+I` untuk mulai mengetik miring. Tekan lagi untuk melanjutkan tanpa format miring. |
+| HTML | Tag masukan `<i>` dinormalisasi menjadi `<em>`. |
 
 # Garis bawah {#underline}
 
 Aktifkan `Underline` dan hubungkan tombol ke `toggleUnderline`.
 
-Pilih “Yurich” dan klik **{{copy:underline}}**. HTML berisi `<u>Yurich</u>`. Klik lagi untuk melepas garis bawah.
+1. Pilih “Yurich” dan klik **{{copy:underline}}**. HTML berisi `<u>Yurich</u>`.
+2. Klik lagi untuk melepas garis bawah.
 
-Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Gunakan `Mod+U` sebagai pintasan. Untuk teks yang membuka URL, gunakan `Link`.
+| Situasi | Perilaku |
+| --- | --- |
+| Di posisi kursor | Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. |
+| Pintasan | Gunakan `Mod+U` sebagai pintasan. |
+| `Link` | Untuk teks yang membuka URL, gunakan `Link`. |
 
 # Coretan {#strikethrough}
 
 Aktifkan `Strikethrough` dan panggil `toggleStrikethrough`.
 
-Pilih “Yurich” dan klik **{{copy:strike}}**. Keluaran memuat `<s>Yurich</s>` dan teksnya tetap ada.
+1. Pilih “Yurich” dan klik **{{copy:strike}}**. Keluaran memuat `<s>Yurich</s>` dan teksnya tetap ada.
+2. Klik tombol yang sama lagi untuk menghapus format.
 
-Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Pintasannya `Mod+Shift+S`. Tag `<del>` dari HTML masukan menjadi `<s>`.
+| Situasi | Perilaku |
+| --- | --- |
+| Di posisi kursor | Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. |
+| Pintasan | Pintasannya `Mod+Shift+S`. |
+| HTML | Tag `<del>` dari HTML masukan menjadi `<s>`. |
 
 # Kode sebaris {#code}
 
 Aktifkan `Code` dan beri tombol perintah `toggleCode` untuk potongan singkat di paragraf.
 
-Pilih “fetch()” dan klik **{{copy:inlineCode}}**. Keluaran memuat `<code>fetch()</code>`.
+1. Pilih “fetch()” dan klik **{{copy:inlineCode}}**. Keluaran memuat `<code>fetch()</code>`.
+2. Klik tombol yang sama lagi untuk menghapus format.
 
-Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. Untuk beberapa baris, gunakan [blok kode](/yurich/id/features/code-block/).
+| Situasi | Perilaku |
+| --- | --- |
+| Di posisi kursor | Aktifkan format di posisi kursor untuk menerapkannya pada teks yang Anda ketik berikutnya. |
+| Beberapa baris | Untuk beberapa baris, gunakan [blok kode](/yurich/id/features/code-block/). |
 
 # Tautan {#link}
 
 Aktifkan `Link`, lalu panggil `editor.execute('setLink', { href })`. Contoh mempertahankan pilihan saat meminta URL.
 
-Pilih “{{copy:demoLink}}”, klik **{{copy:addLink}}**, dan masukkan `https://example.com`. Dari dalam tautan, klik **{{copy:removeLink}}** untuk menghapusnya.
+1. Pilih “{{copy:demoLink}}”, klik **{{copy:addLink}}**, dan masukkan `https://example.com`.
+2. Dari dalam tautan, klik **{{copy:removeLink}}** untuk menghapusnya.
 
-Gunakan `http://`, `https://`, atau `mailto:`. Tanpa pilihan, URL menjadi teks tautan. Dengan `Link`, tekan Spasi atau Enter setelah URL atau tempel URL untuk membuat tautan. Tempel URL pada teks yang dipilih untuk menautkannya.
+| Situasi | Perilaku |
+| --- | --- |
+| URL | Gunakan `http://`, `https://`, atau `mailto:`. |
+| Tanpa pilihan | Tanpa pilihan, URL menjadi teks tautan. |
+| Tautan otomatis | Dengan `Link`, tekan Spasi atau Enter setelah URL atau tempel URL untuk membuat tautan. |
+| Tempel pada pilihan | Tempel URL pada teks yang dipilih untuk menautkannya. |
+
+# Gambar {#image}
+
+Daftarkan `Image` dari `yurich/image` lalu panggil `editor.execute('pickImage')` saat tombol diklik. Foto muncul di posisi awal kursor. Jika sudah ada URL, berikan URL dan teks alternatif ke `insertImage`.
+
+1. Letakkan kursor sebelum “Yurich” dan klik **{{copy:insertImage}}**.
+2. Pilih logo lalu seret salah satu sudutnya dengan mouse atau jari untuk mengubah ukuran tanpa mengubah rasio aspek.
+3. Klik **{{copy:resizeImage}}** untuk mengatur lebarnya menjadi 48 piksel. Klik **{{copy:removeImage}}** untuk menghapus logo.
+4. Klik **{{copy:chooseImages}}**, tempel tangkapan layar, atau seret foto ke editor. Pratinjau hanya muncul di editor.
+
+| Situasi | Perilaku |
+| --- | --- |
+| Pratinjau lokal | Dengan `Image` saja, berkas yang dipilih, ditempel, atau diseret tetap di perangkat. Pratinjau lokal tidak disertakan dalam HTML dan JSON. |
+| Pemilih sendiri | Teruskan `FileList` langsung ke `editor.execute('uploadImage', input.files)`. Anda juga bisa memberikan `File` atau `File[]`. |
+| Unggah langsung | Dengan `Image.configure({ upload })`, setiap kali Anda memilih, menempel, atau menyeret gambar, semua berkas diteruskan ke `upload(files, signal)` dalam satu panggilan. Kembalikan array URL sesuai urutan berkas, meski hanya ada satu gambar. |
+| Unggah manual | Dengan `autoUpload: false`, panggil `Image.uploadPending(editor)` saat menyimpan. `upload(files, signal)` menerima semua berkas tersisa dalam satu panggilan. Foto yang dihapus dan gambar yang sudah memiliki URL dilewati. |
+| Simpan dokumen | Simpan `editor.getHTML()` setelah `await Image.uploadPending(editor)` berhasil. Simpan HTML untuk mempertahankan ukurannya. |
+| Batalkan unggahan | Teruskan `signal` ke `fetch`. Menghapus salinan terakhir sebuah foto membatalkan seluruh permintaan. Foto lain dalam permintaan itu dapat diunggah kembali. |
+| Sumber yang diizinkan | Batasi sumber dengan `allowSource`. |
+| Ukuran gambar | Gunakan `Image.configure({ resize: false })` untuk menyembunyikan gagang sudut. Anda tetap dapat mengubah ukuran dengan `updateImage`. |
+| Jumlah karakter | Gambar dan teks alternatif tidak dihitung dalam batas `maxLength`. Karakter dan kata di kedua sisi gambar dihitung secara terpisah. |
 
 # Judul {#heading}
 
 Aktifkan `Heading` dan kirim angka 1 sampai 6 sebagai nilai `setHeading`.
 
-Pada “{{copy:headingSample}}”, klik **{{copy:headingTwo}}**. Keluaran memuat `{{copy:headingResult}}`. Klik **{{copy:paragraph}}** untuk mengembalikan paragraf. Ketik `#` atau `##` di awal paragraf lalu tekan Spasi untuk membuat judul tingkat 1 atau 2.
+1. Pada “{{copy:headingSample}}”, klik **{{copy:headingTwo}}**. Keluaran memuat `{{copy:headingResult}}`.
+2. Klik **{{copy:paragraph}}** untuk mengembalikan paragraf.
 
-Perintah berlaku pada blok terpilih. Item yang diubah menjadi judul keluar dari daftar.
+| Situasi | Perilaku |
+| --- | --- |
+| Format otomatis | Ketik `#` atau `##` di awal paragraf lalu tekan Spasi untuk membuat judul tingkat 1 atau 2. |
+| Beberapa blok | Perintah berlaku pada blok terpilih. |
+| Item daftar | Item yang diubah menjadi judul keluar dari daftar. |
 
 # Daftar bernomor {#ordered-list}
 
 Aktifkan `OrderedList` dan panggil `toggleOrderedList` untuk langkah berurutan.
 
-Pilih dua paragraf dan klik **{{copy:ordered}}**. Hasilnya `<ol>` dengan dua `<li>`. Ketik `1.` di awal paragraf lalu tekan Spasi untuk memulai daftar bernomor.
+1. Pilih dua paragraf dan klik **{{copy:ordered}}**. Hasilnya `<ol>` dengan dua `<li>`.
+2. Pilih kedua item dan klik tombol yang sama lagi untuk mengembalikannya menjadi dua paragraf.
 
-Kursor di dalam item menargetkan item itu. Melepas format item di tengah dapat membagi daftar.
+| Situasi | Perilaku |
+| --- | --- |
+| Format otomatis | Ketik `1.` di awal paragraf lalu tekan Spasi untuk memulai daftar bernomor. |
+| Item daftar | Kursor di dalam item menargetkan item itu. |
+| Item di tengah | Melepas format item di tengah dapat membagi daftar. |
 
 # Daftar berpoin {#unordered-list}
 
 Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 
-Pilih “{{copy:unorderedFirst}}” dan “{{copy:unorderedSecond}}”, lalu klik **{{copy:unordered}}**. HTML berisi `<ul>` dengan dua `<li>`. Ketik `-` di awal paragraf lalu tekan Spasi untuk memulai daftar berpoin.
+1. Pilih “{{copy:unorderedFirst}}” dan “{{copy:unorderedSecond}}”, lalu klik **{{copy:unordered}}**. HTML berisi `<ul>` dengan dua `<li>`.
+2. Pilih kedua item dan klik tombol yang sama lagi untuk mengembalikannya menjadi dua paragraf.
 
-Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih.
+| Situasi | Perilaku |
+| --- | --- |
+| Format otomatis | Ketik `-` di awal paragraf lalu tekan Spasi untuk memulai daftar berpoin. |
+| Ubah jenis daftar | Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih. |
 
 # Blok kutipan {#blockquote}
 
 Aktifkan `Blockquote` dan jalankan `toggleBlockquote` untuk mengubah blok.
 
-Klik **{{copy:quote}}** pada paragraf contoh untuk mendapatkan `{{copy:quoteResult}}`. Ketik `>` di awal paragraf lalu tekan Spasi untuk membuat blok kutipan.
+1. Klik **{{copy:quote}}** pada paragraf contoh untuk mendapatkan `{{copy:quoteResult}}`.
+2. Klik tombol yang sama lagi untuk menghapus format.
 
-Atur gaya kutipan di aplikasi. Mengubah item menjadi kutipan mengeluarkannya dari daftar.
+| Situasi | Perilaku |
+| --- | --- |
+| Format otomatis | Ketik `>` di awal paragraf lalu tekan Spasi untuk membuat blok kutipan. |
+| Tampilan | Atur gaya kutipan di aplikasi. |
+| Item daftar | Mengubah item menjadi kutipan mengeluarkannya dari daftar. |
 
 # Blok kode {#code-block}
 
 Aktifkan `CodeBlock` dan gunakan `toggleCodeBlock` untuk membuat `<pre>`.
 
-Klik **{{copy:codeBlock}}** pada contoh. Hasilnya `{{copy:codeBlockResult}}`.
+1. Klik **{{copy:codeBlock}}** pada contoh. Hasilnya `{{copy:codeBlockResult}}`.
+2. Tempel dua baris teks biasa di dalam blok. Jeda baris tetap ada.
 
-Jeda baris tetap ada saat menempel teks polos di blok. Tambahkan penyorotan sintaks melalui aplikasi.
+| Situasi | Perilaku |
+| --- | --- |
+| Penyorotan | Tambahkan penyorotan sintaks melalui aplikasi. |
+| Teks biasa | Jeda baris tetap ada saat menempel teks polos di blok. |
 
 # Perataan teks {#text-align}
 
 Aktifkan `TextAlign` dan hubungkan perintah rata kiri, tengah, kanan, dan kiri-kanan.
 
-Klik **{{copy:center}}** di paragraf. HTML berisi `style="text-align: center"`, dan `attrs.textAlign` bernilai `"center"`.
+1. Klik **{{copy:center}}** di paragraf.
+2. Klik **{{copy:left}}** untuk meratakan teks ke kiri lagi.
 
-Seluruh blok terpilih dapat diratakan. Aktifkan `TextAlign` saat memuat kembali HTML yang disimpan.
+| Situasi | Perilaku |
+| --- | --- |
+| HTML / JSON | HTML berisi `style="text-align: center"`, dan `attrs.textAlign` bernilai `"center"`. |
+| Beberapa blok | Seluruh blok terpilih dapat diratakan. |
+| Buka kembali | Aktifkan `TextAlign` saat memuat kembali HTML yang disimpan. |
 
 # Urungkan dan ulangi {#history}
 
 Riwayat sudah tersedia. Gunakan `useCanUndo` dan `useCanRedo` untuk menyinkronkan tombol.
 
-Ubah teks dan klik **{{copy:undo}}**, lalu **{{copy:redo}}**. Riwayat juga memulihkan pilihan.
+1. Ketik `!` di akhir kalimat.
+2. Klik **{{copy:undo}}**. Tanda `!` akan hilang.
+3. Klik **{{copy:redo}}** untuk mengembalikannya.
 
-Nilai bawaan `historyLimit` adalah 100. `setHTML(html, { history: false })` memulai riwayat baru.
+| Situasi | Perilaku |
+| --- | --- |
+| `Mod+Z` | Riwayat juga memulihkan pilihan. |
+| Batas riwayat | Nilai bawaan `historyLimit` adalah 100. Contoh ini menyimpan 50 langkah. |
+| Ganti dokumen | `setHTML(html, { history: false })` memulai riwayat baru. |
 
 # Tempel dan skema {#clipboard}
 
 Daftarkan ekstensi untuk format yang perlu dipertahankan. HTML yang ditempel mengikuti skema aktif.
 
-Salin contoh di bawah, lalu tempel ke editor. Teks tebal dan tautan dipertahankan. Teks miring kehilangan formatnya.
+1. Salin contoh di bawah, lalu tempel ke editor.
+2. Teks tebal dan tautan dipertahankan. Teks miring kehilangan formatnya.
 <div class="clipboard-sample"><p data-clipboard-sample><strong>Teks tebal</strong> · <em>Teks miring</em> · <a href="https://example.com/">Tautan</a></p></div>
 
-`Heading`, `Code`, dan `Link` aktif. Salin dari judul bagian ini sampai tautan fitur di bawah, lalu tempel untuk mempertahankan ketiga format tersebut. Teks polos tidak diproses sebagai HTML, dan peletakan melalui seret-lepas dinonaktifkan. Tambahkan `Italic` untuk mempertahankan miring.
+| Situasi | Perilaku |
+| --- | --- |
+| Teks berformat | `Heading`, `Code`, dan `Link` aktif. Salin dari judul bagian ini sampai tautan fitur di bawah, lalu tempel untuk mempertahankan ketiga format tersebut. |
+| Teks biasa | Teks polos tidak diproses sebagai HTML. |
+| `Italic` | Tambahkan `Italic` untuk mempertahankan miring. |
 
 # Komposisi IME {#ime}
 
 Gunakan input native browser dan pantau HTML melalui `onChange`.
 
-Ketik “한글” dengan IME Korea dan selesaikan komposisinya. Periksa pratinjau. Normalisasi dijeda selama komposisi.
+1. Ketik “{{copy:imeSample}}” dengan IME Korea dan selesaikan komposisinya.
+2. Pastikan “{{copy:imeSample}}” muncul di editor dan keluaran HTML.
 
-Pisahkan pratinjau dari editor. Memanggil `setHTML` di setiap perubahan akan mengganti dokumen.
+| Situasi | Perilaku |
+| --- | --- |
+| Saat komposisi | Normalisasi dijeda selama komposisi. |
+| Pratinjau | Pisahkan pratinjau dari editor. |
+| Saat mengedit | Memanggil `setHTML` di setiap perubahan akan mengganti dokumen. |
 
 # Ekspor HTML dan JSON {#html-and-json}
 
 Simpan HTML dengan `getHTML()`. Gunakan `getJSON()` untuk keluaran terstruktur.
 
-Klik **{{copy:export}}**. Callback menerima HTML dan mark `bold` pada keluaran JSON.
+1. Klik **{{copy:export}}**.
+2. Callback menerima HTML dan mark `bold` pada keluaran JSON.
 
-Jangan ubah JSON langsung. Muat ulang dari [HTML yang disimpan](/yurich/id/#save-and-restore-html).
+| Situasi | Perilaku |
+| --- | --- |
+| JSON | Jangan ubah JSON langsung. |
+| Buka kembali | Muat ulang dari [HTML yang disimpan](/yurich/id/#save-and-restore-html). |
 
 # State reaktif di React {#react-state}
 
 Gunakan `useEditorState` untuk memantau nilai yang dihitung dari editor.
 
-Panjang awal “{{copy:stateSample}}” adalah {{copy:stateLength}}. Tekan Enter di akhir teks untuk menambah panjangnya satu unit. `getCharacterCount()` dan `maxLength` memakai hitungan yang sama. `👍🏽`, `👨‍👩‍👧‍👦`, dan baris baru masing-masing dihitung satu karakter.
+1. Panjang awal “{{copy:stateSample}}” adalah {{copy:stateLength}}.
+2. Tekan Enter di akhir teks untuk menambah panjangnya satu unit.
 
-Kembalikan nilai primitif untuk indikator sederhana. Gunakan `useIsActive` atau hook riwayat untuk status khusus.
+| Situasi | Perilaku |
+| --- | --- |
+| Jumlah karakter | `getCharacterCount()` dan `maxLength` memakai hitungan yang sama. `👍🏽`, `👨‍👩‍👧‍👦`, dan baris baru masing-masing dihitung satu karakter. |
+| Nilai sederhana | Kembalikan nilai primitif untuk indikator sederhana. |
+| Tombol bilah alat | Gunakan `useIsActive` atau hook riwayat untuk status khusus. |

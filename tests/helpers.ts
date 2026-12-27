@@ -98,6 +98,12 @@ export const redoKey = (page: Page) => page.keyboard.press('ControlOrMeta+Shift+
 /** History groups changes made within 300ms of each other; wait it out to start a new entry. */
 export const newHistoryEntry = (page: Page) => page.waitForTimeout(350);
 
+/** Keep consecutive keystrokes in one undo group even on a busy test worker. */
+export const freezeTypingClock = (page: Page) => page.evaluate(() => {
+  const now = performance.now();
+  performance.now = () => now;
+});
+
 export const expectHTML = async (page: Page, expected: string, id = 'a'): Promise<void> => {
   await expect.poll(() => html(page, id)).toBe(expected);
 };

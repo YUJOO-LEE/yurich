@@ -12,6 +12,7 @@
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`、`removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` は macOS の Command、Windows と Linux の Control です。インライン書式は選択範囲に適用されます。カーソル位置で書式をオンにすると、次に入力する文字に適用されます。一部にだけ適用されている書式を切り替えると、選択範囲全体に適用されます。
 
@@ -38,7 +39,7 @@
 [取り消しとやり直し](/yurich/features/history/), [貼り付けと書式](/yurich/features/clipboard/), [IME の変換入力](/yurich/features/ime/)
 
 - ブラウザーの文字入力を使い、IME の変換中は文書の正規化を止めます。
-- 貼り付けた HTML は有効なスキーマで絞り込み、プレーンテキストは文字列のまま扱います。ドロップは無効です。
+- 貼り付けた HTML は有効なスキーマで絞り込み、プレーンテキストは文字列のまま扱います。`Image` を登録するだけで、画像ファイルの貼り付けとドロップができます。
 - `editor.history.undo()`、`editor.history.redo()`、または `Mod+Z`、`Mod+Shift+Z`、`Mod+Y` が使えます。内容と選択範囲が一緒に復元されます。
 - `useCanUndo(editor)` と `useCanRedo(editor)` でボタンの状態を同期できます。
 

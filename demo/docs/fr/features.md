@@ -12,6 +12,7 @@ Les paragraphes et les sauts de ligne sont disponibles par défaut. Déclarez le
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` correspond à Commande sur macOS et à Ctrl sous Windows et Linux. Les formats en ligne s’appliquent au texte sélectionné ou au texte saisi après activation à la position du curseur. Si seule une partie de la sélection possède déjà le format, la commande l’applique à toute la sélection.
 
@@ -38,7 +39,7 @@ Activez [`TextAlign`](/yurich/features/text-align/) puis utilisez `alignLeft`, `
 [Annuler et rétablir](/yurich/features/history/), [Collage et schéma](/yurich/features/clipboard/), [Composition avec un IME](/yurich/features/ime/)
 
 - L’éditeur utilise la saisie du navigateur et suspend la normalisation pendant la composition IME.
-- Le HTML collé suit le filtre du schéma actif. Le texte brut reste du texte. Le dépôt par glisser-déposer est désactivé dans l’éditeur.
+- Le HTML collé suit le filtre du schéma actif. Le texte brut reste du texte. Enregistrez `Image` pour coller ou déposer des fichiers image.
 - Utilisez `editor.history.undo()` et `editor.history.redo()`, ou `Mod+Z`, `Mod+Shift+Z` et `Mod+Y`. Le contenu et la sélection sont restaurés ensemble.
 - Utilisez `useCanUndo(editor)` et `useCanRedo(editor)` pour maintenir l’état des boutons à jour.
 

@@ -25,6 +25,7 @@ import {
 } from '../../src';
 import type { EditorInstance, MarkdownEditorOptions, Extension, DocumentJSON } from '../../src';
 import { Highlight, Callout, Mention } from './extensions';
+import { Image } from '../../src/image';
 
 type Harness = {
   editors: Record<string, EditorInstance>;
@@ -35,6 +36,7 @@ type Harness = {
   extensions: Extension[];
   toHTML: typeof toHTML;
   toJSON: typeof toJSON;
+  Image: typeof Image;
 };
 
 declare global {
@@ -57,6 +59,7 @@ window.harness = {
   extensions,
   toHTML,
   toJSON,
+  Image,
 };
 
 const COMMANDS: [string, unknown?][] = [

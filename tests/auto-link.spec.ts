@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { caret, getHTML, openHarness, paste, select, setContent, undoKey } from './helpers';
+import { caret, freezeTypingClock, getHTML, openHarness, paste, select, setContent, undoKey } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -12,6 +12,7 @@ for (const key of ['Enter', 'Shift+Enter']) {
     await caret(page, url);
     await page.keyboard.press(key);
     expect(await getHTML(page)).toContain(`<strong>See ${anchor}`);
+    await freezeTypingClock(page);
     await page.keyboard.type('next');
     expect((await page.evaluate(() => window.harness.editors.a.getText())).replaceAll('\u00a0', ' '))
       .toBe(`See ${url}\nnext tail`);

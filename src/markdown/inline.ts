@@ -4,6 +4,8 @@ type Inline = string | { text: string; opening?: string; closing?: string };
 
 const sourceOf = (inline: Inline): string => typeof inline === 'string' ? inline : inline.text;
 
+const entity = (character: string): string => `&#${character.codePointAt(0)};`;
+
 const escapeText = (text: string): string => text
   .replace(/[\\`*_[\]<>~|]/g, '\\$&')
   .replace(/&(?=(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]*);)/gi, '\\&')
@@ -51,6 +53,15 @@ function renderNode(node: Node, schema: Schema, nextMarker?: string): Inline {
   if (node.nodeType === Node.TEXT_NODE) return escapeText((node.textContent ?? '').replace(/\r\n?|\n/g, ' '));
   if (!(node instanceof Element) || node instanceof HTMLFormElement || schema.isDroppedTag(node.localName)) return '';
   if (node.localName === 'br') return '\\\n';
+  if (node.localName === 'img' && schema.image) {
+    const { src, alt = '' } = Object.fromEntries(schema.markAttributes(node, schema.image));
+    if (!src) return '';
+    // Image labels retain Markdown escapes that plain text tokens would consume.
+    const label = alt.replace(/[\\`*_[\]<>~|&\r\n]/g, entity);
+    // Brackets in the URL would also delimit an enclosing link's label.
+    const url = destination(src).replace(/[`[\]]/g, entity);
+    return `![${label}](${url})`;
+  }
 
   const mark = schema.marks.get(node.localName);
   if (mark?.tag === 'code') return inlineCode(node.textContent ?? '');
@@ -65,7 +76,6 @@ function renderNode(node: Node, schema: Schema, nextMarker?: string): Inline {
   return content;
 }
 
-const entity = (character: string): string => `&#${character.codePointAt(0)};`;
 const firstWordCharacter = /^[^\p{P}\p{S}\s]/u;
 const lastWordCharacter = /[^\p{P}\p{S}\s]$/u;
 
@@ -83,6 +93,8 @@ function renderChildren(nodes: ArrayLike<Node>, schema: Schema, enclosingMarker?
     const end = typeof inline === 'string' ? undefined : inline.closing;
     if (!next) closing = end;
     else {
+      // A literal exclamation mark must not turn the following link into an image.
+      if (next.startsWith('[')) text = text.replace(/!$/, '\\!');
       // CommonMark needs punctuation or whitespace outside an underscore or a delimiter facing punctuation.
       if (opening && (opening.startsWith('_') || /^[\p{P}\p{S}]/u.test(next.slice(opening.length)))) {
         text = text.replace(lastWordCharacter, entity);

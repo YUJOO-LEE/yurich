@@ -60,6 +60,103 @@ test.afterAll(async () => {
   if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
 });
 
+test('the image walkthrough separates the steps and compares upload options in HTML and Markdown', async ({ page, request }) => {
+  await page.goto(docsUrl + 'ko/features/image/');
+  const steps = page.locator('#try-it + ol > li');
+  expect(await steps.count()).toBeGreaterThan(1);
+  await expect(steps.first()).toContainText('이미지 삽입');
+  await expect(steps.filter({ hasText: '파일 선택' })).toContainText('미리보기');
+  const rows = page.locator('#behavior + table tbody tr');
+  const immediate = rows.filter({ hasText: '즉시 업로드' });
+  await expect(immediate).toContainText('upload(files, signal)');
+  await expect(immediate).toContainText('한 번');
+  const manual = rows.filter({ hasText: '수동 업로드' });
+  await expect(manual).toContainText('autoUpload: false');
+  await expect(manual).toContainText('Image.uploadPending(editor)');
+  await expect(manual).toContainText('upload(files, signal)');
+  await expect(manual).toContainText('한 번');
+  const markdown = await (await request.get(docsUrl + 'ko/features/image.md')).text();
+  expect(markdown).toContain('autoUpload: false');
+  expect(markdown.match(/upload\(files, signal\)/g)).toHaveLength(2);
+  expect(markdown).toContain("onClick={() => editor.execute('pickImage')}");
+  expect(markdown).not.toContain("document.createElement('input')");
+  expect(markdown).toMatch(/\{#try-it\}\n\n1\. .*이미지 삽입.*\n2\. /);
+  expect(markdown).toMatch(/\{#behavior\}\n\n\|.*\|\n\| --- \| --- \|/);
+});
+
+test('image scenarios fit beside the description with both sidebars and above it on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 1090, height: 900 });
+  await page.goto(docsUrl + 'ko/features/image/');
+  const rows = page.locator('#behavior + table tbody tr');
+  for (const width of [1090, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await rows.evaluateAll(items => items.map(item => {
+      const [label, description] = item.querySelectorAll('td');
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const cell = label.getBoundingClientRect();
+      const value = description.getBoundingClientRect();
+      return {
+        lines: range.getClientRects().length,
+        stacked: Math.round(value.top) >= Math.round(cell.bottom),
+        fits: Math.round(value.right) <= document.documentElement.clientWidth,
+      };
+    }));
+    expect(layout.length).toBeGreaterThan(1);
+    for (const row of layout) expect(row).toEqual({ lines: 1, stacked: width === 375, fits: true });
+  }
+});
+
+test('the image guide inserts, resizes and removes an inline logo in both panes', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/image/');
+  const editor = page.getByRole('textbox');
+  await editor.evaluate(root => {
+    root.focus();
+    const text = root.querySelector('p')!.firstChild!;
+    getSelection()!.collapse(text, text.textContent!.indexOf('Yurich'));
+  });
+  await page.getByRole('button', { name: '이미지 삽입', exact: true }).click();
+  const logo = editor.locator('img');
+  const output = page.locator('[data-example-result] img');
+  await expect(output).toHaveAttribute('width', '32');
+  expect(await logo.evaluate(img => img.nextSibling?.textContent)).toBe('Yurich입니다.');
+  await logo.click();
+  await page.getByRole('button', { name: '48 px' }).click();
+  await expect(output).toHaveAttribute('width', '48');
+  await page.getByRole('button', { name: '삭제', exact: true }).click();
+  await expect(output).toHaveCount(0);
+  await expect(editor).toHaveText('에디터 이름은 Yurich입니다.');
+});
+
+test('chosen and dropped files stay local in the image guide', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/image/');
+  const editor = page.getByRole('textbox');
+  await editor.evaluate(root => {
+    root.focus();
+    getSelection()!.collapse(root.querySelector('p')!.firstChild, 2);
+  });
+  const requests: string[] = [];
+  page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: '파일 선택' }).click();
+  await (await picker).setFiles('demo/public/favicon.png');
+  const photo = editor.locator('img');
+  await expect(photo).toHaveAttribute('src', /^blob:/);
+  await photo.evaluate(node => (node as HTMLImageElement).decode());
+  expect(await photo.evaluate(node => node.previousSibling?.textContent)).toBe('에디');
+  await photo.click();
+  await page.getByRole('button', { name: '48 px' }).click();
+  await expect(photo).toHaveAttribute('width', '48');
+  await expect(page.locator('[data-example-result] img')).toHaveCount(0);
+  await page.getByRole('button', { name: '삭제', exact: true }).click();
+  await expect(photo).toHaveCount(0);
+  await editor.drop({ files: 'demo/public/favicon.png' });
+  await expect(photo).toHaveAttribute('src', /^blob:/);
+  await photo.evaluate(node => (node as HTMLImageElement).decode());
+  await expect(page.locator('[data-example-result] img')).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
 test('the sitemap and search metadata use the canonical guide URLs', async ({ page, request }) => {
   const sitemap = await request.get(docsUrl + 'sitemap.xml');
   expect(sitemap.ok()).toBe(true);
@@ -68,6 +165,7 @@ test('the sitemap and search metadata use the canonical guide URLs', async ({ pa
   expect(locations).toContain('https://leeyujoo.com/yurich/');
   expect(locations).toContain('https://leeyujoo.com/yurich/ko/overview/');
   expect(locations).toContain('https://leeyujoo.com/yurich/ko/features/link/');
+  expect(locations).toContain('https://leeyujoo.com/yurich/ko/features/image/');
   expect(locations).toContain('https://leeyujoo.com/yurich/features/link/');
   expect(new Set(locations).size).toBe(locations.length);
   expect(locations.every(url => url.startsWith('https://leeyujoo.com/yurich/') && url.endsWith('/'))).toBe(true);
@@ -1150,7 +1248,7 @@ test('the React state example counts the initial document before focus and after
   const preview = page.locator('#react-state-preview');
   const editor = preview.getByRole('textbox');
   await expect(editor).toHaveText('테스트');
-  const count = preview.getByText(/^글자 수 /);
+  const count = preview.getByRole('region', { name: '실행 예제' }).getByText(/^글자 수 /);
   await expect(count).toHaveText('글자 수 3');
   await expect(preview.locator('.workspace-instructions')).toContainText('글자 수 3');
   await editor.fill('테스트용');

@@ -2,135 +2,238 @@
 
 Adicione `Bold` a `extensions` e ligue o botão a `toggleBold`.
 
-Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`. Clique novamente para remover. Digite `**Yurich**` para deixar `Yurich` em negrito. Desfaça uma vez para recuperar os asteriscos.
+1. Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`.
+2. Clique novamente para remover.
 
-O atalho é `Mod+B`. Posicione o cursor e pressione `Mod+B` para digitar em negrito. Pressione novamente para continuar sem negrito. Se parte já estiver em negrito, toda a seleção é formatada.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho | Posicione o cursor e pressione `Mod+B` para digitar em negrito. Pressione novamente para continuar sem negrito. |
+| Seleção mista | Se parte já estiver em negrito, toda a seleção é formatada. |
+| Atalho de digitação | Digite `**Yurich**` para deixar `Yurich` em negrito. Desfaça uma vez para recuperar os asteriscos. |
 
 # Itálico {#italic}
 
 Ative `Italic` e ligue `toggleItalic` ao botão. Preserve a seleção com `onMouseDown`.
 
-Selecione “Yurich” e clique em **{{copy:italic}}** para obter `<em>Yurich</em>`.
+1. Selecione “Yurich” e clique em **{{copy:italic}}** para obter `<em>Yurich</em>`.
+2. Clique no mesmo botão novamente para remover a formatação.
 
-Posicione o cursor e pressione `Mod+I` para digitar em itálico. Pressione novamente para continuar sem itálico. `<i>` no HTML de entrada é normalizado para `<em>`.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho | Posicione o cursor e pressione `Mod+I` para digitar em itálico. Pressione novamente para continuar sem itálico. |
+| HTML | `<i>` no HTML de entrada é normalizado para `<em>`. |
 
 # Sublinhado {#underline}
 
 Ative `Underline` e chame `toggleUnderline` a partir do botão.
 
-Selecione “Yurich” e clique em **{{copy:underline}}**. O resultado inclui `<u>Yurich</u>`. Clique novamente para remover.
+1. Selecione “Yurich” e clique em **{{copy:underline}}**. O resultado inclui `<u>Yurich</u>`.
+2. Clique novamente para remover.
 
-Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. Use `Mod+U`. Para um texto que abre um endereço, ative `Link`.
+| Situação | Comportamento |
+| --- | --- |
+| No cursor | Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. |
+| Atalho | Use `Mod+U`. |
+| `Link` | Para um texto que abre um endereço, ative `Link`. |
 
 # Tachado {#strikethrough}
 
 Ative `Strikethrough` e conecte `toggleStrikethrough`.
 
-Selecione “Yurich” e clique em **{{copy:strike}}**. O HTML inclui `<s>Yurich</s>` e o texto permanece.
+1. Selecione “Yurich” e clique em **{{copy:strike}}**. O HTML inclui `<s>Yurich</s>` e o texto permanece.
+2. Clique no mesmo botão novamente para remover a formatação.
 
-Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. O atalho é `Mod+Shift+S`. Na entrada, `<del>` é normalizado para `<s>`.
+| Situação | Comportamento |
+| --- | --- |
+| No cursor | Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. |
+| Atalho | O atalho é `Mod+Shift+S`. |
+| HTML | Na entrada, `<del>` é normalizado para `<s>`. |
 
 # Código em linha {#code}
 
 Ative `Code` e chame `toggleCode` para formatar um trecho curto no parágrafo.
 
-Selecione “fetch()” e clique em **{{copy:inlineCode}}**. A saída contém `<code>fetch()</code>`.
+1. Selecione “fetch()” e clique em **{{copy:inlineCode}}**. A saída contém `<code>fetch()</code>`.
+2. Clique no mesmo botão novamente para remover a formatação.
 
-Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. Use um [bloco de código](/yurich/pt-br/features/code-block/) para um trecho independente com várias linhas.
+| Situação | Comportamento |
+| --- | --- |
+| No cursor | Ative o formato na posição do cursor para aplicá-lo ao texto que digitar em seguida. |
+| Várias linhas | Use um [bloco de código](/yurich/pt-br/features/code-block/) para um trecho independente com várias linhas. |
 
 # Link {#link}
 
 Ative `Link` e execute `editor.execute('setLink', { href })`. A seleção é preservada ao pedir a URL.
 
-Selecione “{{copy:demoLink}}”, clique em **{{copy:addLink}}** e digite `https://example.com`. Dentro do link, clique em **{{copy:removeLink}}** para removê-lo.
+1. Selecione “{{copy:demoLink}}”, clique em **{{copy:addLink}}** e digite `https://example.com`.
+2. Dentro do link, clique em **{{copy:removeLink}}** para removê-lo.
 
-São aceitos `http://`, `https://` e `mailto:`. Sem seleção, o endereço vira o próprio texto do link. Com `Link`, pressione Espaço ou Enter após uma URL ou cole a URL para criar um link. Cole uma URL sobre a seleção para vincular o texto selecionado.
+| Situação | Comportamento |
+| --- | --- |
+| URL | São aceitos `http://`, `https://` e `mailto:`. |
+| Sem seleção | Sem seleção, o endereço vira o próprio texto do link. |
+| Links automáticos | Com `Link`, pressione Espaço ou Enter após uma URL ou cole a URL para criar um link. |
+| Colar sobre texto | Cole uma URL sobre a seleção para vincular o texto selecionado. |
+
+# Imagem {#image}
+
+Registre `Image` de `yurich/image` e chame `editor.execute('pickImage')` ao clicar no botão. As fotos aparecem na posição original do cursor. Se já tiver uma URL, passe a URL e o texto alternativo para `insertImage`.
+
+1. Posicione o cursor antes de “Yurich” e clique em **{{copy:insertImage}}**.
+2. Selecione o logotipo e arraste um canto com o mouse ou o dedo para redimensioná-lo mantendo as proporções.
+3. Clique em **{{copy:resizeImage}}** para definir a largura em 48 pixels. Clique em **{{copy:removeImage}}** para remover o logotipo.
+4. Clique em **{{copy:chooseImages}}**, cole uma captura de tela ou arraste uma foto para o editor. A prévia aparece só no editor.
+
+| Situação | Comportamento |
+| --- | --- |
+| Prévia local | Com apenas `Image`, os arquivos selecionados, colados ou arrastados ficam no dispositivo. As prévias locais ficam fora do HTML e do JSON. |
+| Seletor próprio | Passe a `FileList` diretamente para `editor.execute('uploadImage', input.files)`. Também é possível passar `File` ou `File[]`. |
+| Envio imediato | Com `Image.configure({ upload })`, cada seleção, colagem ou ação de arrastar e soltar envia todos os arquivos em uma única chamada a `upload(files, signal)`. Retorne um array de URLs na ordem dos arquivos, mesmo para uma única imagem. |
+| Envio manual | Com `autoUpload: false`, chame `Image.uploadPending(editor)` ao salvar. `upload(files, signal)` recebe todos os arquivos restantes de uma vez. Fotos removidas e imagens com URL são ignoradas. |
+| Salvar documento | Salve `editor.getHTML()` depois que `await Image.uploadPending(editor)` terminar com sucesso. Salve em HTML para manter as dimensões. |
+| Cancelar envio | Passe `signal` para `fetch`. Remover a última cópia de uma foto cancela a requisição inteira. Você pode reenviar as outras fotos da mesma requisição. |
+| Origens permitidas | Limite as origens com `allowSource`. |
+| Tamanho | Use `Image.configure({ resize: false })` para ocultar as alças. Ainda é possível alterar o tamanho com `updateImage`. |
+| Caracteres | Imagens e textos alternativos não entram no limite de `maxLength`. Os caracteres e as palavras de cada lado da imagem são contados separadamente. |
 
 # Título {#heading}
 
 Ative `Heading` e passe a `setHeading` um número de 1 a 6.
 
-Em “{{copy:headingSample}}”, clique em **{{copy:headingTwo}}**. O resultado é `{{copy:headingResult}}`. Use **{{copy:paragraph}}** para voltar. Digite `#` ou `##` no início de um parágrafo e pressione Espaço para criar um título de nível 1 ou 2.
+1. Em “{{copy:headingSample}}”, clique em **{{copy:headingTwo}}**. O resultado é `{{copy:headingResult}}`.
+2. Use **{{copy:paragraph}}** para voltar.
 
-O comando vale para todos os blocos selecionados. Um item convertido em título sai da lista.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho de digitação | Digite `#` ou `##` no início de um parágrafo e pressione Espaço para criar um título de nível 1 ou 2. |
+| Vários blocos | O comando vale para todos os blocos selecionados. |
+| Item da lista | Um item convertido em título sai da lista. |
 
 # Lista numerada {#ordered-list}
 
 Ative `OrderedList` e use `toggleOrderedList` para passos em sequência.
 
-Selecione os dois parágrafos e clique em **{{copy:ordered}}**. O resultado é um `<ol>` com dois `<li>`. Digite `1.` no início de um parágrafo e pressione Espaço para iniciar uma lista numerada.
+1. Selecione os dois parágrafos e clique em **{{copy:ordered}}**. O resultado é um `<ol>` com dois `<li>`.
+2. Selecione os dois itens e clique no mesmo botão outra vez para voltar aos dois parágrafos.
 
-Com o cursor em um item, apenas ele é alterado. Remover um item intermediário pode dividir a lista.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho de digitação | Digite `1.` no início de um parágrafo e pressione Espaço para iniciar uma lista numerada. |
+| Item da lista | Com o cursor em um item, apenas ele é alterado. |
+| Item do meio | Remover um item intermediário pode dividir a lista. |
 
 # Lista com marcadores {#unordered-list}
 
 Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 
-Selecione “{{copy:unorderedFirst}}” e “{{copy:unorderedSecond}}” e clique em **{{copy:unordered}}**. O HTML tem um `<ul>` com dois `<li>`. Digite `-` no início de um parágrafo e pressione Espaço para iniciar uma lista com marcadores.
+1. Selecione “{{copy:unorderedFirst}}” e “{{copy:unorderedSecond}}” e clique em **{{copy:unordered}}**. O HTML tem um `<ul>` com dois `<li>`.
+2. Selecione os dois itens e clique no mesmo botão outra vez para voltar aos dois parágrafos.
 
-Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens selecionados.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho de digitação | Digite `-` no início de um parágrafo e pressione Espaço para iniciar uma lista com marcadores. |
+| Trocar tipo de lista | Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens selecionados. |
 
 # Citação {#blockquote}
 
 Ative `Blockquote` e ligue o botão a `toggleBlockquote`.
 
-Coloque o cursor no parágrafo e clique em **{{copy:quote}}**. A saída é `{{copy:quoteResult}}`. Digite `>` no início de um parágrafo e pressione Espaço para criar um bloco de citação.
+1. Coloque o cursor no parágrafo e clique em **{{copy:quote}}**. A saída é `{{copy:quoteResult}}`.
+2. Clique no mesmo botão novamente para remover a formatação.
 
-Estilize a citação na aplicação. Transformar um item em citação o tira da lista.
+| Situação | Comportamento |
+| --- | --- |
+| Atalho de digitação | Digite `>` no início de um parágrafo e pressione Espaço para criar um bloco de citação. |
+| Aparência | Estilize a citação na aplicação. |
+| Item da lista | Transformar um item em citação o tira da lista. |
 
 # Bloco de código {#code-block}
 
 Ative `CodeBlock` e execute `toggleCodeBlock` para criar um `<pre>`.
 
-Clique em **{{copy:codeBlock}}** no parágrafo. O HTML muda para `{{copy:codeBlockResult}}`.
+1. Clique em **{{copy:codeBlock}}** no parágrafo. O HTML muda para `{{copy:codeBlockResult}}`.
+2. Cole duas linhas de texto simples no bloco. A quebra de linha é mantida.
 
-Colar texto simples mantém quebras de linha no bloco. Adicione realce de sintaxe na aplicação.
+| Situação | Comportamento |
+| --- | --- |
+| Realce | Adicione realce de sintaxe na aplicação. |
+| Texto simples | Colar texto simples mantém quebras de linha no bloco. |
 
 # Alinhamento de texto {#text-align}
 
 Ative `TextAlign` e conecte os botões de alinhamento à esquerda, centralizado, à direita e justificado.
 
-Clique em **{{copy:center}}** com o cursor no exemplo. O HTML contém `style="text-align: center"` e o JSON tem `attrs.textAlign` igual a `"center"`.
+1. Clique em **{{copy:center}}** com o cursor no exemplo.
+2. Clique em **{{copy:left}}** para alinhar o texto à esquerda novamente.
 
-Vários blocos podem ser alinhados juntos. Habilite `TextAlign` também ao carregar o conteúdo.
+| Situação | Comportamento |
+| --- | --- |
+| HTML / JSON | O HTML contém `style="text-align: center"` e o JSON tem `attrs.textAlign` igual a `"center"`. |
+| Vários blocos | Vários blocos podem ser alinhados juntos. |
+| Reabrir documento | Habilite `TextAlign` também ao carregar o conteúdo. |
 
 # Desfazer e refazer {#history}
 
 O histórico é integrado. Use `useCanUndo` e `useCanRedo` para manter os botões sincronizados.
 
-Edite o texto, clique em **{{copy:undo}}** e depois em **{{copy:redo}}**. O conteúdo e a seleção são restaurados.
+1. Digite `!` no fim da frase.
+2. Clique em **{{copy:undo}}**. O `!` desaparece.
+3. Clique em **{{copy:redo}}** para recuperá-lo.
 
-`historyLimit` vale 100 por padrão. `setHTML(html, { history: false })` inicia um novo histórico.
+| Situação | Comportamento |
+| --- | --- |
+| `Mod+Z` | O conteúdo e a seleção são restaurados. |
+| Limite do histórico | `historyLimit` vale 100 por padrão. Este exemplo mantém 50 etapas. |
+| Trocar de documento | `setHTML(html, { history: false })` inicia um novo histórico. |
 
 # Colagem e esquema {#clipboard}
 
 Registre as extensões para os formatos que deseja preservar na colagem de HTML.
 
-Copie o exemplo abaixo e cole no editor. O negrito e o link são preservados. O itálico vira texto sem formatação.
+1. Copie o exemplo abaixo e cole no editor.
+2. O negrito e o link são preservados. O itálico vira texto sem formatação.
 <div class="clipboard-sample"><p data-clipboard-sample><strong>Texto em negrito</strong> · <em>Texto em itálico</em> · <a href="https://example.com/">Link</a></p></div>
 
-Com `Heading`, `Code` e `Link` ativos, copie do título desta seção até o link de recursos abaixo. Ao colar, o título, o código em linha e o link serão preservados. Texto simples não é interpretado como HTML e soltar conteúdo é desativado. Ative `Italic` para preservar o itálico.
+| Situação | Comportamento |
+| --- | --- |
+| Texto formatado | Com `Heading`, `Code` e `Link` ativos, copie do título desta seção até o link de recursos abaixo. Ao colar, o título, o código em linha e o link serão preservados. |
+| Texto simples | Texto simples não é interpretado como HTML. |
+| `Italic` | Ative `Italic` para preservar o itálico. |
 
 # Composição por IME {#ime}
 
 Use a entrada nativa do navegador e observe o HTML com `onChange`.
 
-Digite e confirme “한글” com um IME coreano e verifique a prévia. A normalização é pausada na composição.
+1. Digite e confirme “{{copy:imeSample}}” com um IME coreano e verifique a prévia.
+2. Confira se “{{copy:imeSample}}” aparece no editor e na saída HTML.
 
-Mantenha a prévia separada. Chamar `setHTML` em cada alteração substituiria o documento inteiro.
+| Situação | Comportamento |
+| --- | --- |
+| Durante a composição | A normalização é pausada na composição. |
+| Prévia | Mantenha a prévia separada. |
+| Durante a edição | Chamar `setHTML` em cada alteração substituiria o documento inteiro. |
 
 # Exportação HTML e JSON {#html-and-json}
 
 Use `getHTML()` para gravar um documento reabrível e `getJSON()` para obter dados estruturados.
 
-Clique em **{{copy:export}}**. O callback recebe HTML e um nó de texto com a marca `bold` no JSON.
+1. Clique em **{{copy:export}}**.
+2. O callback recebe HTML e um nó de texto com a marca `bold` no JSON.
 
-Trate o JSON como imutável. O carregamento usa HTML, como em [Salvar e restaurar HTML](/yurich/pt-br/#save-and-restore-html).
+| Situação | Comportamento |
+| --- | --- |
+| JSON | Trate o JSON como imutável. |
+| Reabrir documento | O carregamento usa HTML, como em [Salvar e restaurar HTML](/yurich/pt-br/#save-and-restore-html). |
 
 # Estado reativo no React {#react-state}
 
 Use `useEditorState` para observar um valor derivado do editor. Faça a leitura dentro do seletor.
 
-O comprimento inicial de “{{copy:stateSample}}” é {{copy:stateLength}}. Pressione Enter no fim do texto para aumentar o valor em 1. `getCharacterCount()` e `maxLength` usam a mesma contagem. `👍🏽`, `👨‍👩‍👧‍👦` e uma quebra de linha contam como um caractere cada.
+1. O comprimento inicial de “{{copy:stateSample}}” é {{copy:stateLength}}.
+2. Pressione Enter no fim do texto para aumentar o valor em 1.
 
-Retorne um valor primitivo para um indicador simples. Use `useIsActive` e os hooks de histórico para estados específicos.
+| Situação | Comportamento |
+| --- | --- |
+| Caracteres | `getCharacterCount()` e `maxLength` usam a mesma contagem. `👍🏽`, `👨‍👩‍👧‍👦` e uma quebra de linha contam como um caractere cada. |
+| Valores simples | Retorne um valor primitivo para um indicador simples. |
+| Barra de ferramentas | Use `useIsActive` e os hooks de histórico para estados específicos. |

@@ -12,6 +12,7 @@ Absätze und Zeilenumbrüche stehen standardmäßig zur Verfügung. Formate wie 
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` entspricht auf macOS der Befehlstaste und unter Windows und Linux der Strg-Taste. Inline-Formate gelten für den markierten Text oder für den Text, den du nach dem Einschalten am Cursor eingibst. Wenn nur ein Teil der Auswahl formatiert ist, wird das Format beim Umschalten auf die ganze Auswahl angewandt.
 
@@ -38,7 +39,7 @@ Aktiviere [`TextAlign`](/yurich/features/text-align/) und verwende `alignLeft`, 
 [Rückgängig und Wiederholen](/yurich/features/history/), [Einfügen und Schema](/yurich/features/clipboard/), [IME-Eingabe](/yurich/features/ime/)
 
 - Der Editor verwendet die Texteingabe des Browsers und pausiert die Normalisierung während der IME-Eingabe.
-- Eingefügtes HTML wird nach dem aktiven Schema gefiltert. Einfacher Text bleibt Text. Das Ablegen von Inhalten per Drag-and-drop ist deaktiviert.
+- Eingefügtes HTML wird nach dem aktiven Schema gefiltert. Einfacher Text bleibt Text. Mit `Image` kannst du Bilddateien aus der Zwischenablage einfügen oder in den Editor ziehen.
 - Verwende `editor.history.undo()` und `editor.history.redo()` oder `Mod+Z`, `Mod+Shift+Z` und `Mod+Y`. Inhalt und Auswahl werden gemeinsam wiederhergestellt.
 - Mit `useCanUndo(editor)` und `useCanRedo(editor)` hältst du den Zustand der Verlaufsschaltflächen aktuell.
 

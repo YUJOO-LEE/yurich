@@ -44,6 +44,7 @@ export const exampleFallbacks = {
   strikethrough: '<p><s>{{copy:strikeSample}}</s></p>',
   code: '{{copy:inlineCodeResult}}',
   link: '<p>{{copy:linkResult}}</p>',
+  image: '<p>{{copy:imageResult}}</p>',
   heading: '{{copy:headingResult}}<p>{{copy:paragraphSample}}</p>',
   'ordered-list': '<ol><li>{{copy:orderedFirst}}</li><li>{{copy:orderedSecond}}</li></ol>',
   'unordered-list': '<ul><li>{{copy:unorderedFirst}}</li><li>{{copy:unorderedSecond}}</li></ul>',

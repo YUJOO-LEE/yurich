@@ -237,6 +237,14 @@
   pointer-events: none;
   color: var(--editor-placeholder);
 }
+#image-preview img {
+  max-width: calc(100% - 0.4em);
+  margin-inline: 0.2em;
+  vertical-align: middle;
+}
+#image-preview [contenteditable]:has(+ div [data-yurich-resize]) img::selection {
+  background-color: transparent;
+}
 .example-mount [contenteditable="true"] > :first-child,
 .sample-document :is(.rendered-document, noscript) > :first-child { margin-top: 0; }
 .example-mount [contenteditable="true"] > :last-child,

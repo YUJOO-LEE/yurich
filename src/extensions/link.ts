@@ -7,7 +7,7 @@ export const Link: Extension = {
     tag: 'a',
     type: 'link',
     attrs: {
-      href: value => (value && isAllowedURL('href', value) ? value : null),
+      href: value => value,
       target: value => (value === '_blank' ? value : null),
       rel: (_, el) => (el.getAttribute('target') === '_blank' ? 'noopener noreferrer' : null),
     },

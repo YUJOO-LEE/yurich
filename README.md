@@ -21,7 +21,7 @@ npm install yurich
 - **Native contentEditable** — Uses the browser's built-in editing with the Selection API directly. Does **not** use `document.execCommand`.
 - **HTML-native model** — The DOM *is* the document. No separate document model to sync.
 - **Schema from extensions** — The extensions you enable define which tags exist. Everything else is removed on paste, on load, and in the output.
-- **Headless** — No default styles or UI. Full control over your toolbar and layout.
+- **Headless** — You supply the toolbar and layout. The optional `Image` extension provides resize handles that you can turn off.
 - **Accessible** — ARIA roles and keyboard shortcuts built in.
 - **IME/Composition support** — The document is left alone while a CJK or other IME composition is in progress.
 
@@ -91,6 +91,7 @@ function MyEditor() {
 | `Strikethrough` | `toggleStrikethrough` | `Mod+Shift+S` |
 | `Code` | `toggleCode` | — |
 | `Link` | `setLink`, `removeLink` | — |
+| [`Image`](#inline-images) from `yurich/image` | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | — |
 | `Heading` | `setHeading`, `removeHeading` | — |
 | `OrderedList` | `toggleOrderedList` | — |
 | `UnorderedList` | `toggleUnorderedList` | — |
@@ -145,6 +146,114 @@ editor.execute('setLink', { href: 'https://example.com' });
 - List commands apply to the selected items only. Turning one item of a list off, or into another list type, splits the list around it.
 - A heading, blockquote or code block applied inside a list takes the item out of the list.
 
+### Inline images
+
+Register `Image` from `yurich/image` to insert a picture at the caret. Serve a logo at `/logo.png`, put the caret between A and B and click **Insert logo**. The logo appears in the same paragraph. On an empty line it occupies the line by itself.
+
+```tsx
+import { EditorContent, EditorProvider, useEditor } from 'yurich';
+import { Image } from 'yurich/image';
+
+export function LogoEditor() {
+  const editor = useEditor({ extensions: [Image], initialValue: '<p>AB</p>' });
+
+  function insertLogo() {
+    editor.focus();
+    editor.execute('insertImage', {
+      src: new URL('/logo.png', location.origin).href,
+      alt: 'Company logo',
+      width: 32,
+    });
+  }
+
+  return (
+    <EditorProvider editor={editor}>
+      <button type="button" onMouseDown={e => e.preventDefault()} onClick={insertLogo}>
+        Insert logo
+      </button>
+      <EditorContent ariaLabel="Article body" />
+    </EditorProvider>
+  );
+}
+```
+
+In `editor.getJSON().content[0].content[1]`, the image node has `type: 'image'` and an `attrs` object with `src`, `alt` and `width: '32'`. Images and alt text are omitted from `getText()`. For `getCharacterCount()`, `maxLength` and `getWordCount()`, an image separates the text on either side without using any of the character budget. Line breaks still count. An image alone makes `isEmpty()` return `false`.
+
+Click or tap the image and drag a corner with the mouse or a finger. The preview keeps the original aspect ratio. Releasing the handle saves the width in pixels and clears any fixed height. Press Escape to cancel. One undo restores the previous dimensions.
+
+Use `Image.configure({ resize: false })` to hide the handles. To change their color, set `--yurich-image-accent` on the element wrapping `EditorContent`.
+
+For keyboard users, provide a size control that calls `updateImage`. Enable it with `useIsActive(editor, 'image')`. For example, set a selected logo to 48 pixels wide and let its height follow the original proportions.
+
+```ts
+import type { ImageUpdate } from 'yurich/image';
+
+const logo: ImageUpdate = { width: 48, height: null, alt: 'Small logo' };
+editor.execute('updateImage', logo);
+```
+
+Use positive integer pixel sizes. Omitted fields keep their values and `null` clears a dimension. Use `editor.execute('removeImage')` to remove the selection.
+
+#### Image uploads
+
+Register `Image` to paste a screenshot or drop photos into the editor. For a file picker, call `pickImage` from a button.
+
+```tsx
+<button type="button" onClick={() => editor.execute('pickImage')}>
+  Choose photos
+</button>
+```
+
+Choose one or more photos to preview them at the original caret position. Select an existing photo first to replace it. One undo restores the original. Cancelling the picker keeps the selection.
+
+If your app already has the files, call `editor.execute('uploadImage', input.files)` at the insertion point. It accepts a `File`, `File[]` or `FileList`. A custom dialog that moves the selection can use `editor.getSelection()` and `editor.restoreSelection(saved)`. For a hosted image, use `insertImage` with its URL.
+
+Picked, pasted and dropped files share the same preview and upload behavior.
+
+Pasting a screenshot uses the image file provided by the browser. When the clipboard also contains HTML with one image per file, Yurich keeps the surrounding formatted text, alt text and dimensions. Files are matched in document order. Images beyond the `maxLength` cutoff are skipped before upload. If the counts differ, the files take priority. When the clipboard contains only HTML, the editor applies its normal image URL policy.
+
+To duplicate a preview, select the image, copy it, move the caret and paste in the same editor. Each copy has its own dimensions and alt text. The copies share one upload. Removing one copy keeps the request active while another copy remains.
+
+| Configuration | When files leave the browser |
+| --- | --- |
+| `Image` | Never. Previews stay on the device. |
+| `Image.configure({ upload })` | Immediately, once per selection, paste, drop or `uploadImage` call. This is the default with an upload handler. |
+| `Image.configure({ upload, autoUpload: false })` | When you call `Image.uploadPending(editor)`, once for all remaining files in document order. |
+
+Both modes call `upload(files, signal)` with a `File[]`. Send the files in one request and return an array with one URL or `ImageAttributes` object per file in the same order, even for a single photo.
+
+For manual uploads, call `Image.uploadPending(editor)` from your save or submit handler. For example, select three photos and delete the second before saving. The example below sends only the first and third photos in one request.
+
+```ts
+import type { EditorInstance } from 'yurich';
+import { Image } from 'yurich/image';
+
+const image = Image.configure({
+  autoUpload: false,
+  allowSource: url => url.origin === 'https://media.example.com',
+  async upload(files, signal) {
+    const body = new FormData();
+    for (const file of files) body.append('images', file);
+    const response = await fetch('/api/images', { method: 'POST', body, signal });
+    if (!response.ok) throw new Error('Upload failed');
+    return response.json();
+  },
+});
+
+async function prepareSubmission(editor: EditorInstance) {
+  await Image.uploadPending(editor);
+  return { html: editor.getHTML(), json: editor.getJSON() };
+}
+```
+
+For automatic uploads, omit `autoUpload` or set it to `true`. Still call `await Image.uploadPending(editor)` before saving. In both modes it waits for in-flight uploads, skips existing HTTP(S) images, and rejects if a file fails, the operation is cancelled or new local images remain. Keep the form open on failure. Retrying sends only unresolved files. Use `onError(error, file)` for per-file feedback.
+
+Previews use temporary object URLs. They stay editable and are omitted from HTML, JSON and Markdown until the upload succeeds. Resizing a preview or editing its alt text takes precedence over the dimensions and alt text returned by the server. Replacing a preview URL after upload preserves the insertion point of an open file picker and adds no undo step. Configure an upload handler before calling `Image.uploadPending` with local files.
+
+Pass the supplied `AbortSignal` to `fetch`. Removing the last copy of a pending photo, replacing the document, unmounting the field or switching to read-only mode cancels the affected request. If the request included several photos, the others stay local until you retry. Deleting an existing image removes it from the document. Your app controls deletion from storage. Validate permissions, file contents and size on the server.
+
+Yurich checks each returned URL against the current `allowSource` policy. Removing `Image` or tightening `allowSource` removes disallowed remote images without adding an undo step.
+
 ## API Reference
 
 ### `useEditor(options)`
@@ -184,7 +293,7 @@ Creates an editor instance that lives as long as the component.
 | `getText` | `() => string` | Plain text with newlines between blocks and at soft breaks |
 | `getCharacterCount` | `() => number` | Grapheme count including spaces and line breaks |
 | `getWordCount` | `() => number` | Word segments containing letters or numbers |
-| `isEmpty` | `() => boolean` | Whether there is no text. A blank line is empty. Spaces count as text. |
+| `isEmpty` | `() => boolean` | Whether the document has neither text nor images. A blank line is empty. Spaces count as text. |
 | `clearContent` | `() => void` | Clear the document in one undo step |
 | `isEditable` / `setEditable` | `boolean` / `(editable: boolean) => void` | Read or switch editing mode without losing history |
 | `getHTML` | `() => string` | The content as sanitized HTML |
@@ -291,7 +400,7 @@ Shows the editable area. Must be inside an `EditorProvider`.
 
 The editable element belongs to the editor instance, not to `EditorContent`. Unmounting `EditorContent` and mounting it again keeps the content and the undo history, and `getHTML()`, `getJSON()` and undo keep working in between.
 
-Dropping content into the editor is disabled, because it would bypass the sanitizer.
+Register [`Image`](#image-uploads) to paste and drop image files. Uploads are optional.
 
 For `<EditorContent className="body" ariaLabel="Article" placeholder="Write here" />`, style the hint in your app. The hint stays outside the document and its history.
 
@@ -346,7 +455,7 @@ editor.getJSON();
 }
 ```
 
-**Node types:** `paragraph`, `heading` (`attrs.level`), `blockquote`, `codeBlock`, `orderedList`, `unorderedList`, `listItem`, `text`. A block with a text alignment carries `attrs.textAlign`.
+**Node types:** `paragraph`, `heading` (`attrs.level`), `blockquote`, `codeBlock`, `orderedList`, `unorderedList`, `listItem`, `text`, and `image` with the [image extension](#inline-images). A block with a text alignment carries `attrs.textAlign`.
 
 **Mark types:** `bold`, `italic`, `underline`, `strikethrough`, `code`, `link` (`attrs.href`, plus `attrs.target` and `attrs.rel` when the link opens in a new tab), and the types of custom marks.
 
@@ -372,7 +481,7 @@ editor.getMarkdown(); // '## Notes\n\n**Hello**'
 
 `setMarkdown()` replaces the document through Yurich’s schema and adds one undo step by default. In the browser, calling it before `EditorContent` mounts sets the initial document. `getMarkdown()` writes Markdown directly from the editable DOM and returns an empty string before the first mount. The Markdown lexer ships in the optional entry.
 
-Supported formatting includes headings, bold, italics, strikethrough, links, inline and fenced code, line breaks, blockquotes, and nested lists. Raw HTML and tables import as text, images import as their alt text, and task indicators import as text. Export normalizes the Markdown syntax. List start numbers, fenced-code language labels, alignment, underline, and custom formats can lose their formatting during conversion. Store HTML when you need to preserve editor-specific formatting.
+Supported formatting includes headings, bold, italics, strikethrough, links, inline and fenced code, line breaks, blockquotes, and nested lists. With `Image`, Markdown preserves image URLs and alt text outside inline code and code blocks. Save HTML to keep dimensions or images inside code. When `Image` is disabled or a URL is blocked, Markdown import keeps only the alt text. Raw HTML, tables and task indicators import as text. Export normalizes the Markdown syntax. List start numbers, fenced-code language labels, alignment, underline, and custom formats can lose their formatting during conversion. Store HTML when you need to preserve editor-specific formatting.
 
 ## Custom Extensions
 
@@ -461,18 +570,19 @@ Restored content goes through the sanitizer. History advances after the replacem
 
 HTML from `initialValue`, `setHTML`, `insertHTML`, paste, and undo/redo goes through the sanitizer. `getHTML()` and `onChange` sanitize again on the way out.
 
-Markdown import goes through the same schema and URL checks. Raw HTML is kept as text, and Markdown images become their alt text without loading the image source.
+Markdown import goes through the same schema and URL checks. Raw HTML is kept as text. Markdown images load only when `Image` is registered and the source passes its URL checks.
 
 The sanitizer rebuilds the content from the schema instead of removing what looks dangerous:
 
 - Only the tags of the enabled extensions come out, plus `<p>` and `<br>`.
 - The built-in extensions allow `href`, `target` and `rel` on links and `text-align` on blocks with `TextAlign`. `target` may only be `_blank`, which sets `rel="noopener noreferrer"`.
+- `Image` keeps only `src`, `alt`, `width` and `height`. Saved sources must be absolute HTTP or HTTPS URLs without credentials. Restrict remote loads with `Image.configure({ allowSource })` and your application’s `img-src` policy. If you use a content security policy, allow `blob:` in `img-src` for local previews. Pasting a preview requires a matching file and object URL in the same editor. Document imports and URL commands reject object URLs.
 - URL attributes on marks require an absolute `http://` or `https://` URL. `href` also accepts `mailto:`. Event handlers, inline HTML attributes such as `srcdoc`, custom-element upgrades using `is`, and multi-URL attributes such as `srcset` are discarded.
 - Tags such as `<script>`, `<style>`, `<iframe>`, `<svg>`, `<math>`, `<audio>` and `<video>` are removed with their content. The schema rejects these as output tags even when they are reached through an alias. Custom element names cannot be output tags.
 - Other unknown tags are removed but their text is kept. An unknown tag that starts a line in HTML (`<td>`, `<section>`, …) becomes a paragraph.
 - Plain text is pasted as text nodes and never parsed as HTML.
 
-`sanitize: false` makes `getHTML()` and `onChange` return the DOM as it is. Sanitize on the server if you use it.
+`sanitize: false` returns raw HTML from `getHTML()` and `onChange`, still excluding local image previews. Sanitize on the server if you use it.
 
 HTML input, rich-text paste, history restoration and Markdown character references work with `require-trusted-types-for 'script'` and `trusted-types 'none'` in browsers that provide `Document.parseHTML()` and `Element.setHTML()`. HTML input continues to honor the application's default policy when one is configured. Browsers that enforce Trusted Types without those methods still need a default policy for the legacy parsing calls.
 
@@ -503,7 +613,7 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 
 The first test run needs the browsers: `pnpm exec playwright install`.
 
-The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the Markdown code and lexer stay outside the core bundle.
+The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the image extension, Markdown adapter and lexer stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.

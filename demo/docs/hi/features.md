@@ -12,6 +12,7 @@
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` का मतलब macOS में Command और Windows व Linux में Control है। इनलाइन फ़ॉर्मैट चुने हुए टेक्स्ट पर या कर्सर पर फ़ॉर्मैट चालू करने के बाद टाइप किए गए टेक्स्ट पर लागू होते हैं। अगर चुने हुए हिस्से के कुछ शब्दों पर ही फ़ॉर्मैट लगा है, तो कमांड उसे पूरे चयन पर लागू करता है।
 
@@ -38,7 +39,7 @@
 [Undo और Redo](/yurich/features/history/), [पेस्ट और स्कीमा](/yurich/features/clipboard/), [IME से कंपोज़िशन](/yurich/features/ime/)
 
 - एडिटर ब्राउज़र के टेक्स्ट इनपुट का इस्तेमाल करता है। IME से अक्षर बनते समय दस्तावेज़ का नॉर्मलाइज़ेशन रुकता है।
-- पेस्ट किया हुआ HTML सक्रिय स्कीमा से फ़िल्टर होता है। सादा टेक्स्ट वैसा ही रहता है। कंटेंट ड्रॉप करना बंद है।
+- पेस्ट किया हुआ HTML सक्रिय स्कीमा से फ़िल्टर होता है। सादा टेक्स्ट वैसा ही रहता है। सिर्फ़ `Image` रजिस्टर करके आप इमेज फ़ाइलें पेस्ट या ड्रॉप कर सकते हैं।
 - `editor.history.undo()` और `editor.history.redo()` या `Mod+Z`, `Mod+Shift+Z` और `Mod+Y` इस्तेमाल करें। इनसे कंटेंट और चयन दोनों वापस आते हैं।
 - हिस्ट्री बटन अपडेट रखने के लिए `useCanUndo(editor)` और `useCanRedo(editor)` इस्तेमाल करें।
 

@@ -10,14 +10,14 @@ export function useEditor(options: EditorOptions | MarkdownEditorOptions): Edito
   const previousReadOnly = useRef(readOnly);
 
   useEffect(() => {
-    editor.setOptions({
-      extensions, onChange, onChangeJSON, inputRules, autoLink, maxLength,
-      ...(previousReadOnly.current === readOnly ? {} : { readOnly }),
-    });
-    previousReadOnly.current = readOnly;
+    const next: Partial<EditorOptions> = { extensions, onChange, onChangeJSON, inputRules, autoLink, maxLength };
+    if (readOnly !== previousReadOnly.current) {
+      next.readOnly = previousReadOnly.current = readOnly;
+    }
+    editor.setOptions(next);
   }, [editor, extensions, onChange, onChangeJSON, readOnly, inputRules, autoLink, maxLength]);
 
-  useEffect(() => () => editor.destroy(), [editor]);
+  useEffect(() => editor.destroy, [editor]);
 
   return editor;
 }

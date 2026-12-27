@@ -1,9 +1,10 @@
 import { Lexer, type MarkedToken, type Token } from 'marked';
+import type { Schema } from '../core/schema';
 
 const entity = /&(?:#[0-9]+|#x[\da-f]+|[a-z][a-z\d]*);/gi;
 type EntityDecoder = HTMLTextAreaElement & { setHTML?(html: string): void };
 
-export function parseMarkdown(markdown: string, document: Document): DocumentFragment {
+export function parseMarkdown(markdown: string, document: Document, schema: Schema): DocumentFragment {
   const fragment = document.createElement('template').content;
   const inert = fragment.ownerDocument;
   let decoder: EntityDecoder | undefined;
@@ -56,7 +57,21 @@ export function parseMarkdown(markdown: string, document: Document): DocumentFra
         case 'list': element(parent, token.ordered ? 'ol' : 'ul', token.items); break;
         case 'list_item': element(parent, 'li', token.tokens); break;
         case 'checkbox': parent.append(token.checked ? '[x] ' : '[ ] '); break;
-        case 'image': parent.append(decode(token.text)); break;
+        case 'image': {
+          const alt = decode(token.text);
+          if (!schema.image) {
+            parent.append(alt);
+            break;
+          }
+          const image = inert.createElement('img');
+          const src = schema.image.attrs.src(decode(token.href), image);
+          if (src) {
+            image.src = src;
+            image.alt = alt;
+            parent.append(image);
+          } else parent.append(alt);
+          break;
+        }
         case 'table':
         case 'html':
           parent.append(token.raw);

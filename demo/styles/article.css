@@ -172,6 +172,27 @@
 
 .article-heading { margin-block-end: var(--section-gap); }
 .article-heading > :last-child { margin-block-end: 0; }
+.feature-guide .workspace-instructions ol {
+  margin-block: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.feature-guide .workspace-instructions li { padding-inline-start: var(--space-1); }
+.feature-guide .workspace-instructions li::marker { font-weight: 700; }
+.feature-guide > table { table-layout: fixed; }
+.feature-guide > table th:first-child { width: 12rem; }
+.feature-guide > table td:first-child { font-weight: 650; }
+@media (width <= 38rem) {
+  .feature-guide > table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .feature-guide > table tr { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .feature-guide > table td:first-child {
+    border: 0;
+    padding-block: var(--space-3) 0;
+  }
+  .feature-guide > table td:last-child { padding-block: var(--space-1) var(--space-3); }
+}
 .overview-hero {
   margin-block-end: var(--section-gap);
 }

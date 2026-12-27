@@ -111,6 +111,62 @@ test('Markdown enforces the link policy and keeps remote image sources inert', a
   expect(resourceRequests).toEqual([]);
 });
 
+test('an exclamation mark before a link stays text through Markdown', async ({ page }) => {
+  await page.route('https://media.example.test/**', route => route.abort());
+  const link = 'https://media.example.test/link';
+  const html = `<p>가!<a href="${link}">링크</a>!<a href="${link}"><img src="${link}.png" alt="사진"></a></p>`;
+  await page.evaluate(source => {
+    const { editors: { a }, Image } = window.harness;
+    const editor = a as MarkdownEditorInstance;
+    editor.setOptions({ extensions: [...editor.extensions, Image] });
+    editor.setHTML(source);
+    editor.setMarkdown(editor.getMarkdown());
+  }, html);
+  expect(await getHTML(page)).toBe(html);
+});
+
+test('linked images preserve their alt text and bracketed URLs through Markdown', async ({ page }) => {
+  await page.route('https://media.example.test/**', route => route.abort());
+  const href = 'https://example.com/gallery';
+  const src = 'https://media.example.test/a](b)`cover.png?width=30&height=20';
+  const alt = '한글 [a] \\ *logo* a_b &amp; https://example.com\nteam@example.com';
+  const result = await page.evaluate(({ href, src, alt }) => {
+    const { editors: { a }, Image } = window.harness;
+    const editor = a as MarkdownEditorInstance;
+    const extensions = editor.extensions;
+    editor.setOptions({ extensions: [...extensions, Image] });
+    editor.setHTML(`<p><a href="${href}">한글</a></p>`);
+    editor.focus();
+    getSelection()!.collapse(editor.el!.querySelector('a')!.firstChild, 1);
+    editor.execute('insertImage', { src, alt });
+    const markdown = editor.getMarkdown();
+    editor.setMarkdown(markdown);
+    const image = editor.getJSON().content[0].content?.[1];
+    editor.setOptions({ extensions });
+    editor.setMarkdown(markdown);
+    return { image, fallback: editor.getText() };
+  }, { href, src, alt });
+  expect(result.image).toEqual({ type: 'image', attrs: { src, alt }, marks: [{ type: 'link', attrs: { href } }] });
+  expect(result.fallback).toBe('한' + alt + '글');
+});
+
+test('blocked Markdown images retain only their alt text', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('https://media.example.test/**', route => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  const result = await page.evaluate(() => {
+    const { editors: { a }, Image } = window.harness;
+    const editor = a as MarkdownEditorInstance;
+    editor.setOptions({ extensions: [Image.configure({ allowSource: () => false })] });
+    editor.setMarkdown('![A &amp; B](https://media.example.test/blocked.png) ![누락](data:image/png;base64,abc)');
+    return editor.getHTML();
+  });
+  expect(result).toBe('<p>A &amp; B 누락</p>');
+  expect(requests).toEqual([]);
+});
+
 test('export keeps plain URLs and text after a hard break from becoming new formatting', async ({ page }) => {
   const result = await page.evaluate(() => {
     const editor = window.harness.editors.a as MarkdownEditorInstance;
@@ -168,6 +224,28 @@ test('Markdown preserves paragraphs in a loose list', async ({ page }) => {
   });
 
   expect(result).toBe('- first\n\n  second\n\n- third');
+});
+
+test('a custom Markdown adapter can still wrap createMarkdownMethods', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const entry = '/src/core/editor.ts';
+    const { createEditor } = await import(entry) as typeof import('../src/core/editor');
+    const markdownEntry = '/src/markdown.ts';
+    const { Markdown } = await import(markdownEntry) as typeof import('../src/markdown');
+    const editor = createEditor({ extensions: [], markdown: {
+      createMarkdownMethods(document) {
+        const methods = Markdown.createMarkdownMethods(document);
+        return { ...methods, getMarkdown: () => methods.getMarkdown().toUpperCase() };
+      },
+    } });
+    editor.mount(document.body);
+    editor.setMarkdown('hello');
+    const result = editor.getMarkdown();
+    editor.unmount();
+    editor.destroy();
+    return result;
+  });
+  expect(result).toBe('HELLO');
 });
 
 test('Markdown can provide initial content before the first mount', async ({ page }) => {

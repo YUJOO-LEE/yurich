@@ -44,7 +44,7 @@
 
 {{member:is-empty}}
 
-没有文字时返回 `true`。空行视为空，空格算作文字。
+没有文字和图片时返回 `true`。空行视为空，空格算作文字。
 
 {{example:is-empty}}
 

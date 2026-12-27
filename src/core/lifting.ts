@@ -67,8 +67,7 @@ const liftParts = <T extends Node | Node[]>(
       last = moved[moved.length - 1];
     } else if (last) {
       remainder ??= container.cloneNode(false) as HTMLElement;
-      if (Array.isArray(part)) remainder.append(...part);
-      else remainder.append(part);
+      remainder.append(...(Array.isArray(part) ? part : [part]));
     }
   }
   if (!last) return null;

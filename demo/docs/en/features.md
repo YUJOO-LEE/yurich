@@ -12,6 +12,7 @@ Paragraphs and line breaks work by default. Register extensions for the formats 
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` is Command on macOS and Control on Windows and Linux. Inline format toggles apply to selected text or, at a caret, to the text you type next. A partially formatted selection becomes fully formatted when toggled.
 
@@ -38,7 +39,7 @@ Enable [`TextAlign`](/yurich/features/text-align/) and run `alignLeft`, `alignCe
 [Undo and redo](/yurich/features/history/), [Paste and schema](/yurich/features/clipboard/), [IME composition](/yurich/features/ime/)
 
 - The editor supports browser text input and pauses document normalization during IME composition.
-- Pasted HTML is filtered by the enabled schema. Plain-text paste stays text. The editor disables dropping content.
+- Pasted HTML is filtered by the enabled schema. Plain-text paste stays text. Register `Image` to paste or drop image files.
 - Use `editor.history.undo()` and `editor.history.redo()`, or `Mod+Z`, `Mod+Shift+Z`, and `Mod+Y`. Undo and redo restore the selection with the content.
 - Use `useCanUndo(editor)` and `useCanRedo(editor)` to keep history buttons in sync.
 

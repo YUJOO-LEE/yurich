@@ -25,41 +25,50 @@ export const sanitizedElement = (
   return el;
 };
 
+export type ReadContext = {
+  node?: Text;
+  html?: string;
+  images?: HTMLImageElement[];
+  fallback?: () => boolean;
+  finish?: () => void;
+};
+
 const cleanChildren = (
-  parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, point?: { node: Text },
+  parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, context?: ReadContext,
 ): void => {
   const doc = parent.ownerDocument;
   for (const node of nodes) {
-    if (node instanceof HTMLFormElement) {
-      cleanChildren(parent, readChildren(node), schema, point);
-      continue;
-    }
     if (node instanceof Text) {
       const text = parent.appendChild(doc.createTextNode(node.data));
-      if (point?.node === node) point.node = text;
+      if (context?.node === node) context.node = text;
       continue;
     }
-    if (!(node instanceof Element) || isDroppedTag(node.localName)) continue;
-    const tag = node.localName;
+    if (!(node instanceof Element)) continue;
+    const tag = node instanceof HTMLFormElement ? 'form' : node.localName;
+    if (isDroppedTag(tag)) continue;
     if (tag === 'br') {
       parent.appendChild(doc.createElement('br'));
       continue;
     }
 
+    if (tag === 'img') {
+      schema.image?.read(node, parent, schema, context);
+      continue;
+    }
     const mark = schema.marks.get(tag);
     const spec = mark ?? schema.blocks.get(tag);
     const name = spec?.tag ?? 'p';
     // Unknown block containers keep a paragraph only around inline content.
-    if ((!spec && !node.matches(HTML_BLOCK_SELECTOR)) ||
+    if (tag === 'form' || (!spec && !node.matches(HTML_BLOCK_SELECTOR)) ||
         (name === 'p' && !mark && node.querySelector(HTML_BLOCK_SELECTOR))) {
-      cleanChildren(parent, node.childNodes, schema, point);
+      cleanChildren(parent, readChildren(node), schema, context);
       continue;
     }
 
     // Mapping a history boundary only needs the structure. Don't call attribute rules twice.
-    const el = point ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
-    cleanChildren(el, node.childNodes, schema, point);
-    if (spec || el.firstChild) parent.appendChild(el);
+    const el = context?.node ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
+    cleanChildren(el, node.childNodes, schema, context);
+    if ((!mark && spec) || el.firstChild) parent.appendChild(el);
   }
 };
 
@@ -70,21 +79,22 @@ export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => 
   return container.innerHTML;
 };
 
-export const sanitizeFragment = (nodes: Iterable<Node>, schema: Schema, point?: { node: Text }): DocumentFragment => {
-  const doc = getOutputDocument();
-  const fragment = doc.createDocumentFragment();
-  cleanChildren(fragment, nodes, schema, point);
+export const sanitizeFragment = (source: string | Node, schema: Schema, context?: ReadContext): DocumentFragment => {
+  const fragment = getOutputDocument().createDocumentFragment();
+  if (source) {
+    const root = typeof source === 'string' ? parseHTMLDocument(source).body : source;
+    cleanChildren(fragment, root.childNodes, schema, context);
+  }
   return fragment;
 };
-
-export const parseHTML = (html: string, schema: Schema): DocumentFragment =>
-  sanitizeFragment(html ? parseHTMLDocument(html).body.childNodes : [], schema);
 
 // Visit only blocks from the recorded schema. Parents come first so a list item
 // whose list was removed becomes a paragraph even if another list type still uses li.
 export const adaptBlocks = (body: HTMLElement, schema: Schema, selector: string): void => {
   for (const child of body.querySelectorAll(selector)) {
-    if (isBlock(child, schema) && (child.localName !== 'li' || isList(child.parentNode))) continue;
+    // A newly enabled inline mark may reuse a former block tag or alias.
+    if (schema.marks.has(child.localName) ||
+        (isBlock(child, schema) && (child.localName !== 'li' || isList(child.parentNode)))) continue;
     if (child.querySelector(selector)) unwrap(child);
     else renameElement(child, 'p');
   }
@@ -94,7 +104,7 @@ export const historyFragment = (
   body: HTMLElement, schema: Schema, selector: string, point?: { node: Text },
 ): DocumentFragment => {
   if (schema.blockSelector !== selector) adaptBlocks(body, schema, selector);
-  const fragment = sanitizeFragment(body.childNodes, schema, point);
+  const fragment = sanitizeFragment(body, schema, point ?? {});
   wrapLooseContent(fragment, schema, point?.node);
   return fragment;
 };

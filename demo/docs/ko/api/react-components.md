@@ -10,7 +10,7 @@
 
 {{member:editor-content}}
 
-같은 인스턴스로 다시 마운트하면 본문과 실행 이력이 유지됩니다. 끌어 놓기는 비활성화돼 있습니다.
+같은 인스턴스로 다시 마운트하면 본문과 실행 이력이 유지됩니다. `Image`만 등록하면 이미지 파일을 붙여넣거나 끌어 놓을 수 있습니다.
 
 | 속성 | 타입 | 설명 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 
 {{example:editor-content}}
 
-`placeholder`에 안내 문구를 지정하면 입력창에 `aria-placeholder`가 설정됩니다. 글자가 없을 때는 `data-empty`도 붙습니다. CSS로 안내 문구를 표시하세요.
+`placeholder`에 안내 문구를 지정하면 입력창에 `aria-placeholder`가 설정됩니다. 글자와 이미지가 모두 없을 때는 `data-empty`도 붙습니다. CSS로 안내 문구를 표시하세요.
 
 ```css
 .body[data-empty]:not(:focus)::before {

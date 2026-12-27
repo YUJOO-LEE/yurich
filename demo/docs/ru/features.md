@@ -12,6 +12,7 @@
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` означает Command в macOS и Control в Windows и Linux. Строчное форматирование применяется к выделению или к тексту, который вы вводите после включения формата в позиции курсора. Если формат есть только у части выделения, команда применит его ко всему выделенному тексту.
 
@@ -38,7 +39,7 @@
 [Отмена и повтор](/yurich/features/history/), [Вставка и схема](/yurich/features/clipboard/), [Составной ввод IME](/yurich/features/ime/)
 
 - Редактор использует браузерный ввод и приостанавливает нормализацию, пока IME формирует символы.
-- Вставленный HTML фильтруется по активной схеме. Обычный текст остаётся текстом. Перетаскивание содержимого в редактор отключено.
+- Вставленный HTML фильтруется по активной схеме. Обычный текст остаётся текстом. Подключите `Image`, чтобы вставлять файлы изображений из буфера обмена или перетаскивать их в редактор.
 - Используйте `editor.history.undo()` и `editor.history.redo()` или `Mod+Z`, `Mod+Shift+Z` и `Mod+Y`. Вместе с содержимым восстанавливается выделение.
 - `useCanUndo(editor)` и `useCanRedo(editor)` синхронизируют состояние кнопок истории.
 

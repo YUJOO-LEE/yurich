@@ -10,7 +10,7 @@ Das Ergebnis von `useEditor()` als `editor` übergeben. Kinder greifen mit `useE
 
 {{member:editor-content}}
 
-Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Ablegen per Drag-and-drop ist deaktiviert.
+Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Mit `Image` kannst du Bilddateien aus der Zwischenablage einfügen oder in den Editor ziehen.
 
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Ablegen pe
 
 {{example:editor-content}}
 
-`placeholder` setzt `aria-placeholder` am Feld. Bei leerem Text kommt `data-empty` hinzu. Zeige den Hinweis mit CSS an.
+`placeholder` setzt `aria-placeholder` am Feld. Wenn weder Text noch Bilder vorhanden sind, kommt `data-empty` hinzu. Zeige den Hinweis mit CSS an.
 
 ```css
 .body[data-empty]:not(:focus)::before {

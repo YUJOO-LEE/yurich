@@ -82,7 +82,7 @@ editor.getWordCount(); // 2
 
 `editor.isEmpty(): boolean`
 
-Returns `true` when the document has no text. Blank lines are empty. Spaces count as text.
+Returns `true` when the document has neither text nor images. Blank lines are empty. Spaces count as text.
 
 <!-- example:is-empty -->
 ```ts

@@ -6,7 +6,8 @@ export const Markdown: MarkdownAdapter = {
   createMarkdownMethods(document) {
     return {
       setMarkdown(source, options) {
-        document.replace(parseMarkdown(source, document.ownerDocument), options);
+        const fragment = document.read((_, schema) => parseMarkdown(source, document.ownerDocument, schema));
+        document.replace(fragment, options);
       },
       getMarkdown() {
         return document.read(serializeMarkdown);

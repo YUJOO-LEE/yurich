@@ -7,7 +7,7 @@ import { sanitizeNodes } from './sanitize';
 
 // Rich paste needs the start of each node in the text, including generated newlines.
 export const plainText = (
-  parent: Node, schema: Schema, range?: Range, runs?: [ChildNode, number][], text = '',
+  parent: Node, schema: Schema, range?: Range, runs?: [ChildNode, number][], image = '\0', text = '',
 ): string => {
   let afterBlock: boolean | undefined;
   for (let node = parent.firstChild; node; node = node.nextSibling) {
@@ -21,44 +21,43 @@ export const plainText = (
     } else if (node.nodeName === 'BR') {
       // A final break on an empty line is the browser's caret placeholder.
       if (parent instanceof DocumentFragment || !endsBlock(node, schema) ||
-          (text && !text.endsWith('\n'))) text += '\n';
-    } else text = plainText(node, schema, range, runs, text);
+          /[^\n\0]\0*$/.test(text)) text += '\n';
+    } else if (node.nodeName === 'IMG') text += image;
+    else text = plainText(node, schema, range, runs, image, text);
     afterBlock = block;
   }
   return text;
 };
 
+export const selectedText = (range: Range | null, schema: Schema, image?: string): string => {
+  if (!range || range.collapsed) return '';
+  const node = range.commonAncestorContainer;
+  return node instanceof Text ? range.toString() : plainText(node, schema, range, undefined, image);
+};
+
 const camelCase = (property: string): string =>
   property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
-
-const appendText = (output: NodeJSON[], text: string, marks: MarkJSON[]): void => {
-  const node: NodeJSON = { type: 'text', text };
-  if (marks.length) node.marks = [...marks];
-  output.push(node);
-};
 
 const appendNodes = (
   nodes: Iterable<Node>, output: NodeJSON[], marks: MarkJSON[], schema: Schema, atRoot = false,
 ): void => {
   for (const node of nodes) {
-    if (node instanceof Text) {
-      const text = node.data;
-      if (atRoot ? text.trim() : text) appendText(output, text, marks);
+    if (node instanceof Text || node instanceof HTMLBRElement) {
+      const text = node.nodeValue ?? '\n';
+      if (atRoot ? text.trim() : text) {
+        const inline: NodeJSON = { type: 'text', text };
+        if (marks.length) inline.marks = marks;
+        output.push(inline);
+      }
       continue;
     }
     if (!(node instanceof Element)) continue;
-    if (node instanceof HTMLFormElement) {
-      appendNodes(readChildren(node), output, marks, schema);
-      continue;
-    }
-
-    const tag = node.localName;
+    const tag = node instanceof HTMLFormElement ? 'form' : node.localName;
     if (isDroppedTag(tag)) continue;
-    if (tag === 'br') {
-      if (!atRoot) appendText(output, '\n', marks);
+    if (tag === 'img') {
+      schema.image?.json(node, output, marks);
       continue;
     }
-
     const markSpec = schema.marks.get(tag);
     if (markSpec) {
       const mark: MarkJSON = { type: markSpec.type };
@@ -70,17 +69,14 @@ const appendNodes = (
 
     const blockSpec = schema.blocks.get(tag);
     if (!blockSpec) {
-      appendNodes(node.childNodes, output, marks, schema);
+      appendNodes(readChildren(node), output, marks, schema);
       continue;
     }
 
     const block: NodeJSON = { type: blockSpec.type };
     const attrs: Record<string, unknown> = { ...blockSpec.attrs };
-    const style = node.getAttribute('style');
-    if (style) {
-      for (const [property, value] of readBlockStyles(style, schema.blockStyles)) {
-        if (value) attrs[camelCase(property)] = value;
-      }
+    for (const [property, value] of readBlockStyles(node.getAttribute('style'), schema.blockStyles)) {
+      if (value) attrs[camelCase(property)] = value;
     }
     if (Object.keys(attrs).length) block.attrs = attrs;
 

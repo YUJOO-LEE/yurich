@@ -10,7 +10,7 @@ Passe o resultado de `useEditor()` em `editor`. Os filhos o acessam com `useEdit
 
 {{member:editor-content}}
 
-Remontar com a mesma instância preserva conteúdo e histórico. Soltar conteúdo no campo está desativado.
+Remontar com a mesma instância preserva conteúdo e histórico. Registre `Image` para colar ou arrastar arquivos de imagem para o editor.
 
 | Prop | Tipo | Descrição |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Remontar com a mesma instância preserva conteúdo e histórico. Soltar conteúd
 
 {{example:editor-content}}
 
-`placeholder` define `aria-placeholder` no campo. Quando não há texto, o campo recebe `data-empty`. Use CSS para exibir a dica.
+`placeholder` define `aria-placeholder` no campo. Quando não há texto nem imagens, o campo recebe `data-empty`. Use CSS para exibir a dica.
 
 ```css
 .body[data-empty]:not(:focus)::before {

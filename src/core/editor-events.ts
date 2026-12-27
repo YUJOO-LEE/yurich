@@ -1,6 +1,8 @@
 import { prepareBackspaceLift } from './blocks';
 import { address, selectedFormats, typedLink } from './auto-link';
 import { pasteContent } from './clipboard';
+import type { ReadContext } from './sanitize';
+import { selectedText } from './serialize';
 import { measureCharacters } from './count';
 import { formatTypedText } from './marks';
 import { lookup } from './commands';
@@ -9,25 +11,26 @@ import { parseKeyEvent } from './keymap';
 import { canonicalSpec, type Schema } from './schema';
 import { getRange } from './selection';
 import type { EditorInstance, EditorOptions } from './types';
-import type { createTypingMarks } from './typing-marks';
+import type { TypingMarks } from './typing-marks';
 
 export const bindEditorEvents = (
   root: HTMLElement,
   editor: EditorInstance,
-  schema: () => Schema,
-  options: () => EditorOptions,
-  typing: ReturnType<typeof createTypingMarks>,
+  schema: Schema,
+  options: Pick<EditorOptions, 'autoLink' | 'inputRules' | 'maxLength'>,
+  typing: TypingMarks,
   flushTyping: () => void,
+  canInput: (event?: InputEvent | KeyboardEvent) => boolean,
 ): void => {
   const linkSpec = () => {
-    const spec = canonicalSpec(schema().marks, 'a');
-    return spec?.type === 'link' && options().autoLink !== false ? spec : undefined;
+    const spec = canonicalSpec(schema.marks, 'a');
+    return spec?.type === 'link' && options.autoLink !== false ? spec : undefined;
   };
   const linkAt = (range: Range, space: boolean) => {
     const link = linkSpec();
-    return link && typedLink(root, range, link, space, typing.unlinked);
+    if (link) return typedLink(root, range, link, space, typing.unlinked);
   };
-  const canInput = (event: InputEvent | KeyboardEvent) => editor.isEditable && !typing.composing && !event.isComposing;
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
   let onEnter: (() => void) | undefined;
   root.addEventListener('keydown', event => {
     if (!canInput(event)) return;
@@ -40,7 +43,7 @@ export const bindEditorEvents = (
       return;
     }
 
-    const command = lookup(editor.extensions, 'keyboardShortcuts', parseKeyEvent(event));
+    const command = lookup(editor.extensions, parseKeyEvent(event, isMac), 'keyboardShortcuts');
     if (command) {
       event.preventDefault();
       editor.execute(command);
@@ -58,14 +61,14 @@ export const bindEditorEvents = (
     if (!canInput(event)) return;
     const current = startInput();
     if (!current) return;
-    const limit = options().maxLength;
+    const limit = options.maxLength;
     // A second space can replace collapsed trailing whitespace with NBSP without advancing the caret.
     if (limit != null && event.data === ' ' && current.collapsed &&
         current.startContainer.nodeValue?.[current.startOffset - 1] === ' ' &&
         editor.getCharacterCount() >= limit) return event.preventDefault();
     onEnter = /^insert(Paragraph|LineBreak)$/.test(event.inputType) ? linkAt(current, false) : undefined;
     if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.defaultPrevented) return;
-    const lift = prepareBackspaceLift(root, current, schema());
+    const lift = prepareBackspaceLift(root, current, schema);
     if (!lift) return;
     const start = current.startContainer;
     event.preventDefault();
@@ -79,7 +82,7 @@ export const bindEditorEvents = (
     const pending = typing.pending;
     if (pending && text) {
       const caret = getRange(root);
-      if (caret) formatTypedText(root, caret, text, pending, schema());
+      if (caret) formatTypedText(root, caret, text, pending, schema);
     }
   };
 
@@ -96,7 +99,7 @@ export const bindEditorEvents = (
     if (!text.endsWith('*') && range.startOffset > 3) {
       const convert = linkAt(range, true);
       if (convert) editor.change(convert);
-    } else if (options().inputRules !== false) applyInputRule(root, editor, schema(), typing, text, range);
+    } else if (options.inputRules !== false) applyInputRule(root, editor, schema, typing, text, range);
   };
 
   root.addEventListener('input', event => {
@@ -114,33 +117,34 @@ export const bindEditorEvents = (
     event.preventDefault();
     const data = event.clipboardData;
     if (!data) return;
-    const html = data.getData('text/html');
-    const text = data.getData('text/plain');
     editor.change(() => {
       const range = startInput();
-      if (!range) return;
-      const spec = linkSpec();
-      const link = spec && !selectedFormats(root, range).length ? spec : undefined;
-      if (link && !range.collapsed) {
+      const html = data.getData('text/html');
+      const context: ReadContext = { html };
+      if (!range || schema.image?.paste(editor, data, context)) return;
+      const text = data.getData('text/plain');
+      let link = linkSpec();
+      if (link && selectedFormats(root, range).length) link = undefined;
+      if (link && !range.collapsed && !/<img\b/i.test(html)) {
         const token = text.trim();
         const href = !/\s/.test(token) && address(token);
         if (href) return editor.setMark('a', { href });
       }
-      const limit = options().maxLength;
+      const limit = options.maxLength;
       let available;
       if (limit != null) {
-        const selected = measureCharacters(editor.getSelectedText());
+        const selected = measureCharacters(selectedText(range, schema));
         available = limit - editor.getCharacterCount() + selected;
         if (available < 0) available = selected - 1;
       }
-      formatInput(pasteContent(root, range, schema(), html, text, link, available));
+      formatInput(pasteContent(root, range, schema, html, text, link, available, context));
+      context.finish?.();
     });
   });
 
-  // Dropped content would bypass the sanitizer.
   root.addEventListener('drop', event => event.preventDefault());
   root.addEventListener('compositionstart', () => {
-    if (!editor.isEditable) return;
+    if (!canInput()) return;
     startInput();
     typing.composing = true;
   });

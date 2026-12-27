@@ -85,7 +85,6 @@ function ToolbarButton({
       aria-pressed={active}
       aria-label={label}
       title={label}
-      onMouseDown={e => e.preventDefault()}
       onClick={() => editor.execute(command, commandValue)}
     >
       <Icon svg={icon} />
@@ -111,7 +110,6 @@ function LinkButton({ copy }: { copy: DemoCopy }) {
   return (
     <button
       type="button"
-      onMouseDown={e => e.preventDefault()}
       onClick={handleClick}
       aria-pressed={active}
       aria-label={copy.link}
@@ -140,7 +138,7 @@ export function HistoryButtons({ editor, copy }: { editor: EditorInstance; copy:
 
 export function EditorToolbar({ copy }: { copy: DemoCopy }) {
   return (
-    <div role="toolbar" aria-label={copy.formatting} aria-orientation="horizontal">
+    <div role="toolbar" aria-label={copy.formatting} aria-orientation="horizontal" onMouseDown={e => e.preventDefault()}>
       {formattingGroups.map(group => (
         <div key={group.label} className="demo-tools" role="group" aria-label={copy[group.label]}>
           {group.controls.map(({ command, icon, label, value }) => (

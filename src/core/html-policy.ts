@@ -23,17 +23,17 @@ export const isAllowedTag = (tag: string): boolean =>
   /^[a-z][a-z0-9-]*$/.test(tag) && tag !== 'form' && !isDroppedTag(tag);
 
 export const isAllowedURL = (name: string, value: string): boolean => {
-  if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;
+  if (!/^https?:\/\//i.test(value) && !(name === 'href' && /^mailto:/i.test(value))) return false;
   try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:' || (name === 'href' && protocol === 'mailto:');
+    new URL(value);
+    return true;
   } catch {
     return false;
   }
 };
 
 export const isAllowedAttributeName = (name: string): boolean =>
-  /^[a-z][a-z0-9_.:-]*$/.test(name) && !name.startsWith('on') && !BLOCKED_ATTRIBUTES.has(name);
+  /^(?!on)[a-z][a-z0-9_.:-]*$/.test(name) && !BLOCKED_ATTRIBUTES.has(name);
 
 export const validatedMarkAttributes = (el: Element, spec: MarkSpec): Array<[string, string]> => {
   const attrs: Array<[string, string]> = [];
@@ -51,18 +51,18 @@ export const validatedMarkAttributes = (el: Element, spec: MarkSpec): Array<[str
 
 type BlockStyles = ReadonlyMap<string, ReadonlySet<string>>;
 
-export const readBlockStyles = (style: string, allowed: BlockStyles): Array<[string, string]> => {
+export const readBlockStyles = (style: string | null, allowed: BlockStyles): Array<[string, string]> => {
   const kept: Array<[string, string]> = [];
-  if (!allowed.size) return kept;
-  for (const declaration of style.split(';')) {
+  if (!allowed.size || !style) return kept;
+  for (const declaration of style.toLowerCase().split(';')) {
     const colon = declaration.indexOf(':');
     if (colon === -1) continue;
-    const property = declaration.slice(0, colon).trim().toLowerCase();
-    const value = declaration.slice(colon + 1).trim().toLowerCase();
+    const property = declaration.slice(0, colon).trim();
+    const value = declaration.slice(colon + 1).trim();
     if (allowed.get(property)?.has(value)) kept.push([property, value]);
   }
   return kept;
 };
 
 export const sanitizeStyle = (style: string | null, allowed: BlockStyles): string =>
-  style ? readBlockStyles(style, allowed).map(([property, value]) => `${property}: ${value}`).join('; ') : '';
+  readBlockStyles(style, allowed).map(([property, value]) => `${property}: ${value}`).join('; ');

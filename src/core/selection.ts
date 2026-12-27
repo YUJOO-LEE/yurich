@@ -22,15 +22,6 @@ export const childIndex = (node: Node): number =>
 export const clampPosition = (node: Node, offset: number): [Node, number] =>
   [node, Math.min(offset, node instanceof Text ? node.length : node.childNodes.length)];
 
-export const setSelection = (
-  sel: Selection, anchor: Node, anchorOffset: number, focus: Node, focusOffset: number,
-): void => {
-  if (sel.anchorNode !== anchor || sel.anchorOffset !== anchorOffset ||
-      sel.focusNode !== focus || sel.focusOffset !== focusOffset) {
-    sel.setBaseAndExtent(anchor, anchorOffset, focus, focusOffset);
-  }
-};
-
 // Moving a text node resets any selection boundary inside it.
 export const keepTextSelection = (mutate: () => void): void => {
   const sel = getSelection();
@@ -40,15 +31,21 @@ export const keepTextSelection = (mutate: () => void): void => {
   // The caret of an empty list item rests on the item itself.
   const emptyItem = !anchorOffset && !focusOffset && anchorNode === focusNode && anchorNode?.nodeName === 'LI';
   if ((emptyItem || (anchorNode instanceof Text && focusNode instanceof Text)) && anchorNode.isConnected && focusNode?.isConnected) {
-    setSelection(sel, ...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
+    sel.setBaseAndExtent(...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
   }
 };
 
-export const textBefore = (root: Node, node: Node, offset: number): string => {
+// Visit link boundaries in document order without rescanning each prefix.
+export const textOffset = (root: Node) => {
   const range = new Range();
   range.setStart(root, 0);
-  range.setEnd(node, offset);
-  return range.toString();
+  let length = 0;
+  return (node: Node, offset = node.childNodes.length): number => {
+    range.setEnd(node, offset);
+    length += range.toString().length;
+    range.collapse(false);
+    return length;
+  };
 };
 
 export const collapseAfter = (node: Node): void => {
@@ -64,16 +61,14 @@ export const collapseToEnd = (node: Node, beforeBreak = false): void => {
 
   const sel = getSelection();
   if (last instanceof Text) sel?.collapse(last, last.length);
-  else if (last === node && last.nodeName !== 'BR') sel?.collapse(node, 0);
+  else if (last === node && last.nodeName !== 'BR' && last.nodeName !== 'IMG') sel?.collapse(node, 0);
   // Empty blocks keep a placeholder break. Pasted breaks belong before the new caret.
   else sel?.collapse(last.parentNode, childIndex(last) + (beforeBreak ? 0 : 1));
 };
 
 const toPosition = (root: Node, node: Node, offset: number): Position => {
   const path: number[] = [];
-  for (let current = node; current !== root; current = current.parentNode!) {
-    path.push(childIndex(current));
-  }
+  for (; node !== root; node = node.parentNode!) path.push(childIndex(node));
   return [path.reverse(), offset];
 };
 
@@ -101,12 +96,13 @@ const remap = (html: string, position: Position, schema: Schema, selector: strin
 };
 
 export const saveSelection = (root: HTMLElement): SelectionPath | null => {
-  const sel = getSelection();
-  if (!sel || !getRange(root, sel)) return null;
+  const sel = getSelection()!;
+  if (!getRange(root, sel)) return null;
   const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
   const anchor = toPosition(root, anchorNode!, anchorOffset);
-  if (anchorNode !== focusNode) return [anchor, toPosition(root, focusNode!, focusOffset)];
-  return [anchor, anchorOffset === focusOffset ? anchor : [anchor[0], focusOffset]];
+  // Reading Selection.isCollapsed can force layout after a DOM edit.
+  const collapsed = anchorNode === focusNode && anchorOffset === focusOffset;
+  return [anchor, collapsed ? anchor : toPosition(root, focusNode!, focusOffset)];
 };
 
 export const restoreSelection = (
@@ -118,5 +114,5 @@ export const restoreSelection = (
   const resolve = (pos: Position) =>
     fromPosition(root, originalHTML ? remap(originalHTML, pos, schema, selector!) : pos);
   const anchor = resolve(path[0]);
-  setSelection(sel, ...anchor, ...(path[1] === path[0] ? anchor : resolve(path[1])));
+  sel.setBaseAndExtent(...anchor, ...(path[1] === path[0] ? anchor : resolve(path[1])));
 };

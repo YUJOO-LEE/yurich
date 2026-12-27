@@ -2,7 +2,7 @@ import { parseHTMLDocument } from './html-parser';
 import { topLevelChild } from './dom';
 import { measureCharacters, wordCount } from './count';
 import { normalize } from './normalize';
-import { historyFragment, parseHTML, sanitizeFragment, sanitizeNodes } from './sanitize';
+import { historyFragment, sanitizeFragment, sanitizeNodes } from './sanitize';
 import type { Schema } from './schema';
 import { nodesToJSON, plainText } from './serialize';
 import type { NodeJSON } from './types';
@@ -68,7 +68,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
   };
 
   return {
-    root,
+    collect,
     normalize(schema: Schema, full = false): boolean {
       if (!full) {
         collect();
@@ -90,7 +90,8 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       return blocks;
     },
     getText(schema: Schema): string {
-      return pending() ? plainText(root, schema) : totals.text ??= plainText(root, schema);
+      if (pending()) totals.text = undefined;
+      return totals.text ??= plainText(root, schema, undefined, undefined, '');
     },
     count(schema: Schema, byWord = false): number {
       const measure = byWord ? wordCount : measureCharacters;
@@ -107,7 +108,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       return totals[key] = total;
     },
     getHTML(schema: Schema, sanitize: boolean): string {
-      if (!sanitize) return root.innerHTML;
+      if (!sanitize) return schema.preview?.html() ?? root.innerHTML;
       let html = '';
       eachBlock((child, entry) => {
         html += entry.html ??= sanitizeNodes([child], schema);
@@ -117,12 +118,12 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     getJSON(schema: Schema): NodeJSON[] {
       const content: NodeJSON[] = [];
       eachBlock((child, entry) => {
-        for (const node of entry.json ??= nodesToJSON([child], schema)) content.push(node);
+        content.push(...(entry.json ??= nodesToJSON([child], schema)));
       });
       return content;
     },
     replace(source: string | DocumentFragment, schema: Schema, beforeReplace?: () => void): void {
-      const fragment = typeof source === 'string' ? parseHTML(source, schema) : sanitizeFragment(source.childNodes, schema);
+      const fragment = sanitizeFragment(source, schema);
       beforeReplace?.();
       previousSelector = false;
       root.textContent = '';

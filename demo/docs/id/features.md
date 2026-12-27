@@ -12,6 +12,7 @@ Paragraf dan pemisah baris tersedia secara bawaan. Daftarkan ekstensi untuk form
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` adalah Command di macOS atau Control di Windows dan Linux. Format sebaris berlaku pada teks yang dipilih atau teks yang diketik setelah format diaktifkan di posisi kursor. Jika hanya sebagian teks yang sudah diformat, perintah menerapkan format ke seluruh pilihan.
 
@@ -38,7 +39,7 @@ Aktifkan [`TextAlign`](/yurich/features/text-align/), lalu jalankan `alignLeft`,
 [Urungkan dan ulangi](/yurich/features/history/), [Tempel dan skema](/yurich/features/clipboard/), [Komposisi IME](/yurich/features/ime/)
 
 - Editor menggunakan input browser dan menjeda normalisasi saat komposisi IME berlangsung.
-- HTML yang ditempel disaring berdasarkan skema aktif. Teks polos tetap berupa teks. Editor menonaktifkan peletakan konten melalui seret dan lepas.
+- HTML yang ditempel disaring berdasarkan skema aktif. Teks polos tetap berupa teks. Daftarkan `Image` untuk menempelkan atau menyeret berkas gambar ke editor.
 - Gunakan `editor.history.undo()` dan `editor.history.redo()`, atau `Mod+Z`, `Mod+Shift+Z`, dan `Mod+Y`. Konten dan pilihan dikembalikan bersama.
 - `useCanUndo(editor)` dan `useCanRedo(editor)` menyinkronkan keadaan tombol riwayat.
 

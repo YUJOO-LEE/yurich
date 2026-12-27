@@ -246,3 +246,24 @@ test('a composition is counted at commit and never leaves a partial over-limit w
   await undoKey(page);
   expect(await getHTML(page)).toBe('<p>👍🏽</p>');
 });
+
+test('cancelling Korean composition after disabling images preserves the previous undo step', async ({ page }) => {
+  await page.route('https://media.example.test/**', route => route.fulfill({
+    contentType: 'image/png', path: 'demo/public/favicon.png',
+  }));
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    const { editors: { a }, Image } = window.harness;
+    a.setOptions({ extensions: [...a.extensions, Image] });
+    a.setHTML('<p><img src="https://media.example.test/logo"></p><p>글</p>', { history: false });
+    a.focus();
+    getSelection()!.collapse(a.el!.lastChild!.firstChild, 1);
+    a.insertText('자');
+  });
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  await page.evaluate(() => window.harness.editors.a.setOptions({ extensions: window.harness.extensions }));
+  await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
+  expect(await getHTML(page)).toBe('<p></p><p>글자</p>');
+  await page.evaluate(() => window.harness.editors.a.history.undo());
+  expect(await getHTML(page)).toBe('<p></p><p>글</p>');
+});

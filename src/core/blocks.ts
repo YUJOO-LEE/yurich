@@ -1,7 +1,8 @@
 import { canonicalSpec, isBlock, type Schema } from './schema';
 import { isList, renameElement, topLevelChild } from './dom';
 import { convertListItem, isIndentation, liftListItems, liftQuote } from './lifting';
-import { childIndex, clampPosition, collapseToEnd, isBackward, setSelection, textBefore } from './selection';
+import { childIndex, clampPosition, collapseToEnd, isBackward } from './selection';
+import { plainText } from './serialize';
 
 const isTextBlock = (node: Node, schema: Schema): node is HTMLElement =>
   isBlock(node, schema) && !isList(node);
@@ -13,26 +14,21 @@ export const innermostBlock = (node: Node, root: Node, schema: Schema): HTMLElem
   return null;
 };
 
-// Only the end boundary can cut through the last of several disjoint text blocks.
-const endsBeforeText = (range: Range, last: HTMLElement): boolean => {
-  if (!last.contains(range.endContainer)) return !last.textContent;
-  return !textBefore(last, range.endContainer, range.endOffset);
-};
-
 const boundaryNode = (node: Node, offset: number): Node =>
-  node.childNodes[offset] ?? node.lastChild ?? node;
+  node instanceof Text ? node : node.childNodes[offset] ?? node.lastChild ?? node;
 
 export const selectedBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] => {
   const first = innermostBlock(boundaryNode(range.startContainer, range.startOffset), root, schema);
   if (!first) return [];
-  const last = !range.collapsed && innermostBlock(boundaryNode(range.endContainer, range.endOffset), root, schema);
+  if (range.collapsed || range.commonAncestorContainer instanceof Text) return [first];
+  const last = innermostBlock(boundaryNode(range.endContainer, range.endOffset), root, schema);
   if (!last || first === last) return [first];
 
   const blocks = [...root.querySelectorAll<HTMLElement>(schema.blockSelector)].filter(el =>
     isTextBlock(el, schema) && !el.querySelector(schema.blockSelector) && range.intersectsNode(el));
 
   // Triple-click ends the selection at offset 0 of the next block; that block is not selected
-  if (blocks.length > 1 && endsBeforeText(range, blocks[blocks.length - 1])) blocks.pop();
+  if (blocks.length > 1 && !plainText(blocks[blocks.length - 1], schema, range)) blocks.pop();
   return blocks;
 };
 
@@ -76,14 +72,16 @@ export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Ran
   const anchor = backward ? end() : start();
   const focus = collapsed ? anchor : backward ? start() : end();
   if (anchor && focus) {
-    setSelection(selection, ...anchor, ...focus);
+    selection.setBaseAndExtent(...anchor, ...focus);
   } else if (collapsed && startOffset === 0) selection.collapse(last, 0);
   else if (collapsed || !root.contains(selection.anchorNode) || selection.anchorNode === root) collapseToEnd(last, true);
 };
 
-export const enclosingFormat = (node: Node, root: HTMLElement, selector: string): HTMLElement | null => {
-  const format = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(selector);
-  return format && format !== root && root.contains(format) ? format : null;
+export const enclosingFormat = (node: Node | null, root: Node, tags: string[]): HTMLElement | null => {
+  for (; node && node !== root; node = node.parentElement) {
+    if (node instanceof HTMLElement && tags.includes(node.localName)) return node;
+  }
+  return null;
 };
 
 export const prepareBackspaceLift = (root: HTMLElement, range: Range, schema: Schema): (() => HTMLElement | null) | null => {
@@ -91,7 +89,7 @@ export const prepareBackspaceLift = (root: HTMLElement, range: Range, schema: Sc
   const { startContainer, startOffset } = range;
   if (startOffset && startContainer instanceof Text) return null;
   const right = startContainer.childNodes[startOffset];
-  const format = enclosingFormat(startContainer, root, 'li, blockquote');
+  const format = enclosingFormat(startContainer, root, ['li', 'blockquote']);
   if (!format || !isBlock(format, schema)) return null;
 
   const start = right ?? startContainer;
@@ -120,7 +118,7 @@ export const prepareBackspaceLift = (root: HTMLElement, range: Range, schema: Sc
 const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Range, schema: Schema): HTMLElement | null => {
   const quotes = new Map<HTMLElement, Set<Node>>();
   for (const block of blocks) {
-    const quote = enclosingFormat(block, root, 'blockquote');
+    const quote = enclosingFormat(block, root, ['blockquote']);
     if (!quote) continue;
     let lines = quotes.get(quote);
     if (!lines) quotes.set(quote, lines = new Set());
@@ -143,7 +141,7 @@ const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Ran
 };
 
 const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement): boolean =>
-  block.localName === tag || (tag === 'blockquote' && enclosingFormat(block, root, tag) !== null);
+  block.localName === tag || (tag === 'blockquote' && enclosingFormat(block, root, [tag]) !== null);
 
 export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, toggle = false): void => {
   const spec = canonicalSpec(schema.blocks, tag);

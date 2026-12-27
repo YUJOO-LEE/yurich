@@ -363,7 +363,7 @@ test('the editor mounts, replaces HTML, and lifts quotes with Chrome 85 DOM APIs
     const host = document.body.appendChild(document.createElement('div'));
     const editor = createEditor({ extensions: [Blockquote], initialValue: '<p>initial</p>' });
     const modernAPIs = [
-      [Element.prototype, 'replaceChildren'], [Array.prototype, 'at'],
+      [Element.prototype, 'replaceChildren'], [Array.prototype, 'at'], [Object, 'hasOwn'],
       [Document, 'parseHTML'], [Element.prototype, 'setHTML'],
     ] as const;
     const descriptors = modernAPIs.map(([target, key]) => Object.getOwnPropertyDescriptor(target, key));

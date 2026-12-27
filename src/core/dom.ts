@@ -53,10 +53,10 @@ export const readChildren = (element: Element): NodeListOf<ChildNode> => {
   return range.cloneContents().childNodes;
 };
 
-export const topLevelChild = (root: Node, node: Node): Node | null => {
-  let child: Node | null = node;
-  while (child && child !== root && child.parentNode !== root) child = child.parentNode;
-  return child === root ? null : child;
+export const topLevelChild = (root: Node, node: Node | null): Node | null => {
+  if (node === root) return null;
+  while (node && node.parentNode !== root) node = node.parentNode;
+  return node;
 };
 
 export const isList = (node: Node | null): node is HTMLElement =>

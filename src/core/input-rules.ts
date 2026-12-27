@@ -3,7 +3,7 @@ import { isolatePiece, wrapMark } from './marks';
 import { collapseAfter } from './selection';
 import { canonicalSpec, type Schema } from './schema';
 import type { EditorInstance } from './types';
-import type { createTypingMarks } from './typing-marks';
+import type { TypingMarks } from './typing-marks';
 
 const blocks: Record<string, [tag: string, type: string]> = {
   '#': ['h1', 'heading'],
@@ -14,7 +14,7 @@ const blocks: Record<string, [tag: string, type: string]> = {
 };
 
 export const applyInputRule = (
-  root: HTMLElement, editor: EditorInstance, schema: Schema, typing: ReturnType<typeof createTypingMarks>, text: string, range: Range,
+  root: HTMLElement, editor: EditorInstance, schema: Schema, typing: TypingMarks, text: string, range: Range,
 ): void => {
   const { startContainer: node, startOffset: end } = range;
   if (!(node instanceof Text)) return;
@@ -22,7 +22,7 @@ export const applyInputRule = (
     const bold = canonicalSpec(schema.marks, 'strong');
     if (bold?.type !== 'bold' || !node.data.endsWith('**', end)) return;
     const value = /(?:^|[^*])\*\*([^*\r\n]+)\*\*$/.exec(node.data.slice(0, end))?.[1];
-    if (!value || value.trim() !== value || enclosingFormat(node, root, 'code,pre,a,strong')) return;
+    if (!value || value.trim() !== value || enclosingFormat(node, root, ['code', 'pre', 'a', 'strong'])) return;
     editor.change(() => {
       const target = isolatePiece(node, end - value.length - 4, end);
       target.data = value;

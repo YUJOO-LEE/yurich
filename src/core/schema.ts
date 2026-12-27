@@ -1,12 +1,27 @@
 import type { BlockSpec, Extension, MarkSpec } from './types';
 import { isAllowedTag, isDroppedTag, validatedMarkAttributes } from './html-policy';
 
+type Resolved<T> = T & { tags: string[] };
+export type ResolvedMark = Resolved<MarkSpec>;
+
 export type Schema = {
   /** Keyed by tag and by alias */
-  marks: ReadonlyMap<string, MarkSpec>;
+  marks: ReadonlyMap<string, ResolvedMark>;
   blocks: ReadonlyMap<string, BlockSpec>;
+  /** @internal Supplied by the optional image extension. */
+  image?: Extension['image'];
+  /** @internal Apply a pending image policy when composition ends. */
+  resume?: () => void;
+  /** @internal Restore local files from history or a verified same-editor paste. */
+  preview?: {
+    restore: (image: Element, paste?: boolean) => HTMLImageElement | undefined;
+    html: () => string | undefined;
+    flush: () => void;
+  };
   blockStyles: ReadonlyMap<string, ReadonlySet<string>>;
   blockSelector: string;
+  /** @internal Mark and block tags used to invalidate the normalized DOM. */
+  tags: string[];
   readonly isDroppedTag: typeof isDroppedTag;
   readonly markAttributes: typeof validatedMarkAttributes;
 };
@@ -15,20 +30,22 @@ export type Schema = {
 const PARAGRAPH: BlockSpec = { tag: 'p', type: 'paragraph', aliases: ['div'] };
 
 export const createSchema = (extensions: Extension[]): Schema => {
-  const marks = new Map<string, MarkSpec>();
-  const blocks = new Map<string, BlockSpec>();
+  const marks = new Map<string, ResolvedMark>();
+  const blocks = new Map<string, Resolved<BlockSpec>>();
   const blockStyles = new Map<string, ReadonlySet<string>>();
 
-  const add = <T extends MarkSpec | BlockSpec>(map: Map<string, T>, spec: T): void => {
+  const add = <T extends MarkSpec | BlockSpec>(map: Map<string, Resolved<T>>, spec: T): void => {
     // Custom elements may be read as aliases, but never created by the editor.
-    if (!isAllowedTag(spec.tag) || spec.tag.includes('-')) return;
-    const aliases = spec.aliases?.filter(isAllowedTag);
-    const validated = { ...spec, aliases };
-    for (const tag of [validated.tag, ...(aliases ?? [])]) map.set(tag, validated);
+    if (spec.tag.includes('-') || !isAllowedTag(spec.tag)) return;
+    const tags = [spec.tag, ...(spec.aliases?.filter(isAllowedTag) ?? [])];
+    const validated = { ...spec, tags };
+    for (const tag of tags) map.set(tag, validated);
   };
 
+  let image: Extension['image'];
   add(blocks, PARAGRAPH);
   for (const ext of extensions) {
+    image ??= ext.image;
     ext.marks?.forEach(spec => add(marks, spec));
     ext.blocks?.forEach(spec => add(blocks, spec));
     for (const [property, values] of Object.entries(ext.blockStyles ?? {})) {
@@ -38,6 +55,8 @@ export const createSchema = (extensions: Extension[]): Schema => {
 
   return {
     marks, blocks, blockStyles, blockSelector: [...blocks.keys()].join(),
+    tags: [...marks.keys(), '', ...blocks.keys()],
+    image,
     isDroppedTag, markAttributes: validatedMarkAttributes,
   };
 };

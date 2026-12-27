@@ -12,6 +12,7 @@
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`, `removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod`는 macOS에서 Command, Windows와 Linux에서 Control입니다. 인라인 서식은 선택한 텍스트에 적용됩니다. 커서만 둔 상태에서 서식을 켜면 이어서 입력하는 글자에 적용됩니다. 선택 영역 일부만 서식이 적용돼 있으면 전체에 같은 서식이 적용됩니다.
 
@@ -38,7 +39,7 @@
 [실행 취소와 다시 실행](/yurich/features/history/), [붙여넣기와 스키마](/yurich/features/clipboard/), [입력기 조합](/yurich/features/ime/)
 
 - 입력기는 브라우저 입력을 사용하며, IME 조합 중에는 문서 정규화를 잠시 멈춥니다.
-- 붙여넣은 HTML은 활성 스키마를 기준으로 필터링합니다. 일반 텍스트는 텍스트 그대로 붙여넣습니다. 콘텐츠 끌어 놓기는 비활성화돼 있습니다.
+- 붙여넣은 HTML은 활성 스키마를 기준으로 필터링합니다. 일반 텍스트는 텍스트 그대로 붙여넣습니다. `Image`만 등록하면 이미지 파일을 붙여넣거나 끌어 놓을 수 있습니다.
 - `editor.history.undo()`, `editor.history.redo()` 또는 `Mod+Z`, `Mod+Shift+Z`, `Mod+Y`를 사용하세요. 내용과 함께 선택 영역도 복원됩니다.
 - `useCanUndo(editor)`와 `useCanRedo(editor)`로 버튼의 활성 상태를 연결할 수 있습니다.
 

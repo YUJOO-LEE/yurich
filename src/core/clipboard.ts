@@ -1,7 +1,7 @@
 import { ensureBlock, enclosingFormat, innermostBlock } from './blocks';
 import { endsBlock, isBlock, type Schema } from './schema';
 import { topLevelChild, unwrap, wrapLooseContent } from './dom';
-import { parseHTML } from './sanitize';
+import { sanitizeFragment, type ReadContext } from './sanitize';
 import { collapseToEnd } from './selection';
 import { linkFragment } from './auto-link';
 import { measureCharacters } from './count';
@@ -12,7 +12,9 @@ const canJoin = (left: HTMLElement, right: HTMLElement, schema: Schema): boolean
   left.parentNode === right.parentNode && left.localName !== 'pre' && right.localName !== 'pre' &&
   !right.querySelector(schema.blockSelector);
 
-const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema): void => {
+const hasContent = (node: Element | DocumentFragment) => node.querySelector('img') || node.textContent.trim();
+
+export const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema, focus = true): void => {
   const parent = range.commonAncestorContainer;
   const last = fragment.lastChild;
   // Deleting across sibling blocks leaves the range between the two surviving halves.
@@ -38,7 +40,7 @@ const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema):
     if (endsBlock(last, schema)) last.after(last.cloneNode());
   } else if (next?.nodeName === 'BR' && !next.nextSibling) next.remove();
 
-  collapseToEnd(last);
+  if (focus) collapseToEnd(last);
 };
 
 export const insertText = (root: HTMLElement, range: Range, schema: Schema, text: string, requireSelection = false): void => {
@@ -57,7 +59,7 @@ export const insertText = (root: HTMLElement, range: Range, schema: Schema, text
 const textFragment = (root: HTMLElement, range: Range, text: string): DocumentFragment => {
   ensureBlock(root, range);
   const fragment = document.createDocumentFragment();
-  if (enclosingFormat(range.startContainer, root, 'pre')) {
+  if (enclosingFormat(range.startContainer, root, ['pre'])) {
     fragment.append(text);
   } else {
     // Outside <pre> a raw newline renders as a space
@@ -86,7 +88,7 @@ const pasteLength = (
   if (first && last) {
     if (remaining(first, true).trim()) available--;
     if (remaining(last).trim()) available--;
-    return measureCharacters(text, available);
+    return available < 0 ? available : measureCharacters(text, available);
   }
   const left = innermostBlock(startContainer, document, schema);
   let right = range.collapsed ? left : innermostBlock(endContainer, document, schema);
@@ -108,11 +110,13 @@ const pasteLength = (
   return end - before.length;
 };
 
-const trimFragment = (fragment: DocumentFragment, runs: [ChildNode, number][], end: number): ChildNode => {
+const trimFragment = (
+  fragment: DocumentFragment, runs: [ChildNode, number][], end: number,
+): ChildNode => {
   const [node, start] = runs.find(([node, start]) =>
-    start + (node instanceof Text ? node.length : Number(node.nodeName === 'BR')) >= end)!;
+    start + (node instanceof Text ? node.length : Number(node.nodeName === 'BR' || node.nodeName === 'IMG')) >= end)!;
   const tail = new Range();
-  if (node.nodeName === 'BR' && start < end) tail.setStartAfter(node);
+  if (!(node instanceof Text) && start < end) tail.setStartAfter(node);
   else tail.setStart(node, end - start);
   tail.setEnd(fragment, fragment.childNodes.length);
   tail.deleteContents();
@@ -122,10 +126,13 @@ const trimFragment = (fragment: DocumentFragment, runs: [ChildNode, number][], e
 
 export const pasteContent = (
   root: HTMLElement, range: Range, schema: Schema, html: string, text = '', link?: MarkSpec, available?: number,
+  context?: ReadContext,
 ): string | undefined => {
   if (!html && !text) return;
-  const fragment = html ? parseHTML(html, schema) :
+  const fragment = html ? sanitizeFragment(html, schema, context) :
     link && text.includes(':') ? textFragment(root, range, text) : null;
+  if (context?.fallback?.()) return;
+  if (fragment && /<img\b/i.test(html) && !hasContent(fragment)) return;
   let blocks = false;
   if (fragment?.querySelector(schema.blockSelector)) {
     wrapLooseContent(fragment, schema);
@@ -167,7 +174,7 @@ export const pasteContent = (
     first.after(fragment, last);
   } else range.insertNode(fragment);
   for (const part of [first, last]) {
-    if (part instanceof Element && !part.textContent?.trim()) part.remove();
+    if (part instanceof Element && !hasContent(part)) part.remove();
   }
   collapseToEnd(end);
 };

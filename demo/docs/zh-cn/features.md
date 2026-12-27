@@ -12,6 +12,7 @@
 | [`Strikethrough`](/yurich/features/strikethrough/) | `toggleStrikethrough` | `Mod+Shift+S` |
 | [`Code`](/yurich/features/code/) | `toggleCode` | |
 | [`Link`](/yurich/features/link/) | `setLink`、`removeLink` | |
+| [`Image`](/yurich/features/image/) | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | |
 
 `Mod` 在 macOS 上是 Command，在 Windows 和 Linux 上是 Control。行内格式可应用于选中的文字，也可在光标处开启后应用于接下来输入的文字。若只有部分选区带有格式，切换后整个选区都会带有该格式。
 
@@ -38,7 +39,7 @@
 [撤销与重做](/yurich/features/history/), [粘贴与格式](/yurich/features/clipboard/), [输入法组合](/yurich/features/ime/)
 
 - Yurich 使用浏览器的文字输入功能，并在输入法组合期间暂停文档规范化。
-- 粘贴的 HTML 根据已启用的文档规则过滤。纯文本保持原样。编辑器禁用拖放内容。
+- 粘贴的 HTML 根据已启用的文档规则过滤。纯文本保持原样。只需注册 `Image` 即可粘贴或拖放图片文件。
 - 使用 `editor.history.undo()` 和 `editor.history.redo()`，或使用 `Mod+Z`、`Mod+Shift+Z`、`Mod+Y`。撤销和重做同时恢复内容和选区。
 - 用 `useCanUndo(editor)` 和 `useCanRedo(editor)` 更新按钮状态。
 

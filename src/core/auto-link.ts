@@ -1,11 +1,11 @@
 import { enclosingFormat } from './blocks';
 import { isAllowedURL } from './html-policy';
 import { isolatePiece, wrapMark } from './marks';
-import { fromPosition, saveSelection, textBefore } from './selection';
+import { fromPosition, saveSelection, textOffset } from './selection';
 import type { MarkSpec } from './types';
 
-const excluded = 'a,code,pre';
-const urls = /(?:^|[\s([{（])((?:https?:\/\/|mailto:)[^\s<>"']+)/gi;
+const excluded = ['a', 'code', 'pre'];
+const urls = /(?:^|[\s\0([{（])((?:https?:\/\/|mailto:)[^\s\0<>"']+)/gi;
 const atCaret = new RegExp(urls.source + '$', 'i');
 const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{', '）': '（' };
 
@@ -24,12 +24,12 @@ export const address = (token: string): string => {
   return isAllowedURL('href', href) ? href : '';
 };
 
-export const selectedFormats = (root: HTMLElement, range: Range, selector = excluded): Element[] => {
+export const selectedFormats = (root: HTMLElement, range: Range, tags = excluded): Element[] => {
   const scope = range.commonAncestorContainer;
-  const parent = enclosingFormat(scope, root, selector);
+  const parent = enclosingFormat(scope, root, tags);
   if (parent) return [parent];
   return !range.collapsed && scope instanceof Element
-    ? [...scope.querySelectorAll(selector)].filter(node => range.intersectsNode(node)) : [];
+    ? [...scope.querySelectorAll(tags.join())].filter(node => range.intersectsNode(node)) : [];
 };
 
 const wrap = (node: Text, start: number, href: string, spec: MarkSpec): Text => {
@@ -46,7 +46,7 @@ export const typedLink = (root: HTMLElement, range: Range, spec: MarkSpec, space
   const token = atCaret.exec(node.data.slice(0, end))?.[1];
   if (!token || enclosingFormat(node, root, excluded)) return;
   const href = address(token);
-  if (!href || unlinked?.includes(textBefore(root, node, end).length)) return;
+  if (!href || unlinked?.includes(textOffset(root)(node, end))) return;
   const start = end - token.length;
   // Chromium and WebKit can move the original text node to the right of a split.
   const split = !space && saveSelection(root);
@@ -68,7 +68,7 @@ export const linkFragment = (text: string, runs: [ChildNode, number][], end: num
     while (runs[index][1] > start) index--;
     const [node, offset] = runs[index];
     // A URL split across inline marks must never link just its first part.
-    if (!(node instanceof Text) || stop > offset + node.length || node.parentElement?.closest(excluded)) continue;
+    if (!(node instanceof Text) || stop > offset + node.length || enclosingFormat(node, document, excluded)) continue;
     const href = address(match[1]);
     if (href) wrap(node, start - offset, href, spec);
   }

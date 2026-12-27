@@ -1,23 +1,16 @@
 import type { CommandFn, Extension } from './types';
 
-const ownEntry = <T>(entries: Record<string, T> | undefined, key: string): T | undefined =>
-  entries && Object.hasOwnProperty.call(entries, key) ? entries[key] : undefined;
-
-export function lookup(extensions: Extension[], field: 'commands', key: string): CommandFn | undefined;
-export function lookup(extensions: Extension[], field: 'keyboardShortcuts', key: string): string | undefined;
-export function lookup(extensions: Extension[], field: 'commands' | 'keyboardShortcuts', key: string) {
-  for (const extension of extensions) {
-    const command = ownEntry<CommandFn | string>(extension[field], key);
-    if (command) return command;
-  }
-}
-
-export const findStateExtension = (extensions: Extension[], name: string): Extension | undefined => {
+export function lookup(extensions: Extension[], key: string, field: 'commands'): CommandFn | undefined;
+export function lookup(extensions: Extension[], key: string, field: 'keyboardShortcuts'): string | undefined;
+export function lookup(extensions: Extension[], key: string): Extension | undefined;
+export function lookup(extensions: Extension[], key: string, field?: 'commands' | 'keyboardShortcuts') {
+  // State queries prefer the command owner, then fall back to the extension name.
   let named: Extension | undefined;
-  for (const extension of extensions) {
-    if (!extension.isActive) continue;
-    if (ownEntry(extension.commands, name)) return extension;
-    if (extension.name === name) named ??= extension;
+  for (const ext of extensions) {
+    if (!field && !ext.isActive) continue;
+    const map = ext[field ?? 'commands'];
+    if (map && Object.hasOwnProperty.call(map, key) && map[key]) return field ? map[key] : ext;
+    if (!field && !named && ext.name === key) named = ext;
   }
   return named;
-};
+}
