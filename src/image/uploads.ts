@@ -1,6 +1,7 @@
 import type { EditorInstance, ImageHistory, ImageSpec } from '../core/types';
 import type { ImageAttributes, ImageOptions } from '../image';
 import { autoSize, createImage, dimension, emptyAlt, marker } from './attributes';
+import { selectedImage } from './selection';
 
 type Upload = {
   controller: AbortController;
@@ -9,6 +10,7 @@ type Upload = {
 
 type LocalFile = {
   id: string;
+  copyKey: string;
   file?: File;
   url?: string;
   clipboardUrl?: string;
@@ -20,6 +22,7 @@ type LocalFile = {
 
 let nextId = 0;
 const selector = 'img[' + marker + ']';
+const copyKey = 'data-yurich-copy';
 const aborted = () => new DOMException('Image upload cancelled', 'AbortError');
 
 function release(item: LocalFile) {
@@ -31,6 +34,7 @@ function release(item: LocalFile) {
 
 function show(item: LocalFile, node: HTMLImageElement) {
   node.setAttribute(marker, item.id);
+  node.setAttribute(copyKey, item.copyKey);
   node.src = item.url ??= URL.createObjectURL(item.file!);
   if (!node.hasAttribute('alt')) node.alt = '';
   item.nodes.add(node);
@@ -82,13 +86,30 @@ export function createUploads(
   current: () => ImageSpec | undefined,
 ) {
   const root = editor.el!;
+  const selection = root.ownerDocument.getSelection();
   const files = new Map<string, LocalFile>();
+  const fileFor = (node: Element) => files.get(node.getAttribute(marker) ?? '');
   const insertions: HTMLImageElement[][] = [];
   let unsubscribe: (() => void) | undefined;
 
   // Undo can recreate a preview under a new URL while the clipboard still holds the old one.
   function rememberClipboard() {
-    for (const item of files.values()) if (item.url) item.clipboardUrl = item.url;
+    if (!files.size || !selection || selection.isCollapsed) return;
+    const image = selectedImage(editor, selection);
+    if (image) {
+      const item = fileFor(image);
+      if (item?.nodes.has(image)) item.clipboardUrl = item.url;
+      return;
+    }
+    if (selection.anchorNode instanceof Text && selection.anchorNode === selection.focusNode) return;
+    for (const item of files.values()) {
+      for (const node of item.nodes) {
+        if (selection.containsNode(node, true)) {
+          item.clipboardUrl = item.url;
+          break;
+        }
+      }
+    }
   }
   root.addEventListener('copy', rememberClipboard);
   root.addEventListener('cut', rememberClipboard);
@@ -142,7 +163,7 @@ export function createUploads(
             if (!root.contains(node)) continue;
             const target = item.nodes.size === 1 ? remote : remote.cloneNode() as HTMLImageElement;
             merge(node, target);
-            for (const key of [marker, emptyAlt, autoSize]) node.removeAttribute(key);
+            for (const key of [marker, copyKey, emptyAlt, autoSize]) node.removeAttribute(key);
             for (const attr of target.attributes) node.setAttribute(attr.name, attr.value);
           }
           item.result = { ...result };
@@ -168,7 +189,7 @@ export function createUploads(
     const pending = new Set<LocalFile>();
     const tasks = new Set<Promise<void>>();
     for (const node of nodes) {
-      const item = files.get(node.getAttribute(marker) ?? '');
+      const item = fileFor(node);
       if (!item || !item.nodes.has(node) || !root.contains(node)) continue;
       const active = item.upload;
       if (!active || active.controller.signal.aborted) pending.add(item);
@@ -192,23 +213,30 @@ export function createUploads(
 
   return {
     preview(file: File, node = doc.createElement('img')) {
-      const item: LocalFile = { id: String(++nextId), file, nodes: new Set() };
+      const item: LocalFile = {
+        id: String(++nextId), file, nodes: new Set(),
+        copyKey: crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      };
       show(item, node);
       files.set(item.id, item);
       unsubscribe ??= editor.subscribe(refresh);
       return node;
     },
     owns(node: HTMLImageElement) {
-      return files.get(node.getAttribute(marker) ?? '')?.nodes.has(node);
+      return fileFor(node)?.nodes.has(node);
     },
     restore(node: Element, paste?: boolean) {
-      const item = files.get(node.getAttribute(marker) ?? '');
+      const item = fileFor(node);
       if (!item) return;
-      // Clipboard HTML is untrusted. A file ID alone must never grant access to a file.
       if (paste) {
+        // WebKit can omit blob URLs. Only a copied preview can supply its missing source.
         const src = node.getAttribute('src');
-        if (!src || (src !== item.url && src !== item.clipboardUrl)) return;
-        item.clipboardUrl = src;
+        if (src === null) {
+          if (!item.clipboardUrl || node.getAttribute(copyKey) !== item.copyKey) return;
+        } else {
+          if (src !== item.url && src !== item.clipboardUrl) return;
+          item.clipboardUrl = src;
+        }
       }
       const target = item.result ? createImage(node.ownerDocument, item.result, current()!.attrs.src)
         : show(item, node.ownerDocument.createElement('img'));

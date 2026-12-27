@@ -876,6 +876,54 @@ test('copying a local image keeps separate edits and uploads the file only once'
   expect(await getHTML(page)).toBe(saved);
 });
 
+test('clipboard HTML without a blob URL restores only a copied preview in its own editor', async ({ page }) => {
+  await startUpload(page);
+  const photos = page.locator('.editor-a img');
+  const { stripped, id } = await photos.evaluate(node => {
+    const copy = node.cloneNode() as HTMLImageElement;
+    copy.removeAttribute('src');
+    return { stripped: copy.outerHTML, id: copy.getAttribute('data-yurich-file') };
+  });
+  await select(page, '나');
+  await page.keyboard.press('ControlOrMeta+c');
+  await caret(page, '다');
+  await paste(page, { html: stripped });
+  await expect(photos).toHaveCount(1);
+  await photos.click();
+  await page.keyboard.press('ControlOrMeta+c');
+  await caret(page, '다');
+  await paste(page, { html: `<img data-yurich-file="${id}">` });
+  await paste(page, { html: stripped.replace('<img', '<img src="blob:fake"') });
+  await expect(photos).toHaveCount(1);
+  await page.evaluate(() => {
+    const { editors: { b }, Image } = window.harness;
+    b.setOptions({ extensions: [Image] });
+    b.setHTML('<p>다른 글</p>');
+  });
+  await caret(page, '글', 'end', 'b');
+  await paste(page, { html: stripped }, 'b');
+  await expect(page.locator('.editor-b img')).toHaveCount(0);
+  await caret(page, '다');
+  await paste(page, { html: `<strong>앞${stripped}뒤</strong>` });
+  await expect(photos).toHaveCount(2);
+  expect(await page.evaluate(() => window.pending.length)).toBe(1);
+  await finishUpload(page);
+  expect(await getHTML(page)).toBe(`<p>가${image}나다<strong>앞${image}뒤</strong></p>`);
+  expect(await html(page)).not.toContain('data-yurich-');
+});
+
+test('a native copy of text and a local preview retains both without starting another upload', async ({ page }) => {
+  await startUpload(page);
+  await select(page, '가', '나');
+  await page.keyboard.press('ControlOrMeta+c');
+  await caret(page, '다');
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect(page.locator('.editor-a img')).toHaveCount(2);
+  expect(await page.evaluate(() => window.pending.length)).toBe(1);
+  await finishUpload(page);
+  expect(await getHTML(page)).toBe(`<p>가${image}나다가${image}나</p>`);
+});
+
 test('pasting a preview with text shares the pending request even if the original is deleted', async ({ page }) => {
   await startUpload(page);
   const photos = page.locator('.editor-a img');
