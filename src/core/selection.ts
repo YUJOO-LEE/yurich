@@ -1,4 +1,5 @@
 import { parseHTMLDocument } from './html-parser';
+import { isAtomic } from './dom';
 import { historyFragment } from './sanitize';
 import type { Schema } from './schema';
 
@@ -10,9 +11,10 @@ export type SelectionPath = [anchor: Position, focus: Position];
 export const isBackward = (sel: Selection, range: Range): boolean =>
   !range.collapsed && sel.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset;
 
-export const getRange = (root: Node, sel = getSelection()): Range | null => {
+export const getRange = (root: Node, sel = getSelection(), editing?: boolean): Range | null => {
   if (sel?.rangeCount !== 1) return null;
   const range = sel.getRangeAt(0);
+  if (editing && (isAtomic(range.startContainer) || isAtomic(range.endContainer))) return null;
   return root.contains(range.commonAncestorContainer) ? range : null;
 };
 
@@ -48,14 +50,14 @@ export const textOffset = (root: Node) => {
   };
 };
 
-export const collapseAfter = (node: Node): void => {
-  getSelection()?.collapse(node.parentNode, childIndex(node) + 1);
+export const collapseAfter = (node: Node, offset = 1): void => {
+  getSelection()?.collapse(node.parentNode, childIndex(node) + offset);
 };
 
 export const collapseToEnd = (node: Node, beforeBreak = false): void => {
   let last = node;
   while (last.lastChild) {
-    if (last.nodeName === 'A') return collapseAfter(last);
+    if (last.nodeName === 'A' || isAtomic(last)) return collapseAfter(last);
     last = last.lastChild;
   }
 
@@ -63,7 +65,7 @@ export const collapseToEnd = (node: Node, beforeBreak = false): void => {
   if (last instanceof Text) sel?.collapse(last, last.length);
   else if (last === node && last.nodeName !== 'BR' && last.nodeName !== 'IMG') sel?.collapse(node, 0);
   // Empty blocks keep a placeholder break. Pasted breaks belong before the new caret.
-  else sel?.collapse(last.parentNode, childIndex(last) + (beforeBreak ? 0 : 1));
+  else collapseAfter(last, beforeBreak ? 0 : 1);
 };
 
 const toPosition = (root: Node, node: Node, offset: number): Position => {

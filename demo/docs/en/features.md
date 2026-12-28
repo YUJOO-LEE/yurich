@@ -36,7 +36,7 @@ Enable [`TextAlign`](/yurich/features/text-align/) and run `alignLeft`, `alignCe
 
 ## Editing and history
 
-[Undo and redo](/yurich/features/history/), [Paste and schema](/yurich/features/clipboard/), [IME composition](/yurich/features/ime/)
+[Undo and redo](/yurich/features/history/), [Paste and schema](/yurich/features/clipboard/), [IME composition](/yurich/features/ime/), [Autocomplete](/yurich/features/suggestion/)
 
 - The editor supports browser text input and pauses document normalization during IME composition.
 - Pasted HTML is filtered by the enabled schema. Plain-text paste stays text. Register `Image` to paste or drop image files.

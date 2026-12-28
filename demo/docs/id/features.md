@@ -36,7 +36,7 @@ Aktifkan [`TextAlign`](/yurich/features/text-align/), lalu jalankan `alignLeft`,
 
 ## Penyuntingan dan riwayat {#editing-and-history}
 
-[Urungkan dan ulangi](/yurich/features/history/), [Tempel dan skema](/yurich/features/clipboard/), [Komposisi IME](/yurich/features/ime/)
+[Urungkan dan ulangi](/yurich/features/history/), [Tempel dan skema](/yurich/features/clipboard/), [Komposisi IME](/yurich/features/ime/), [Pelengkapan otomatis](/yurich/features/suggestion/)
 
 - Editor menggunakan input browser dan menjeda normalisasi saat komposisi IME berlangsung.
 - HTML yang ditempel disaring berdasarkan skema aktif. Teks polos tetap berupa teks. Daftarkan `Image` untuk menempelkan atau menyeret berkas gambar ke editor.

@@ -63,7 +63,7 @@ function renderNode(node: Node, schema: Schema, nextMarker?: string): Inline {
     return `![${label}](${url})`;
   }
 
-  const mark = schema.marks.get(node.localName);
+  const mark = schema.atom?.(node) ?? schema.marks.get(node.localName);
   if (mark?.tag === 'code') return inlineCode(node.textContent ?? '');
   const marker = delimiter(mark?.tag, nextMarker);
   const content = renderChildren(node.childNodes, schema, marker ?? nextMarker);

@@ -23,8 +23,8 @@ export const bundleBudget = (): Plugin => ({
 
       const markdown = chunk.moduleIds.find(id => markdownModule.test(id));
       if (markdown) this.error(`${entry} includes ${markdown}. Keep Markdown in yurich/markdown.`);
-      if (chunk.moduleIds.some(id => /[/\\]src[/\\]image(?:\.ts$|[/\\])/.test(id))) {
-        this.error(`Keep the image extension out of ${entry}.`);
+      if (chunk.moduleIds.some(id => /[/\\]src[/\\](?:image|suggestion)(?:\.ts$|[/\\])/.test(id))) {
+        this.error(`Keep optional extensions out of ${entry}.`);
       }
 
       visited.add(fileName);

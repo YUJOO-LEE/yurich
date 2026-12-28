@@ -1,10 +1,11 @@
-// Retain comments for history offsets. The browser removes unsafe markup before Yurich applies its schema.
-const parserOptions = { sanitizer: { comments: true } };
-
-const context: typeof globalThis & { trustedTypes?: { defaultPolicy: object | null } } = globalThis;
+type Context = typeof globalThis & { trustedTypes?: { defaultPolicy: object | null } };
+type ParserOptions = { sanitizer: { comments: boolean } };
 
 export const parseHTMLDocument = (html: string): Document => {
-  const parser: typeof Document & { parseHTML?(html: string, options: typeof parserOptions): Document } = Document;
-  if (parser.parseHTML && !context.trustedTypes?.defaultPolicy) return parser.parseHTML(html, parserOptions);
+  const parser: typeof Document & { parseHTML?(html: string, options: ParserOptions): Document } = Document;
+  // Keep comments for history offsets while letting the browser strip unsafe markup.
+  if (parser.parseHTML && !(globalThis as Context).trustedTypes?.defaultPolicy) {
+    return parser.parseHTML(html, { sanitizer: { comments: true } });
+  }
   return new DOMParser().parseFromString(html, 'text/html');
 };

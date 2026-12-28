@@ -213,6 +213,22 @@ Utilisez la saisie native du navigateur et observez le HTML via `onChange`.
 | Aperçu | Placez l’aperçu hors de la zone d’édition. |
 | Modification | Un appel à `setHTML` à chaque changement remplacerait le document. |
 
+# Saisie automatique {#suggestion}
+
+Enregistrez les extensions de `yurich/suggestion` et placez une seule `SuggestionList` à côté de `EditorContent`.
+
+1. Tapez `@` et appuyez sur Entrée pour insérer `@{{copy:person}}`. Retour arrière efface toute la mention.
+2. Tapez `/` au début de la ligne vide et choisissez **{{copy:headingTwo}}**. Le texte saisi devient un titre.
+3. Après une espace, tapez `:` et sélectionnez 🎉 avec ↓ et Entrée ou en touchant la suggestion.
+
+| Situation | Comportement |
+| --- | --- |
+| ↑ ↓ · Esc · IME | Naviguez avec ↑ et ↓. Échap ferme la liste sans effacer la saisie. La recherche attend la fin de la composition IME. |
+| Nom | Dans un tableau, saisissez `@John` pour trouver et sélectionner `John Smith`. La première espace termine la recherche. |
+| Recherche à distance | Transmettez le `signal` de `items(query, signal)` à `fetch`. La recherche continue pendant un nouveau rendu. Modifier la requête ou fermer la liste annule la demande en cours. |
+| Liste sur mesure | Pour personnaliser la liste, remplacez `SuggestionList` par `useSuggestion(editor)`. Appliquez `listProps` à la liste et `getItemProps(i)` à chaque option. |
+| Après la sélection | Emplacement de l’identifiant de la première mention dans un document vide `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. Vérifiez les identifiants collés et les droits sur le serveur. |
+
 # Exporter le HTML et le JSON {#html-and-json}
 
 Utilisez `getHTML()` pour sauvegarder un document réutilisable et `getJSON()` pour obtenir des données structurées.

@@ -213,6 +213,22 @@
 | 预览 | 将预览放在编辑区之外。 |
 | 编辑时 | 每次变化后调用 `setHTML` 会替换整个文档。 |
 
+# 自动补全 {#suggestion}
+
+注册 `yurich/suggestion` 中需要的扩展，在 `EditorContent` 旁放置一个 `SuggestionList`。
+
+1. 输入 `@` 后按 Enter，编辑器会插入 `@{{copy:person}}`。按一次 Backspace 即可删除整个提及。
+2. 在空行开头输入 `/`，选择 **{{copy:headingTwo}}**，然后输入文字查看标题效果。
+3. 输入空格和 `:`，用 ↓ 和 Enter 选中 🎉，也可以直接点按。
+
+| 场景 | 行为 |
+| --- | --- |
+| ↑ ↓ · Esc · IME | 用 ↑ 和 ↓ 切换选项。Esc 关闭列表并保留输入。输入法确认文字后才会搜索。 |
+| 按姓名搜索 | 传入数组后，输入 `@John` 即可找到并选择 `John Smith`。输入第一个空格时搜索结束。 |
+| 服务端搜索 | 将 `items(query, signal)` 的 `signal` 传给 `fetch`。重新渲染时搜索会继续。更改搜索词或关闭列表时会取消请求。 |
+| 自定义列表 | 自定义列表时用 `useSuggestion(editor)` 替换 `SuggestionList`，将 `listProps` 展开到列表上，将 `getItemProps(i)` 展开到每个选项上。 |
+| 选中用户后 | 空文档中首个提及的 ID 位于 `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. 请在服务器上验证粘贴的 ID 和权限。 |
+
 # 导出 HTML 和 JSON {#html-and-json}
 
 通过 `getHTML()` 保存可重新打开的文档，用 `getJSON()` 读取结构化输出。

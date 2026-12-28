@@ -13,6 +13,8 @@ Executa o comando pelo nome. Um nome desconhecido gera um erro. O exemplo requer
 
 {{example:execute}}
 
+[Inserir menção no cursor](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Ana' })` → `@Ana`
+
 {{member:clear-formatting}}
 
 Remove a formatação em linha e os links da seleção, mantendo o texto e os blocos. Um comando registrado com o mesmo nome tem prioridade.

@@ -13,6 +13,8 @@ Menjalankan perintah berdasarkan nama. Nama yang tidak dikenal memicu galat. Con
 
 {{example:execute}}
 
+[Sisipkan sebutan di kursor](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Ayu' })` → `@Ayu`
+
 {{member:clear-formatting}}
 
 Menghapus format sebaris dan tautan pada pilihan tanpa mengubah teks dan struktur blok. Perintah terdaftar dengan nama yang sama diutamakan.

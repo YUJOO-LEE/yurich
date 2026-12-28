@@ -92,6 +92,8 @@ function MyEditor() {
 | `Code` | `toggleCode` | — |
 | `Link` | `setLink`, `removeLink` | — |
 | [`Image`](#inline-images) from `yurich/image` | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | — |
+| [`Mention`](#autocomplete-and-mentions) from `yurich/suggestion` | `insertMention` | `@` with a list |
+| [`SlashCommands`, `Suggestion`](#autocomplete-and-mentions) from `yurich/suggestion` | Run registered commands or an app callback | `/` or a custom trigger |
 | `Heading` | `setHeading`, `removeHeading` | — |
 | `OrderedList` | `toggleOrderedList` | — |
 | `UnorderedList` | `toggleUnorderedList` | — |
@@ -145,6 +147,82 @@ editor.execute('setLink', { href: 'https://example.com' });
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
 - List commands apply to the selected items only. Turning one item of a list off, or into another list type, splits the list around it.
 - A heading, blockquote or code block applied inside a list takes the item out of the list.
+
+### Autocomplete and mentions
+
+Register `Mention.configure({ items })` from `yurich/suggestion` and render one `SuggestionList` next to the editor. Type `@` and press Enter to insert `@June`.
+
+```tsx
+import { EditorContent, EditorProvider, Heading, useEditor } from 'yurich';
+import { Mention, SlashCommands, Suggestion, SuggestionList } from 'yurich/suggestion';
+
+const extensions = [
+  Mention.configure({ items: [{ id: '42', label: 'June' }, { id: '7', label: 'John Smith' }] }),
+  Heading,
+  SlashCommands({ items: [{ label: 'Heading 2', command: 'setHeading', value: 2 }] }),
+  Suggestion({
+    trigger: ':',
+    items: [{ label: 'Wave', emoji: '👋' }],
+    onSelect: (editor, item) => editor.insertText(item.emoji),
+  }),
+];
+
+export function MessageEditor() {
+  const editor = useEditor({ extensions });
+  return (
+    <EditorProvider editor={editor}>
+      <EditorContent ariaLabel="Message" />
+      <SuggestionList editor={editor} ariaLabel="Suggestions" />
+    </EditorProvider>
+  );
+}
+```
+
+1. Press Backspace directly after `@June`. The name and `@` disappear together and the list stays closed. Undo restores the mention and its ID.
+2. On an empty line, type `/he` and choose **Heading 2**. The query disappears and the block becomes a heading.
+3. Type `:wa` at the start of a word. Choose **Wave** to insert 👋. Use ↑ and ↓ to move, Enter to accept or Escape to keep what you typed. You can also click or tap an option.
+
+| Situation | Behavior |
+| --- | --- |
+| Local search | Pass an array of labels and IDs. Matching ignores case. Type `@John` and choose **John Smith** to insert `@John Smith`. Typing a space ends the search. IDs must be nonblank strings or finite numbers. |
+| Remote search | Pass `items: (query, signal) => searchPeople(query, signal)` to `Mention.configure` or `Suggestion`. Return an array or a promise of one. Forward `signal` to `fetch` to cancel the request when the query changes or the menu closes. |
+| React updates | Inline functions work without `useCallback`. A re-render keeps the current request and results. The next query uses the latest function. To reset search while preserving the draft, keep `useEditor` in the parent and change the React `key` only on `SuggestionList` or your custom menu. |
+| Triggers | Start a word with the trigger. Email addresses, links, code and unfinished IME composition do not open suggestions. The longest matching trigger wins. Slash commands only open at line start and hide unavailable commands. |
+| Manual insertion | Register `Mention` alone and call `editor.execute('insertMention', { id: '42', label: 'June' })`. No menu or search service is required. |
+| Disable search | Keep `Mention` registered to preserve existing IDs without offering suggestions. Removing the extension makes names editable and removes their IDs without adding an undo step. If IME composition is in progress, this waits until it ends. |
+| Storage | Save HTML to retain the ID. A first mention in an empty document has `getJSON().content[0].content[0].text` equal to `'@June'` and `marks[0].attrs['data-mention-id']` equal to `'42'` on that text node. IDs are strings in HTML and JSON. Markdown and plain text preserve the visible name only. |
+| Length | `getCharacterCount()` and `maxLength` count the visible label including `@`. A choice that exceeds the limit leaves the query in place. If a paste cuts through a name, the visible prefix becomes plain text. |
+
+A custom `span` mark can coexist with `Mention` in either registration order. A span with a nonblank `data-mention-id` and a single text node containing `@` followed by a name takes precedence over custom formatting.
+
+Treat mention IDs and labels from pasted or loaded content as untrusted. Check the ID, authorization and displayed name on the server before notifying anyone. The extension itself sends no notifications.
+
+#### Custom suggestion list
+
+Style the buttons with `[role="option"][aria-selected="true"]`. For custom markup, replace `SuggestionList` with a component that calls `useSuggestion(editor)` once per editor. The hook returns `null` when closed.
+
+```tsx
+import type { EditorInstance } from 'yurich';
+import { useSuggestion } from 'yurich/suggestion';
+
+function PeopleList({ editor }: { editor: EditorInstance }) {
+  const menu = useSuggestion(editor);
+  if (!menu) return null;
+  if (menu.loading) return <p role="status">Searching…</p>;
+  if (menu.error) return <p role="status">Search failed</p>;
+  return (
+    <div {...menu.listProps} aria-label="Suggestions">
+      {menu.items.map((item, index) => (
+        <button key={index} type="button" {...menu.getItemProps(index)}>
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+`trigger`, `query` and `activeIndex` describe the current search. `select(index)` accepts a result and `close()` dismisses the list. Use `editor.getSelectionRect()` for a floating menu. Keep the list outside the editable element.
 
 ### Inline images
 
@@ -457,7 +535,7 @@ editor.getJSON();
 
 **Node types:** `paragraph`, `heading` (`attrs.level`), `blockquote`, `codeBlock`, `orderedList`, `unorderedList`, `listItem`, `text`, and `image` with the [image extension](#inline-images). A block with a text alignment carries `attrs.textAlign`.
 
-**Mark types:** `bold`, `italic`, `underline`, `strikethrough`, `code`, `link` (`attrs.href`, plus `attrs.target` and `attrs.rel` when the link opens in a new tab), and the types of custom marks.
+**Mark types:** `bold`, `italic`, `underline`, `strikethrough`, `code`, `link` (`attrs.href`, plus `attrs.target` and `attrs.rel` when the link opens in a new tab), [`mention`](#autocomplete-and-mentions) (`attrs['data-mention-id']`), and the types of custom marks.
 
 A line break inside a block is a text node `"\n"`.
 
@@ -499,21 +577,21 @@ const Callout = block({ name: 'callout', tag: 'aside' });
 
 The command is `toggle` + the capitalized name. A tag declared this way is part of the editor's schema: it survives paste, `initialValue`, undo and `getHTML()`, and appears in `getJSON()`.
 
-For anything else, write the extension object:
+For [user mentions](#autocomplete-and-mentions), use `Mention` from `yurich/suggestion`. The custom extension below demonstrates an editable citation with its own ID rules.
 
 ```ts
 import type { Extension } from 'yurich';
 
-const Mention: Extension = {
-  name: 'mention',
+const Citation: Extension = {
+  name: 'citation',
   marks: [{
     tag: 'cite',
-    type: 'mention',
+    type: 'citation',
     attrs: { 'data-id': value => (value && /^\d+$/.test(value) ? value : null) },
   }],
   commands: {
-    setMention: (editor, value) => editor.setMark('cite', { 'data-id': String(value) }),
-    removeMention: editor => editor.removeMark('cite'),
+    setCitation: (editor, value) => editor.setMark('cite', { 'data-id': String(value) }),
+    removeCitation: editor => editor.removeMark('cite'),
   },
   isActive: editor => editor.isMarkActive('cite'),
 };
@@ -613,7 +691,7 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 
 The first test run needs the browsers: `pnpm exec playwright install`.
 
-The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the image extension, Markdown adapter and lexer stay outside the core bundle.
+The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the image and suggestion extensions, Markdown adapter and lexer stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.

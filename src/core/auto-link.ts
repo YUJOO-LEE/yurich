@@ -1,3 +1,4 @@
+import { isAtomic } from './dom';
 import { enclosingFormat } from './blocks';
 import { isAllowedURL } from './html-policy';
 import { isolatePiece, wrapMark } from './marks';
@@ -7,15 +8,17 @@ import type { MarkSpec } from './types';
 const excluded = ['a', 'code', 'pre'];
 const urls = /(?:^|[\s\0([{（])((?:https?:\/\/|mailto:)[^\s\0<>"']+)/gi;
 const atCaret = new RegExp(urls.source + '$', 'i');
-const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{', '）': '（' };
 
 export const address = (token: string): string => {
+  const openers = '([{（';
+  const closers = ')]}）';
   let end = token.length;
   const excess: Record<string, number> = {};
   while (end) {
     const last = token[end - 1];
-    if (pairs[last]) {
-      excess[last] ??= token.split(last).length - token.split(pairs[last]).length;
+    const index = closers.indexOf(last);
+    if (index >= 0) {
+      excess[last] ??= token.split(last).length - token.split(openers[index]).length;
       if (excess[last]-- <= 0) break;
     } else if (!/[.,!?;:，。！？、；：…]/.test(last)) break;
     end--;
@@ -68,7 +71,8 @@ export const linkFragment = (text: string, runs: [ChildNode, number][], end: num
     while (runs[index][1] > start) index--;
     const [node, offset] = runs[index];
     // A URL split across inline marks must never link just its first part.
-    if (!(node instanceof Text) || stop > offset + node.length || enclosingFormat(node, document, excluded)) continue;
+    if (!(node instanceof Text) || stop > offset + node.length ||
+        isAtomic(node) || enclosingFormat(node, document, excluded)) continue;
     const href = address(match[1]);
     if (href) wrap(node, start - offset, href, spec);
   }

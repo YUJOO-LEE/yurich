@@ -1,6 +1,6 @@
-import { isList, readChildren, renameElement, unwrap, wrapLooseContent } from './dom';
+import { isList, readChildren, tagName, renameElement, unwrap, wrapLooseContent } from './dom';
 import { parseHTMLDocument } from './html-parser';
-import { sanitizeStyle, validatedMarkAttributes, isDroppedTag } from './html-policy';
+import { readBlockStyles, validatedMarkAttributes, isDroppedTag } from './html-policy';
 import { isBlock, type Schema } from './schema';
 import type { MarkSpec } from './types';
 
@@ -19,7 +19,8 @@ export const sanitizedElement = (
   if (mark) {
     for (const [name, value] of validatedMarkAttributes(source, mark)) el.setAttribute(name, value);
   } else {
-    const style = sanitizeStyle(source.getAttribute('style'), schema.blockStyles);
+    const style = readBlockStyles(source.getAttribute('style'), schema.blockStyles)
+      .map(pair => pair.join(': ')).join('; ');
     if (style) el.setAttribute('style', style);
   }
   return el;
@@ -44,7 +45,7 @@ const cleanChildren = (
       continue;
     }
     if (!(node instanceof Element)) continue;
-    const tag = node instanceof HTMLFormElement ? 'form' : node.localName;
+    const tag = tagName(node);
     if (isDroppedTag(tag)) continue;
     if (tag === 'br') {
       parent.appendChild(doc.createElement('br'));
@@ -55,7 +56,7 @@ const cleanChildren = (
       schema.image?.read(node, parent, schema, context);
       continue;
     }
-    const mark = schema.marks.get(tag);
+    const mark = schema.atom?.(node) ?? schema.marks.get(tag);
     const spec = mark ?? schema.blocks.get(tag);
     const name = spec?.tag ?? 'p';
     // Unknown block containers keep a paragraph only around inline content.

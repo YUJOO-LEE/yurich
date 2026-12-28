@@ -13,6 +13,8 @@
 
 {{example:execute}}
 
+[कर्सर पर मेंशन जोड़ें](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'नेहा' })` → `@नेहा`
+
 {{member:clear-formatting}}
 
 चुने हुए टेक्स्ट से लिंक और इनलाइन फ़ॉर्मैट हटाता है। टेक्स्ट और ब्लॉक बने रहते हैं। इसी नाम से रजिस्टर की गई कमांड को प्राथमिकता मिलती है।

@@ -4,13 +4,12 @@ export const commandName = (name: string, prefix = 'toggle'): string =>
   `${prefix}${name[0].toUpperCase()}${name.slice(1)}`;
 
 /** An inline format toggled over a selection or for typing at a caret. */
-export const mark = (options: {
+export const mark = ({ name, tag, aliases, shortcut }: {
   name: string;
   tag: string;
   aliases?: string[];
   shortcut?: string;
 }): Extension => {
-  const { name, tag, aliases, shortcut } = options;
   const command = commandName(name);
   return {
     name,
@@ -22,8 +21,7 @@ export const mark = (options: {
 };
 
 /** A block type toggled against the paragraph, e.g. `block({ name: 'blockquote', tag: 'blockquote' })` */
-export const block = (options: { name: string; tag: string; shortcut?: string }): Extension => {
-  const { name, tag, shortcut } = options;
+export const block = ({ name, tag, shortcut }: { name: string; tag: string; shortcut?: string }): Extension => {
   const command = commandName(name);
   return {
     name,

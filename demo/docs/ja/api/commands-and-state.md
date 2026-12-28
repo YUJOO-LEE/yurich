@@ -13,6 +13,8 @@
 
 {{example:execute}}
 
+[カーソル位置にメンションを挿入](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'ユウ' })` → `@ユウ`
+
 {{member:clear-formatting}}
 
 選択したテキストとブロック構造を保ち、リンクなどのインライン書式を解除します。同名の登録済みコマンドが優先されます。

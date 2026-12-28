@@ -36,7 +36,7 @@
 
 ## एडिटिंग और हिस्ट्री {#editing-and-history}
 
-[Undo और Redo](/yurich/features/history/), [पेस्ट और स्कीमा](/yurich/features/clipboard/), [IME से कंपोज़िशन](/yurich/features/ime/)
+[Undo और Redo](/yurich/features/history/), [पेस्ट और स्कीमा](/yurich/features/clipboard/), [IME से कंपोज़िशन](/yurich/features/ime/), [ऑटोकम्प्लीट](/yurich/features/suggestion/)
 
 - एडिटर ब्राउज़र के टेक्स्ट इनपुट का इस्तेमाल करता है। IME से अक्षर बनते समय दस्तावेज़ का नॉर्मलाइज़ेशन रुकता है।
 - पेस्ट किया हुआ HTML सक्रिय स्कीमा से फ़िल्टर होता है। सादा टेक्स्ट वैसा ही रहता है। सिर्फ़ `Image` रजिस्टर करके आप इमेज फ़ाइलें पेस्ट या ड्रॉप कर सकते हैं।

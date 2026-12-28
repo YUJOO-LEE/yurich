@@ -1,7 +1,7 @@
 import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
 import { createSchema, endsBlock, isBlock } from './schema';
-import { readChildren } from './dom';
+import { readChildren, tagName } from './dom';
 import { readBlockStyles, validatedMarkAttributes, isDroppedTag } from './html-policy';
 import { sanitizeNodes } from './sanitize';
 
@@ -42,48 +42,42 @@ const appendNodes = (
   nodes: Iterable<Node>, output: NodeJSON[], marks: MarkJSON[], schema: Schema, atRoot = false,
 ): void => {
   for (const node of nodes) {
-    if (node instanceof Text || node instanceof HTMLBRElement) {
+    if (node instanceof Text || node.nodeName === 'BR') {
       const text = node.nodeValue ?? '\n';
       if (atRoot ? text.trim() : text) {
-        const inline: NodeJSON = { type: 'text', text };
-        if (marks.length) inline.marks = marks;
-        output.push(inline);
+        output.push(marks.length ? { type: 'text', text, marks } : { type: 'text', text });
       }
       continue;
     }
     if (!(node instanceof Element)) continue;
-    const tag = node instanceof HTMLFormElement ? 'form' : node.localName;
+    const tag = tagName(node);
     if (isDroppedTag(tag)) continue;
     if (tag === 'img') {
       schema.image?.json(node, output, marks);
       continue;
     }
-    const markSpec = schema.marks.get(tag);
-    if (markSpec) {
-      const mark: MarkJSON = { type: markSpec.type };
-      const attrs = validatedMarkAttributes(node, markSpec);
-      if (attrs.length) mark.attrs = Object.fromEntries(attrs);
-      appendNodes(node.childNodes, output, [...marks, mark], schema);
-      continue;
-    }
-
-    const blockSpec = schema.blocks.get(tag);
-    if (!blockSpec) {
+    const mark = schema.atom?.(node) ?? schema.marks.get(tag);
+    const spec = mark ?? schema.blocks.get(tag);
+    if (!spec) {
       appendNodes(readChildren(node), output, marks, schema);
       continue;
     }
-
-    const block: NodeJSON = { type: blockSpec.type };
-    const attrs: Record<string, unknown> = { ...blockSpec.attrs };
+    const entry: NodeJSON = { type: spec.type };
+    if (mark) {
+      const attrs = validatedMarkAttributes(node, mark);
+      if (attrs.length) entry.attrs = Object.fromEntries(attrs);
+      appendNodes(node.childNodes, output, [...marks, entry], schema);
+      continue;
+    }
+    const attrs: Record<string, unknown> = { ...spec.attrs };
     for (const [property, value] of readBlockStyles(node.getAttribute('style'), schema.blockStyles)) {
       if (value) attrs[camelCase(property)] = value;
     }
-    if (Object.keys(attrs).length) block.attrs = attrs;
-
+    if (Object.keys(attrs).length) entry.attrs = attrs;
     const content: NodeJSON[] = [];
     appendNodes(node.childNodes, content, marks, schema);
-    if (content.length) block.content = content;
-    output.push(block);
+    if (content.length) entry.content = content;
+    output.push(entry);
   }
 };
 

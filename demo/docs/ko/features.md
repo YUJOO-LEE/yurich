@@ -36,7 +36,7 @@
 
 ## 편집과 실행 이력 {#editing-and-history}
 
-[실행 취소와 다시 실행](/yurich/features/history/), [붙여넣기와 스키마](/yurich/features/clipboard/), [입력기 조합](/yurich/features/ime/)
+[실행 취소와 다시 실행](/yurich/features/history/), [붙여넣기와 스키마](/yurich/features/clipboard/), [입력기 조합](/yurich/features/ime/), [자동완성](/yurich/features/suggestion/)
 
 - 입력기는 브라우저 입력을 사용하며, IME 조합 중에는 문서 정규화를 잠시 멈춥니다.
 - 붙여넣은 HTML은 활성 스키마를 기준으로 필터링합니다. 일반 텍스트는 텍스트 그대로 붙여넣습니다. `Image`만 등록하면 이미지 파일을 붙여넣거나 끌어 놓을 수 있습니다.

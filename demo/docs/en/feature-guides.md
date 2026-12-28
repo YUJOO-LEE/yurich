@@ -215,6 +215,22 @@ Use `onChange` to update a separate HTML preview when typing Korean, Japanese, o
 | `initialValue` | Keep `initialValue` for the first load. |
 | Editing | Pass `onChange` the state setter for the separate preview and reserve `setHTML()` for explicit actions like [restoring a saved draft](/yurich/#restore-a-draft). |
 
+# Autocomplete {#suggestion}
+
+Register the triggers you want from `yurich/suggestion` and render one `SuggestionList` next to `EditorContent`.
+
+1. Type `@` and press Enter to insert `@{{copy:person}}`. Backspace removes the whole mention.
+2. At the start of the empty line, type `/` and choose **{{copy:headingTwo}}**. Type a title to see the heading.
+3. After a space, type `:` and choose 🎉 with ↓ and Enter or by tapping it.
+
+| Situation | Behavior |
+| --- | --- |
+| ↑ ↓ · Esc · IME | Use ↑ and ↓ to move. Escape closes the list and leaves the query intact. Search waits for IME input to finish. |
+| Name search | With an array, type `@John` to find and select `John Smith`. The first space ends the search. |
+| Remote search | Pass the `signal` from `items(query, signal)` to `fetch`. Re-rendering keeps the search active. Changing the query or closing the menu cancels the request. |
+| Custom UI | Use `useSuggestion(editor)` instead of `SuggestionList` for a custom list. Spread `listProps` on the list and `getItemProps(i)` on each option. |
+| After choosing a person | The first mention in an empty editor stores its ID in `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. Validate pasted IDs and permissions on the server. |
+
 # HTML and JSON export {#html-and-json}
 
 Use `getHTML()` when your app needs to save and reopen a document. Use `getJSON()` for a structured representation such as a content preview or indexing.

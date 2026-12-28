@@ -36,7 +36,7 @@ Activez [`TextAlign`](/yurich/features/text-align/) puis utilisez `alignLeft`, `
 
 ## Édition et historique {#editing-and-history}
 
-[Annuler et rétablir](/yurich/features/history/), [Collage et schéma](/yurich/features/clipboard/), [Composition avec un IME](/yurich/features/ime/)
+[Annuler et rétablir](/yurich/features/history/), [Collage et schéma](/yurich/features/clipboard/), [Composition avec un IME](/yurich/features/ime/), [Saisie automatique](/yurich/features/suggestion/)
 
 - L’éditeur utilise la saisie du navigateur et suspend la normalisation pendant la composition IME.
 - Le HTML collé suit le filtre du schéma actif. Le texte brut reste du texte. Enregistrez `Image` pour coller ou déposer des fichiers image.

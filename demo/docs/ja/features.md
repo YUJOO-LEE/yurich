@@ -36,7 +36,7 @@
 
 ## 編集と履歴 {#editing-and-history}
 
-[取り消しとやり直し](/yurich/features/history/), [貼り付けと書式](/yurich/features/clipboard/), [IME の変換入力](/yurich/features/ime/)
+[取り消しとやり直し](/yurich/features/history/), [貼り付けと書式](/yurich/features/clipboard/), [IME の変換入力](/yurich/features/ime/), [入力補完](/yurich/features/suggestion/)
 
 - ブラウザーの文字入力を使い、IME の変換中は文書の正規化を止めます。
 - 貼り付けた HTML は有効なスキーマで絞り込み、プレーンテキストは文字列のまま扱います。`Image` を登録するだけで、画像ファイルの貼り付けとドロップができます。

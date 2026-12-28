@@ -51,7 +51,7 @@ export const bindEditorEvents = (
   });
 
   const startInput = () => {
-    const range = getRange(root);
+    const range = getRange(root, undefined, true);
     typing.sync(range);
     typing.rejected = false;
     return range;

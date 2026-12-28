@@ -49,6 +49,10 @@ export type ImageSpec = {
 export type Extension = {
   name: string;
   marks?: MarkSpec[];
+  /** @internal Non-editable inline content recognized before ordinary formatting. */
+  atom?: (element: Element) => MarkSpec | undefined;
+  /** @internal Attach optional editing behavior on mount or extension changes. */
+  bind?: (editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean }) => void;
   /** @internal Image integration supplied by yurich/image. */
   image?: ImageSpec;
   blocks?: BlockSpec[];

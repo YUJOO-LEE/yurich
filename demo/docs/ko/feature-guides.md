@@ -230,6 +230,22 @@
 | 입력 확정 후 | `onChange`로 별도 미리보기를 갱신하세요. 입력마다 `setHTML()`을 호출하면 문서가 교체돼 커서가 움직일 수 있습니다. |
 | 문서 교체 | [저장한 초안을 불러올 때](/yurich/#restore-a-draft) `setHTML()`을 호출하세요. |
 
+# 자동완성 {#suggestion}
+
+`yurich/suggestion`에서 필요한 확장을 등록하고 `EditorContent` 옆에 `SuggestionList`를 하나 두세요.
+
+1. `@`를 입력하고 Enter를 누르면 `@{{copy:person}}`가 들어갑니다. 바로 뒤에서 Backspace를 누르면 `@`까지 한 번에 지워집니다.
+2. 빈 줄 맨 앞에서 `/`를 입력하고 **{{copy:headingTwo}}**를 선택하세요. 글을 쓰면 제목 크기로 표시됩니다.
+3. 한 칸 띄우고 `:`를 입력하세요. ↓와 Enter로 🎉를 선택하거나 목록에서 직접 누르면 글 사이에 들어갑니다.
+
+| 상황 | 동작 |
+| --- | --- |
+| ↑ ↓ · Esc · IME | ↑와 ↓로 이동합니다. Esc를 누르면 입력한 글은 남고 목록만 닫힙니다. 한글은 조합이 끝나면 검색합니다. |
+| 이름 검색 | 배열에서 `@John`으로 `John Smith`를 찾아 선택할 수 있습니다. 첫 공백을 입력하면 검색이 끝납니다. |
+| 서버 검색 | `items(query, signal)`에서 `signal`을 `fetch`에 넘기세요. 화면이 다시 그려져도 검색은 이어집니다. 검색어가 바뀌거나 목록을 닫으면 이전 요청을 취소합니다. |
+| 직접 만든 목록 | 목록을 직접 그릴 때는 `SuggestionList` 대신 `useSuggestion(editor)`를 씁니다. 목록에 `listProps`를, 각 항목에 `getItemProps(i)`를 펼쳐 넣으세요. |
+| 사람을 선택한 뒤 | 빈 문서 첫 멘션의 ID 저장 위치 `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. 붙여넣은 ID와 멘션 권한은 서버에서 확인하세요. |
+
 # HTML과 JSON 내보내기 {#html-and-json}
 
 문서를 다시 열어야 한다면 `getHTML()`로 저장하세요. 구조화된 미리보기나 검색 색인처럼 문서 구조가 필요하면 `getJSON()`을 함께 사용하세요.

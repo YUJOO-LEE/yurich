@@ -263,7 +263,21 @@ const replacementSamples = {
   fr: ['La réunion a lieu ', 'vendredi', 'lundi', '.'],
 } satisfies Record<Locale, [string, string, string, string]>;
 
+const suggestionLabels = {
+  'en': ['Suggestions', 'June'],
+  'ko': ['자동완성 후보', '유주'],
+  'hi': ['सुझाव', 'नेहा'],
+  'zh-cn': ['候选项', '小雨'],
+  'pt-br': ['Sugestões', 'Ana'],
+  'ja': ['入力候補', 'ユウ'],
+  'id': ['Saran', 'Ayu'],
+  'de': ['Vorschläge', 'Lea'],
+  'ru': ['Подсказки', 'Анна'],
+  'fr': ['Suggestions', 'Léa'],
+} satisfies Record<Locale, [string, string]>;
+
 function exampleValues(locale: Locale) {
+  const [suggestions, person] = suggestionLabels[locale];
   const copy = exampleCopy(locale);
   const [before, selection, after] = articleSamples[locale];
   const [prefix, selectedText, replacement, suffix] = replacementSamples[locale];
@@ -281,6 +295,7 @@ function exampleValues(locale: Locale) {
     articleResult: `<p>${before}<strong>${selection}</strong>${after}</p>`,
     draftLabels: JSON.stringify(draftLabels[locale], null, 2),
     articleLabels: JSON.stringify(articleLabels[locale], null, 2),
+    suggestions, person,
     resizeImage: '48 px',
     headingTwo,
     codeLine,

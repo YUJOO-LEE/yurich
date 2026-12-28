@@ -213,6 +213,22 @@ Use a entrada nativa do navegador e observe o HTML com `onChange`.
 | Prévia | Mantenha a prévia separada. |
 | Durante a edição | Chamar `setHTML` em cada alteração substituiria o documento inteiro. |
 
+# Autocompletar {#suggestion}
+
+Registre as extensões de `yurich/suggestion` e coloque uma `SuggestionList` ao lado de `EditorContent`.
+
+1. Digite `@` e pressione Enter para inserir `@{{copy:person}}`. Backspace apaga a menção inteira.
+2. No início da linha vazia, digite `/` e escolha **{{copy:headingTwo}}**. Escreva o título para ver o resultado.
+3. Depois de um espaço, digite `:` e selecione 🎉 com ↓ e Enter ou com um toque.
+
+| Situação | Comportamento |
+| --- | --- |
+| ↑ ↓ · Esc · IME | Use ↑ e ↓ para navegar. Esc fecha a lista e mantém a consulta. A busca espera o fim da composição do IME. |
+| Busca por nome | Com um array, digite `@John` para encontrar e selecionar `John Smith`. O primeiro espaço encerra a busca. |
+| Busca no servidor | Passe o `signal` de `items(query, signal)` para `fetch`. A busca continua quando o componente é renderizado novamente. Alterar o termo ou fechar a lista cancela a solicitação. |
+| Lista personalizada | Para personalizar a lista, use `useSuggestion(editor)` no lugar de `SuggestionList`. Aplique `listProps` à lista e `getItemProps(i)` a cada opção. |
+| Ao escolher uma pessoa | O ID da primeira menção em um documento vazio fica em `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. Valide os IDs colados e as permissões no servidor. |
+
 # Exportação HTML e JSON {#html-and-json}
 
 Use `getHTML()` para gravar um documento reabrível e `getJSON()` para obter dados estruturados.

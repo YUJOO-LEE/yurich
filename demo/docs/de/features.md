@@ -36,7 +36,7 @@ Aktiviere [`TextAlign`](/yurich/features/text-align/) und verwende `alignLeft`, 
 
 ## Bearbeitung und Verlauf {#editing-and-history}
 
-[Rückgängig und Wiederholen](/yurich/features/history/), [Einfügen und Schema](/yurich/features/clipboard/), [IME-Eingabe](/yurich/features/ime/)
+[Rückgängig und Wiederholen](/yurich/features/history/), [Einfügen und Schema](/yurich/features/clipboard/), [IME-Eingabe](/yurich/features/ime/), [Autovervollständigung](/yurich/features/suggestion/)
 
 - Der Editor verwendet die Texteingabe des Browsers und pausiert die Normalisierung während der IME-Eingabe.
 - Eingefügtes HTML wird nach dem aktiven Schema gefiltert. Einfacher Text bleibt Text. Mit `Image` kannst du Bilddateien aus der Zwischenablage einfügen oder in den Editor ziehen.

@@ -213,6 +213,22 @@
 | プレビュー | プレビューと編集エリアを分離します。 |
 | 編集時 | 毎回 `onChange` から `setHTML` を呼ぶと文書が置き換わります。 |
 
+# 入力補完 {#suggestion}
+
+`yurich/suggestion` の拡張を登録し、`EditorContent` の隣に `SuggestionList` を 1 つ置きます。
+
+1. `@` を入力して Enter を押すと `@{{copy:person}}` が入ります。直後に Backspace を押すとメンション全体が消えます。
+2. 空行の先頭で `/` を入力し、**{{copy:headingTwo}}** を選びます。続けて文字を入力すると見出しになります。
+3. スペースの後に `:` を入力し、↓ と Enter またはタップで 🎉 を選びます。
+
+| 場面 | 動作 |
+| --- | --- |
+| ↑ ↓ · Esc · IME | ↑ と ↓ で移動します。Esc で入力を残したまま一覧を閉じます。IME で文字を確定すると検索します。 |
+| 名前で検索 | 配列を渡すと、`@John` と入力して `John Smith` を選べます。最初の空白で検索が終了します。 |
+| サーバー検索 | `items(query, signal)` の `signal` を `fetch` に渡します。再レンダリング後も検索は続きます。検索語を変えるか一覧を閉じると、リクエストがキャンセルされます。 |
+| 独自の一覧 | 独自の一覧には `SuggestionList` の代わりに `useSuggestion(editor)` を使います。一覧に `listProps` を、各項目に `getItemProps(i)` を展開します。 |
+| ユーザー選択後 | 空の文書に挿入した最初のメンションの ID の保存先 `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. 貼り付けた ID と権限はサーバーで確認してください。 |
+
 # HTML と JSON の出力 {#html-and-json}
 
 再編集用の文書は `getHTML()` で保存し、構造化データは `getJSON()` で取得します。

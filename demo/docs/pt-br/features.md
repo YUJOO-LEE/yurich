@@ -36,7 +36,7 @@ Ative [`TextAlign`](/yurich/features/text-align/) e execute `alignLeft`, `alignC
 
 ## Edição e histórico {#editing-and-history}
 
-[Desfazer e refazer](/yurich/features/history/), [Colagem e esquema](/yurich/features/clipboard/), [Composição por IME](/yurich/features/ime/)
+[Desfazer e refazer](/yurich/features/history/), [Colagem e esquema](/yurich/features/clipboard/), [Composição por IME](/yurich/features/ime/), [Autocompletar](/yurich/features/suggestion/)
 
 - O editor usa a entrada de texto do navegador e pausa a normalização durante a composição por IME.
 - O HTML colado passa pelo esquema ativo. Texto simples continua sendo texto. Registre `Image` para colar ou arrastar arquivos de imagem para o editor.

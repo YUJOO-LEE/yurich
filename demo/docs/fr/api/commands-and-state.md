@@ -13,6 +13,8 @@ Exécute une commande par son nom. Un nom inconnu déclenche une erreur. L’exe
 
 {{example:execute}}
 
+[Insérer une mention au curseur](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Léa' })` → `@Léa`
+
 {{member:clear-formatting}}
 
 Supprime la mise en forme en ligne et les liens de la sélection. Le texte et les blocs sont conservés. Une commande enregistrée sous ce nom est prioritaire.

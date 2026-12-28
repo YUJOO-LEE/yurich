@@ -54,6 +54,7 @@ export const exampleFallbacks = {
   history: '<p>{{copy:historySample}}</p>',
   clipboard: '<p><strong>{{copy:bold}}</strong> · {{copy:italic}} · <a href="https://example.com/">{{copy:link}}</a></p>',
   ime: '<p lang="{{copy:imeLanguage}}">{{copy:imeSample}}</p><pre>&lt;p&gt;{{copy:imeSample}}&lt;/p&gt;</pre>',
+  suggestion: '<p>@{{copy:person}}</p>',
   'html-and-json': '{{copy:exportResult}}',
   'react-state': '<p>{{copy:stateSample}}</p><p class="example-note">{{copy:length}} {{copy:stateLength}}</p>',
   'quick-start': '<p>{{copy:intro}}</p>',

@@ -1,7 +1,7 @@
 import type { MarkSpec } from './types';
 import { canonicalSpec, type ResolvedMark, type Schema } from './schema';
 import { getOutputDocument } from './sanitize';
-import { isList, unwrap } from './dom';
+import { isAtomic, isList, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
 import { collapseToEnd, isBackward, keepTextSelection } from './selection';
 import { enclosingFormat } from './blocks';
@@ -18,7 +18,7 @@ const selectedTextNodes = (root: HTMLElement, range: Range, split = false): Text
   const nodes: Text[] = [];
 
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    if (!range.intersectsNode(node)) continue;
+    if (!range.intersectsNode(node) || isAtomic(node)) continue;
     // Text directly under the root or a list is whitespace between blocks, not content
     if (node.parentNode === root || isList(node.parentNode)) continue;
 
@@ -34,11 +34,8 @@ const selectedTextNodes = (root: HTMLElement, range: Range, split = false): Text
 
 const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
   // Rules may inspect other pending attributes, so give them an element in an inert document.
-  const candidate = getOutputDocument().createElement(spec.tag);
+  const candidate = getOutputDocument().importNode(el);
   candidate.textContent = text;
-  for (const { name, value } of el.attributes) {
-    if (isAllowedAttributeName(name)) candidate.setAttribute(name, value);
-  }
   for (const [name, value] of Object.entries(attrs)) {
     if (isAllowedAttributeName(name.toLowerCase())) candidate.setAttribute(name, value);
   }
@@ -97,7 +94,7 @@ export const applyMark = (
     }
     const existing = enclosingFormat(target, root, spec.tags);
     if (!existing) wrapMark(target, spec, attrs);
-    else if (attrs) setAttributes(existing, spec, attrs, existing.textContent ?? '');
+    else if (attrs) setAttributes(existing, spec, attrs, existing.textContent);
   }
   const last = targets[targets.length - 1];
   range.setStart(targets[0], 0);
@@ -106,17 +103,16 @@ export const applyMark = (
 
 const liftOut = (mark: HTMLElement, target: Text): void => {
   // Including the outer edge of the mark lets extractContents clone the full nesting.
+  const range = new Range();
   if (mark.firstChild !== target) {
-    const before = new Range();
-    before.setStartBefore(mark);
-    before.setEndBefore(target);
-    mark.before(before.extractContents());
+    range.setStartBefore(mark);
+    range.setEndBefore(target);
+    mark.before(range.extractContents());
   }
   if (mark.lastChild !== target) {
-    const after = new Range();
-    after.setStartAfter(target);
-    after.setEndAfter(mark);
-    mark.after(after.extractContents());
+    range.setStartAfter(target);
+    range.setEndAfter(mark);
+    mark.after(range.extractContents());
   }
   unwrap(mark);
 };
@@ -156,7 +152,7 @@ export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema)
   range.setStart(first, 0);
   range.setEnd(last, 0);
   for (const el of (range.commonAncestorContainer as Element).querySelectorAll('*')) {
-    if (schema.marks.has(el.localName) && range.intersectsNode(el)) unwrap(el);
+    if (schema.marks.has(el.localName) && !isAtomic(el) && range.intersectsNode(el)) unwrap(el);
   }
   if (backward) selection.setBaseAndExtent(last, 0, first, 0);
   first.remove();

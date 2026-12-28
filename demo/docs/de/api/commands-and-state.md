@@ -13,6 +13,8 @@ Führt einen Befehl aus. Unbekannte Namen lösen einen Fehler aus. Das Beispiel 
 
 {{example:execute}}
 
+[Erwähnung am Cursor einfügen](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Lea' })` → `@Lea`
+
 {{member:clear-formatting}}
 
 Entfernt Inline-Formatierungen und Links aus der Auswahl. Text und Blockstruktur bleiben erhalten. Ein registrierter Befehl gleichen Namens hat Vorrang.

@@ -1,6 +1,6 @@
 import { ensureBlock, enclosingFormat, innermostBlock } from './blocks';
 import { endsBlock, isBlock, type Schema } from './schema';
-import { topLevelChild, unwrap, wrapLooseContent } from './dom';
+import { isAtomic, topLevelChild, unwrap, wrapLooseContent } from './dom';
 import { sanitizeFragment, type ReadContext } from './sanitize';
 import { collapseToEnd } from './selection';
 import { linkFragment } from './auto-link';
@@ -115,6 +115,8 @@ const trimFragment = (
 ): ChildNode => {
   const [node, start] = runs.find(([node, start]) =>
     start + (node instanceof Text ? node.length : Number(node.nodeName === 'BR' || node.nodeName === 'IMG')) >= end)!;
+  // A truncated label must not keep the identity of the complete token.
+  if (node instanceof Text && end - start < node.length && isAtomic(node)) unwrap(node.parentElement!);
   const tail = new Range();
   if (!(node instanceof Text) && start < end) tail.setStartAfter(node);
   else tail.setStart(node, end - start);

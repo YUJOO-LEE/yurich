@@ -1316,3 +1316,19 @@ test('export output reflects the edit when export is clicked', async ({ page }) 
   await expect(output).toContainText('"text": "Updated export"');
   expect(JSON.parse(await output.innerText()).html).toBe(expectedHTML);
 });
+
+test('the autocomplete example offers the full name used in the search guide', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/suggestion/');
+  const editor = page.getByRole('textbox', { name: '편집기' });
+  await expect(page.getByRole('table')).toContainText('John Smith');
+  await editor.focus();
+  await page.keyboard.insertText('@John');
+  await expect(page.getByRole('option')).toHaveText('John Smith');
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('[data-mention-id="7"]')).toHaveText('@John Smith');
+  await page.keyboard.insertText(' @John');
+  await expect(page.getByRole('option')).toHaveText('John Smith');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(editor).toHaveText('@John Smith @John');
+});

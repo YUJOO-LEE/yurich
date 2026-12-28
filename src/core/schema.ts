@@ -7,6 +7,8 @@ export type ResolvedMark = Resolved<MarkSpec>;
 export type Schema = {
   /** Keyed by tag and by alias */
   marks: ReadonlyMap<string, ResolvedMark>;
+  /** @internal Resolve non-editable content before formatting with the same tag. */
+  atom?: Extension['atom'];
   blocks: ReadonlyMap<string, BlockSpec>;
   /** @internal Supplied by the optional image extension. */
   image?: Extension['image'];
@@ -20,8 +22,8 @@ export type Schema = {
   };
   blockStyles: ReadonlyMap<string, ReadonlySet<string>>;
   blockSelector: string;
-  /** @internal Mark and block tags used to invalidate the normalized DOM. */
-  tags: string[];
+  /** @internal Tags and the inline resolver used to invalidate the normalized DOM. */
+  tags: (string | Extension['atom'])[];
   readonly isDroppedTag: typeof isDroppedTag;
   readonly markAttributes: typeof validatedMarkAttributes;
 };
@@ -43,9 +45,11 @@ export const createSchema = (extensions: Extension[]): Schema => {
   };
 
   let image: Extension['image'];
+  let atom: Extension['atom'];
   add(blocks, PARAGRAPH);
   for (const ext of extensions) {
     image ??= ext.image;
+    atom ??= ext.atom;
     ext.marks?.forEach(spec => add(marks, spec));
     ext.blocks?.forEach(spec => add(blocks, spec));
     for (const [property, values] of Object.entries(ext.blockStyles ?? {})) {
@@ -55,8 +59,8 @@ export const createSchema = (extensions: Extension[]): Schema => {
 
   return {
     marks, blocks, blockStyles, blockSelector: [...blocks.keys()].join(),
-    tags: [...marks.keys(), '', ...blocks.keys()],
-    image,
+    tags: [...marks.keys(), atom, ...blocks.keys()],
+    image, atom,
     isDroppedTag, markAttributes: validatedMarkAttributes,
   };
 };

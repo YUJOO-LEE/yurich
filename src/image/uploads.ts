@@ -112,7 +112,8 @@ export function createUploads(
     }
   }
   root.addEventListener('copy', rememberClipboard);
-  root.addEventListener('cut', rememberClipboard);
+  // Capture previews before another extension removes a mixed selection.
+  root.addEventListener('cut', rememberClipboard, true);
 
   function refresh() {
     for (const [id, item] of files) {
@@ -265,7 +266,7 @@ export function createUploads(
     cancel,
     destroy() {
       root.removeEventListener('copy', rememberClipboard);
-      root.removeEventListener('cut', rememberClipboard);
+      root.removeEventListener('cut', rememberClipboard, true);
       unsubscribe?.();
       cancel();
       for (const item of files.values()) release(item);

@@ -213,6 +213,22 @@ Verwende die native Eingabemethode des Browsers und beobachte HTML über `onChan
 | Vorschau | Halte die Vorschau vom Editor getrennt. |
 | Beim Bearbeiten | `setHTML` bei jeder Änderung würde das ganze Dokument ersetzen. |
 
+# Autovervollständigung {#suggestion}
+
+Registriere die Erweiterungen aus `yurich/suggestion` und platziere eine `SuggestionList` neben `EditorContent`.
+
+1. Tippe `@` und drücke Enter. `@{{copy:person}}` erscheint. Die Rücktaste löscht die ganze Erwähnung.
+2. Tippe am Anfang der leeren Zeile `/` und wähle **{{copy:headingTwo}}**. Der folgende Text erscheint als Überschrift.
+3. Tippe nach einem Leerzeichen `:` und wähle 🎉 mit ↓ und Enter oder durch Antippen.
+
+| Situation | Verhalten |
+| --- | --- |
+| ↑ ↓ · Esc · IME | Mit ↑ und ↓ wechselst du den Eintrag. Esc schließt die Liste und behält die Eingabe. Die Suche wartet auf den Abschluss der IME-Eingabe. |
+| Namenssuche | Bei einem Array findest du mit `@John` den Eintrag `John Smith`. Das erste Leerzeichen beendet die Suche. |
+| Serversuche | Übergib das `signal` aus `items(query, signal)` an `fetch`. Beim erneuten Rendern läuft die Suche weiter. Ein neuer Suchbegriff oder das Schließen der Liste bricht die Anfrage ab. |
+| Eigene Liste | Nutze für eine eigene Liste `useSuggestion(editor)` anstelle von `SuggestionList`. Übergib `listProps` an die Liste und `getItemProps(i)` an die jeweilige Option. |
+| Nach der Auswahl | Pfad zur ID der ersten Erwähnung in einem leeren Dokument `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. Prüfe eingefügte IDs und Berechtigungen auf dem Server. |
+
 # HTML und JSON exportieren {#html-and-json}
 
 Nutze `getHTML()` zum Speichern und erneuten Öffnen sowie `getJSON()` für strukturierte Daten.

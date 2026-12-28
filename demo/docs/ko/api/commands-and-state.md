@@ -13,6 +13,8 @@
 
 {{example:execute}}
 
+[커서 위치에 멘션 삽입](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: '유주' })` → `@유주`
+
 {{member:clear-formatting}}
 
 선택한 글자와 블록 구조를 유지하고 링크 등 인라인 서식을 지웁니다. 앱에서 같은 이름으로 등록한 명령이 우선합니다.

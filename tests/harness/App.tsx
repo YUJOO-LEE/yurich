@@ -25,6 +25,8 @@ import {
 } from '../../src';
 import type { EditorInstance, MarkdownEditorOptions, Extension, DocumentJSON } from '../../src';
 import { Highlight, Callout, Mention } from './extensions';
+import { inlineSuggestions, suggestions } from './suggestion-extensions';
+import { Menu } from './suggestions';
 import { Image } from '../../src/image';
 
 type Harness = {
@@ -45,9 +47,12 @@ declare global {
   }
 }
 
-const extensions: Extension[] = [
+const suggest = location.search.includes('suggestions');
+const inlineSearch = location.search.includes('inlineSearch');
+const direct = suggest && location.search.includes('direct');
+const extensions: Extension[] = direct ? suggestions : [
   Bold, Italic, Underline, Strikethrough, Heading, OrderedList, UnorderedList,
-  Link, Blockquote, Code, CodeBlock, TextAlign, Highlight, Callout, Mention,
+  Link, Blockquote, Code, CodeBlock, TextAlign, Highlight, Callout, ...(suggest ? suggestions : [Mention]),
 ];
 
 window.harness = {
@@ -136,16 +141,21 @@ function InlineExtensionOwner() {
 }
 
 export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'>>) {
+  const [draft, setDraft] = useState('');
+  const [listKey, setListKey] = useState(0);
   const [show, setShow] = useState(true);
   const [readOnly, setReadOnly] = useState(location.search.includes('readOnly'));
   const markdownOptions = markdown ? { markdown } : {};
 
   const a = useEditor({
     ...markdownOptions,
-    extensions,
+    extensions: inlineSearch ? inlineSuggestions(draft) : extensions,
     readOnly,
-    initialValue: '<p>Hello World</p>',
-    onChange: html => window.harness.changes.a.push(html),
+    initialValue: suggest ? '<p><br></p>' : '<p>Hello World</p>',
+    onChange: html => {
+      window.harness.changes.a.push(html);
+      if (inlineSearch) setDraft(html);
+    },
     onChangeJSON: json => window.harness.jsonChanges.push(json),
   });
   const b = useEditor({
@@ -172,6 +182,8 @@ export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'
           ))}
         </div>
         {show && <EditorContent className="editor-a" ariaLabel="A" placeholder="Write here" />}
+        {suggest && !direct && <Menu key={listKey} editor={a} />}
+        {inlineSearch && <button id="reset-list" onClick={() => setListKey(key => key + 1)}>reset list</button>}
         {location.search.includes('lockOnMount') && <LockOnMount />}
       </EditorProvider>
       <HistoryButtons editor={a} />

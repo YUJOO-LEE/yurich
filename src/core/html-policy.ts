@@ -23,7 +23,7 @@ export const isAllowedTag = (tag: string): boolean =>
   /^[a-z][a-z0-9-]*$/.test(tag) && tag !== 'form' && !isDroppedTag(tag);
 
 export const isAllowedURL = (name: string, value: string): boolean => {
-  if (!/^https?:\/\//i.test(value) && !(name === 'href' && /^mailto:/i.test(value))) return false;
+  if (!/^https?:\/\//i.test(value) && (name !== 'href' || !/^mailto:/i.test(value))) return false;
   try {
     new URL(value);
     return true;
@@ -56,13 +56,10 @@ export const readBlockStyles = (style: string | null, allowed: BlockStyles): Arr
   if (!allowed.size || !style) return kept;
   for (const declaration of style.toLowerCase().split(';')) {
     const colon = declaration.indexOf(':');
-    if (colon === -1) continue;
+    if (colon < 0) continue;
     const property = declaration.slice(0, colon).trim();
     const value = declaration.slice(colon + 1).trim();
     if (allowed.get(property)?.has(value)) kept.push([property, value]);
   }
   return kept;
 };
-
-export const sanitizeStyle = (style: string | null, allowed: BlockStyles): string =>
-  readBlockStyles(style, allowed).map(([property, value]) => `${property}: ${value}`).join('; ');

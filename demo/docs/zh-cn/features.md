@@ -36,7 +36,7 @@
 
 ## 编辑与历史记录 {#editing-and-history}
 
-[撤销与重做](/yurich/features/history/), [粘贴与格式](/yurich/features/clipboard/), [输入法组合](/yurich/features/ime/)
+[撤销与重做](/yurich/features/history/), [粘贴与格式](/yurich/features/clipboard/), [输入法组合](/yurich/features/ime/), [自动补全](/yurich/features/suggestion/)
 
 - Yurich 使用浏览器的文字输入功能，并在输入法组合期间暂停文档规范化。
 - 粘贴的 HTML 根据已启用的文档规则过滤。纯文本保持原样。只需注册 `Image` 即可粘贴或拖放图片文件。

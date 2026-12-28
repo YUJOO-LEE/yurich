@@ -19,6 +19,8 @@ editor.execute('toggleBold');
 editor.execute('setHeading', 2);
 ```
 
+[Insert a mention at the caret](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'June' })` → `@June`
+
 ## clearFormatting {#clear-formatting}
 
 `editor.execute('clearFormatting'): void`

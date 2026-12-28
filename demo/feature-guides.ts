@@ -254,6 +254,40 @@ export function CompositionEditor() {
     </EditorProvider>
   );
 }`,
+  suggestion: `import {
+  Blockquote, EditorContent, EditorProvider, Heading, useEditor,
+} from 'yurich';
+import {
+  Mention, SlashCommands, Suggestion, SuggestionList,
+} from 'yurich/suggestion';
+
+const extensions = [
+  Heading, Blockquote,
+  Mention.configure({
+    items: [{ id: '42', label: {{js:person}} }, { id: '7', label: 'John Smith' }],
+  }),
+  SlashCommands({
+    items: [
+      { label: {{js:headingTwo}}, command: 'setHeading', value: 2 },
+      { label: {{js:quote}}, command: 'toggleBlockquote' },
+    ],
+  }),
+  Suggestion({
+    trigger: ':',
+    items: [{ label: '👋' }, { label: '🎉' }],
+    onSelect: (editor, item) => editor.insertText(item.label),
+  }),
+];
+
+export function SuggestionEditor() {
+  const editor = useEditor({ extensions });
+  return (
+    <EditorProvider editor={editor}>
+      <EditorContent ariaLabel="{{copy:editor}}" placeholder="@   /   :" />
+      <SuggestionList editor={editor} ariaLabel="{{copy:suggestions}}" />
+    </EditorProvider>
+  );
+}`,
   'html-and-json': `import {
   Bold, EditorContent, EditorProvider, useEditor, type DocumentJSON,
 } from 'yurich';

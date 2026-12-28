@@ -15,6 +15,7 @@ export default defineConfig({
   plugins: [react(), createExampleModules(root), plugin],
   resolve: {
     alias: {
+      'yurich/suggestion': fileURLToPath(new URL('./src/suggestion.ts', import.meta.url)),
       'yurich/image': fileURLToPath(new URL('./src/image.ts', import.meta.url)),
       yurich: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
     },

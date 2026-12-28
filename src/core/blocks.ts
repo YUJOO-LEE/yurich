@@ -1,5 +1,5 @@
 import { canonicalSpec, isBlock, type Schema } from './schema';
-import { isList, renameElement, topLevelChild } from './dom';
+import { isAtomic, isList, renameElement, topLevelChild } from './dom';
 import { convertListItem, isIndentation, liftListItems, liftQuote } from './lifting';
 import { childIndex, clampPosition, collapseToEnd, isBackward } from './selection';
 import { plainText } from './serialize';
@@ -44,8 +44,7 @@ export const ensureBlock = (root: HTMLElement, range: Range): void => {
 };
 
 export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Range, edit: () => HTMLElement | null): void => {
-  const selection = getSelection();
-  if (!selection) return;
+  const selection = getSelection()!;
 
   // Keep expanded ranges attached to their selected side of a block boundary.
   const boundary = (node: Node, offset: number, after = offset > 0 && offset === node.childNodes.length) => {
@@ -79,7 +78,7 @@ export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Ran
 
 export const enclosingFormat = (node: Node | null, root: Node, tags: string[]): HTMLElement | null => {
   for (; node && node !== root; node = node.parentElement) {
-    if (node instanceof HTMLElement && tags.includes(node.localName)) return node;
+    if (node instanceof HTMLElement && tags.includes(node.localName) && !isAtomic(node)) return node;
   }
   return null;
 };
@@ -141,7 +140,7 @@ const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Ran
 };
 
 const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement): boolean =>
-  block.localName === tag || (tag === 'blockquote' && enclosingFormat(block, root, [tag]) !== null);
+  tag === 'blockquote' ? !!enclosingFormat(block, root, [tag]) : block.localName === tag;
 
 export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, toggle = false): void => {
   const spec = canonicalSpec(schema.blocks, tag);

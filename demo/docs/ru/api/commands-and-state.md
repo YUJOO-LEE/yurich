@@ -13,6 +13,8 @@
 
 {{example:execute}}
 
+[Вставить упоминание в позицию курсора](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Анна' })` → `@Анна`
+
 {{member:clear-formatting}}
 
 Удаляет строчное форматирование и ссылки из выделения, сохраняя текст и структуру блоков. Зарегистрированная команда с таким именем имеет приоритет.

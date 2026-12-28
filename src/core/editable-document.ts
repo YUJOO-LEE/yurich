@@ -60,8 +60,8 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
   };
 
   const finishChanges = (full?: boolean): void => {
-    const records = observer.takeRecords();
-    if (!full) collect(records);
+    if (full) observer.takeRecords();
+    else collect();
     dirty.clear();
     totals = {};
     previousSelector = false;
@@ -127,7 +127,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       beforeReplace?.();
       previousSelector = false;
       root.textContent = '';
-      root.appendChild(fragment);
+      root.append(fragment);
     },
     restore(previous: string[], next: string[], schema: Schema, selector: string): boolean {
       let start = 0;

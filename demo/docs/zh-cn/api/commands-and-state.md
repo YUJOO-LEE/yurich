@@ -13,6 +13,8 @@
 
 {{example:execute}}
 
+[在光标处插入提及](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: '小雨' })` → `@小雨`
+
 {{member:clear-formatting}}
 
 清除选区内的行内格式和链接，保留文字和块结构。已注册的同名命令优先执行。

@@ -50,6 +50,16 @@
         "default": "./dist/image.cjs"
       }
     },
+    "./suggestion": {
+      "import": {
+        "types": "./dist/suggestion.d.ts",
+        "default": "./dist/suggestion.mjs"
+      },
+      "require": {
+        "types": "./dist/suggestion.d.cts",
+        "default": "./dist/suggestion.cjs"
+      }
+    },
     "./markdown": {
       "import": {
         "types": "./dist/markdown.d.ts",

@@ -212,6 +212,22 @@ Gunakan input native browser dan pantau HTML melalui `onChange`.
 | Pratinjau | Pisahkan pratinjau dari editor. |
 | Saat mengedit | Memanggil `setHTML` di setiap perubahan akan mengganti dokumen. |
 
+# Pelengkapan otomatis {#suggestion}
+
+Daftarkan ekstensi dari `yurich/suggestion` lalu tempatkan satu `SuggestionList` di samping `EditorContent`.
+
+1. Ketik `@` lalu tekan Enter untuk menyisipkan `@{{copy:person}}`. Backspace menghapus seluruh sebutan.
+2. Ketik `/` di awal baris kosong dan pilih **{{copy:headingTwo}}**. Teks berikutnya tampil sebagai judul.
+3. Setelah spasi, ketik `:` dan pilih 🎉 dengan ↓ dan Enter atau ketuk langsung.
+
+| Situasi | Perilaku |
+| --- | --- |
+| ↑ ↓ · Esc · IME | Gunakan ↑ dan ↓ untuk berpindah. Esc menutup daftar tanpa menghapus kueri. Pencarian menunggu komposisi IME selesai. |
+| Cari nama | Jika memakai array, ketik `@John` untuk menemukan dan memilih `John Smith`. Spasi pertama mengakhiri pencarian. |
+| Pencarian di server | Teruskan `signal` dari `items(query, signal)` ke `fetch`. Pencarian tetap berjalan saat komponen dirender ulang. Mengubah kueri atau menutup daftar akan membatalkan permintaan. |
+| Daftar khusus | Untuk daftar khusus, ganti `SuggestionList` dengan `useSuggestion(editor)`. Terapkan `listProps` pada daftar dan `getItemProps(i)` pada tiap opsi. |
+| Setelah memilih orang | Lokasi ID sebutan pertama dalam dokumen kosong `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. Validasi ID yang ditempel dan izin di server. |
+
 # Ekspor HTML dan JSON {#html-and-json}
 
 Simpan HTML dengan `getHTML()`. Gunakan `getJSON()` untuk keluaran terstruktur.

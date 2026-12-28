@@ -237,6 +237,33 @@
   pointer-events: none;
   color: var(--editor-placeholder);
 }
+#suggestion-preview [role="listbox"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-start: var(--space-3);
+  border-radius: var(--control-radius);
+  background: #e8eeeb;
+}
+#suggestion-preview [role="option"] {
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  color: #096746;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+#suggestion-preview [role="option"]:hover { background: #dfe8e3; }
+#suggestion-preview [role="option"][aria-selected="true"] {
+  background: #096746;
+  color: white;
+}
+#suggestion-preview [data-mention-id] {
+  border-radius: 0.25em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
 #image-preview img {
   max-width: calc(100% - 0.4em);
   margin-inline: 0.2em;

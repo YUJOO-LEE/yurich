@@ -20,7 +20,6 @@ const sameItems = <T>(a: T[], b: T[]): boolean =>
 // Paths belong to the exact markup they were captured against, including after a schema change.
 type Snapshot = [blocks: string[], selection: SelectionPath | null, blockSelector: string, pending?: PendingMarks, unlinked?: number[]];
 type HistoryEntry = [before: Snapshot, after: Snapshot];
-const GROUP_INTERVAL = 300;
 
 export function createEditor(options: MarkdownEditorOptions): MarkdownEditorInstance;
 export function createEditor(options: EditorOptions): EditorInstance;
@@ -47,7 +46,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   let lastSelection: SelectionPath | null = null;
   let selections: WeakMap<EditorSelection, SelectionPath> | undefined;
 
-  const currentRange = () => root && getRange(root);
+  const currentRange = () => root && getRange(root, undefined, changing);
   const canEdit = (event?: InputEvent | KeyboardEvent) => editor.isEditable && !typingMarks.composing && !event?.isComposing;
 
   const scheduleChange = (): void => {
@@ -103,6 +102,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     const selection = saveSelection(root!);
     const changed = !sameItems(blocks, recordedBlocks);
     if (changed) {
+      const GROUP_INTERVAL = 300;
       const now = performance.now();
       const after: Snapshot = [blocks, selection, schema.blockSelector, pending, typingMarks.unlinked];
       if (cursor && isTyping && now < typingUntil) {
@@ -198,8 +198,8 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   };
 
   const updateEditable = (el: HTMLElement): void => {
-    el.contentEditable = String(!options.readOnly);
-    el.setAttribute('aria-readonly', String(!!options.readOnly));
+    el.contentEditable = String(editor.isEditable);
+    el.setAttribute('aria-readonly', String(!editor.isEditable));
   };
 
   const createDocument = (): EditableDocument => {
@@ -246,16 +246,16 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     });
   };
 
-  const syncImages = (previous = schema.image) => {
+  const syncExtensions = (previous = schema.image) => {
     if (!content) return;
-    previous?.sync(editor, schema, canEdit, flushTyping, typingMarks.composing,
-      insertInline,
-      removed => {
-        content!.normalize(schema);
-        recordDocument(content!);
-        if (removed) selections = undefined;
-        updateDocument(true);
-      }, history);
+    const publish = (removed?: boolean) => {
+      content!.normalize(schema);
+      recordDocument(content!);
+      if (removed) selections = undefined;
+      updateDocument(true);
+    };
+    for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks);
+    previous?.sync(editor, schema, canEdit, flushTyping, typingMarks.composing, insertInline, publish, history);
   };
 
   const editor: EditorInstance = {
@@ -279,7 +279,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     mount(host) {
       content ??= createDocument();
       host.append(root!);
-      syncImages();
+      syncExtensions();
       document.addEventListener('selectionchange', handleSelectionChange);
       notify();
     },
@@ -308,7 +308,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
         // Event handlers and deferred image updates share this editor's current schema.
         Object.assign(schema, createSchema(options.extensions));
         content?.invalidate(!sameItems(tags, schema.tags) && recordedSelector);
-        syncImages(image);
+        syncExtensions(image);
       } else if (!modeChanged) return;
       if (modeChanged && root) {
         finishEditing();
@@ -332,9 +332,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     },
 
     isActive(commandOrName, value) {
-      if (!currentRange()) return false;
-      const ext = lookup(options.extensions, commandOrName);
-      return ext?.isActive?.(editor, commandOrName, value) ?? false;
+      return !!currentRange() && !!lookup(options.extensions, commandOrName)?.isActive?.(editor, commandOrName, value);
     },
 
     get isEditable() {
@@ -411,10 +409,10 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     toggleMark: tag => editMark(tag, 'toggle'),
     setMark: (tag, attrs, text) => editMark(tag, 'set', attrs, text),
     removeMark: tag => editMark(tag, 'remove'),
-    isMarkActive(tag) {
+    isMarkActive: tag => !!withRange((root, range) => {
       const spec = canonicalSpec(schema.marks, tag);
-      return !!spec && !!withRange((root, range) => typingMarks.isActive(root, range, spec));
-    },
+      return spec && typingMarks.isActive(root, range, spec);
+    }),
 
     setBlock: tag => edit(setBlock, tag),
     toggleBlock: tag => edit(setBlock, tag, true),
@@ -432,7 +430,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     replace,
     read(serialize) {
       flush();
-      return serialize(editor.el, schema);
+      return serialize(root, schema);
     },
   }));
 }
