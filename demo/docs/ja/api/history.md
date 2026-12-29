@@ -1,6 +1,6 @@
 # 編集履歴 {#history}
 
-`editor.history` で本文と選択範囲を一緒に復元します。読み取り専用時は取り消しもやり直しもできません。
+`editor.history` (`EditorHistory`) で本文と選択範囲を一緒に復元します。読み取り専用時は取り消しもやり直しもできません。
 
 {{member:undo}}
 

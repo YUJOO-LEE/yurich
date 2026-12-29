@@ -14,4 +14,10 @@ Liefert den Dokumentbaum mit den obersten Blöcken in `doc.content`. Das Ergebni
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+Mit `Bold` enthält der Textknoten im ersten Absatz von `<p><strong>Yurich</strong></p>` die Markierung `bold`.
+
+{{example:document-json}}
+
 [HTML- und JSON-Ausgabe](/yurich/features/html-and-json/) · [Erweiterungsfelder](/yurich/extensions/reference/)

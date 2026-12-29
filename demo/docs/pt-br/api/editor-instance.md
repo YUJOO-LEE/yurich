@@ -51,6 +51,8 @@ Retorna a árvore do documento. Os blocos de primeiro nível ficam em `doc.conte
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 Registre `Markdown` de `yurich/markdown` em `useEditor` para exportar Markdown.
@@ -69,3 +71,23 @@ Substitui o documento quando `Markdown` está ativo. Registre também `Bold` par
 {{example:set-markdown}}
 
 [Envie ou restaure HTML](/yurich/#save-and-restore-html) · [Edição e histórico](/yurich/features/history/)
+
+{{member:set-options}}
+
+Atualiza as opções fornecidas. Para substituir o documento, use `setHTML()`. Defina `initialValue` e `historyLimit` ao criar o editor.
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+No React, `EditorContent` e `useEditor` fazem essas chamadas. Use-as diretamente apenas com um contêiner próprio. Anexa o campo a `host`.
+
+{{member:unmount}}
+
+Separa o campo e mantém o conteúdo e o histórico para a próxima montagem.
+
+{{member:destroy}}
+
+Cancela notificações pendentes e libera recursos de upload. `useEditor` chama o método na limpeza.

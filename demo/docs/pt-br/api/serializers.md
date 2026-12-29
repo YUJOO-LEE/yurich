@@ -14,4 +14,10 @@ Retorna a árvore do documento com os blocos de primeiro nível em `doc.content`
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+Com `Bold`, o nó de texto do primeiro parágrafo de `<p><strong>Yurich</strong></p>` tem a marca `bold`.
+
+{{example:document-json}}
+
 [Saída HTML e JSON](/yurich/features/html-and-json/) · [Campos de extensões](/yurich/extensions/reference/)

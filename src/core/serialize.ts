@@ -56,7 +56,7 @@ const appendNodes = (
       schema.image?.json(node, output, marks);
       continue;
     }
-    const mark = schema.atom?.(node) ?? schema.marks.get(tag);
+    const mark = schema.mark(node);
     const spec = mark ?? schema.blocks.get(tag);
     if (!spec) {
       appendNodes(readChildren(node), output, marks, schema);

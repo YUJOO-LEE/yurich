@@ -51,6 +51,8 @@
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 Подключите `Markdown` из `yurich/markdown` в `useEditor`, чтобы экспортировать документ в Markdown.
@@ -69,3 +71,23 @@
 {{example:set-markdown}}
 
 [Отправка и восстановление HTML](/yurich/#save-and-restore-html) · [Редактирование и история](/yurich/features/history/)
+
+{{member:set-options}}
+
+Обновляет переданные параметры. Для замены документа используйте `setHTML()`. Задайте `initialValue` и `historyLimit` при создании редактора.
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+В React эти вызовы выполняют `EditorContent` и `useEditor`. Вызывайте их вручную только для собственного контейнера. Добавляет поле в `host`.
+
+{{member:unmount}}
+
+Отсоединяет поле, сохраняя текст и историю для повторного подключения.
+
+{{member:destroy}}
+
+Отменяет ожидающие уведомления и освобождает ресурсы загрузки. Вызывается при очистке в `useEditor`.

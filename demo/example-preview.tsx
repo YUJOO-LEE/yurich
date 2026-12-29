@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import examples from 'virtual:yurich-examples';
 import { ExamplePreview } from './ExamplePreview';
 
-const examplesWithHTML = new Set(['clipboard', 'custom-mark', 'custom-block', 'mention']);
+const examplesWithHTML = new Set(['clipboard', 'custom-mark', 'custom-block', 'citation']);
 
 async function loadPreview(mount: HTMLElement) {
   const { example = '', exampleLocale, outputLabel = 'Output' } = mount.dataset;

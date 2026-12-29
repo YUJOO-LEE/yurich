@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Bold, BookOpen, Braces, Check, Code, History, Info, Keyboard, LayoutGrid, PanelTop, Pencil, Puzzle, SquareCode, Workflow } from 'lucide-static';
+import { Bold, BookOpen, Braces, Check, Code, History, Image, Info, Keyboard, LayoutGrid, PanelTop, Pencil, Puzzle, SquareCode, Workflow } from 'lucide-static';
 import { guideIds, type FeatureGuide } from '../feature-guides.ts';
 import { localeIds, type Locale } from '../locales.ts';
 
@@ -22,15 +22,18 @@ export const extensionGuides = {
 export type ExtensionGuide = keyof typeof extensionGuides;
 export const extensionGuideIds = Object.keys(extensionGuides) as ExtensionGuide[];
 export const apiTopics = {
-  'editor-instance': { glyph: SquareCode, intro: 'isEditable, setEditable, getHTML, setHTML, getJSON, getMarkdown, setMarkdown' },
+  'editor-instance': { glyph: SquareCode, intro: 'isEditable, setEditable, getHTML, setHTML, getJSON, getMarkdown, setMarkdown, setOptions, mount, unmount, destroy' },
   selection: { glyph: Keyboard, intro: 'getSelection, restoreSelection, getSelectedText, getSelectionRect, focus' },
-  content: { glyph: Pencil, intro: 'insertText, insertHTML, replaceSelection, getText, getCharacterCount, getWordCount, isEmpty, clearContent' },
+  content: { glyph: Pencil, intro: 'insertText, insertHTML, replaceSelection, getText, getCharacterCount, getWordCount, isEmpty, clearContent, change' },
   'commands-and-state': { glyph: Bold, intro: 'execute, clearFormatting, isActive, toggleMark, setBlock, toggleList, setBlockStyle' },
   history: { glyph: History, intro: 'undo, redo, canUndo, canRedo' },
   events: { glyph: Workflow, intro: 'onChange, onChangeJSON, subscribe, revision' },
   'use-editor': { glyph: Code, intro: 'useEditor, useEditorContext, useEditorState, useIsActive, useCanUndo, useCanRedo' },
   'react-components': { glyph: PanelTop, intro: 'EditorProvider, EditorContent' },
-  serializers: { glyph: Braces, intro: 'toHTML, toJSON' },
+  extensions: { glyph: Puzzle, intro: 'Extension, mark, block, Bold, Link, Heading, TextAlign' },
+  image: { glyph: Image, intro: 'Image.configure, pickImage, insertImage, uploadImage, updateImage, removeImage, Image.uploadPending' },
+  suggestion: { glyph: Keyboard, intro: 'Mention.configure, insertMention, SlashCommands, Suggestion, SuggestionList, useSuggestion' },
+  serializers: { glyph: Braces, intro: 'toHTML, toJSON, DocumentJSON, NodeJSON, MarkJSON' },
 };
 export type ApiTopic = keyof typeof apiTopics;
 export const apiTopicIds = Object.keys(apiTopics) as ApiTopic[];

@@ -8,8 +8,9 @@ export function SuggestionList({ editor, className, ariaLabel }: {
 }) {
   const menu = useSuggestion(editor);
   if (!menu?.items.length) return null;
+  // Reuse a fixed set of rows. When filtering shrinks the list, remove the old rows as one subtree.
   return (
-    <div {...menu.listProps} className={className} aria-label={ariaLabel ?? menu.trigger}>
+    <div key={menu.items.length} {...menu.listProps} className={className} aria-label={ariaLabel ?? menu.trigger}>
       {menu.items.map((item, index) => (
         <button key={index} type="button" {...menu.getItemProps(index)}>{item.label}</button>
       ))}

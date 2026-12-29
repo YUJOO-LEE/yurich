@@ -86,6 +86,40 @@ test('the clipboard keeps enclosing marks and only the public mention attributes
   expect(data).toEqual(['<strong>' + mention + '님</strong>', '@유주님']);
 });
 
+test('cutting an entire line with a mention keeps the caret on the emptied line', async ({ page }) => {
+  await open(page, '');
+  await page.evaluate(mention => {
+    const a = window.harness.editors.a;
+    a.setHTML('<p>x' + mention + 'y</p><p>next</p>', { history: false });
+    const line = a.el!.firstChild!;
+    getSelection()!.setBaseAndExtent(line.firstChild!, 0, line.lastChild!, 1);
+  }, mention);
+  await page.keyboard.press('ControlOrMeta+x');
+  expect(await getHTML(page)).toBe('<p><br></p><p>next</p>');
+  await page.keyboard.insertText('한');
+  expect(await getHTML(page)).toBe('<p>한</p><p>next</p>');
+});
+
+test('copying mentions across sibling blocks preserves the list or quotation', async ({ page }) => {
+  await open(page, '');
+  for (const container of ['ul', 'ol', 'blockquote']) {
+    const tag = container === 'blockquote' ? 'p' : 'li';
+    const body = `<${container}><${tag}>x${mention}</${tag}><${tag}>${second}y</${tag}></${container}>`;
+    await page.evaluate(body => {
+      const { a, b } = window.harness.editors;
+      a.setHTML(body);
+      b.setHTML('<p>z</p>');
+      a.focus();
+      const parent = a.el!.firstChild!;
+      getSelection()!.setBaseAndExtent(parent.firstChild!.firstChild!, 0, parent.lastChild!.lastChild!, 1);
+    }, body);
+    await page.keyboard.press('ControlOrMeta+c');
+    await caret(page, 'z', 'end', 'b');
+    await page.keyboard.press('ControlOrMeta+v');
+    expect(await getHTML(page, 'b')).toContain(body);
+  }
+});
+
 test('cut a mention with a local preview and paste it only in its original editor', async ({ page }) => {
   await open(page, 'x' + mention + 'y');
   await page.evaluate(async () => {

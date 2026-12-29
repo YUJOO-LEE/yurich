@@ -122,6 +122,7 @@ Enable `OrderedList` and connect a button to `toggleOrderedList`. Choose this fo
 | Typing shortcut | Type `1.` at the start of a paragraph and press Space to start a numbered list. |
 | List item | With the caret in one item, the command operates on that item. |
 | Middle item | Removing or changing a middle item can split the surrounding list. |
+| Nested lists | When you select a parent item and its children together, switching the list type changes only the parent. The nested list keeps its type and indentation. |
 
 # Bulleted list {#unordered-list}
 
@@ -134,6 +135,7 @@ Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The comman
 | --- | --- |
 | Typing shortcut | Type `-` at the start of a paragraph and press Space to start a bulleted list. |
 | Switch list type | You can register `OrderedList` alongside it and convert a selection between the two types. Only the selected items change when converting part of a list. |
+| Nested lists | When you select a parent item and its children together, switching the list type changes only the parent. The nested list keeps its type and indentation. |
 
 # Blockquote {#blockquote}
 

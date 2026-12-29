@@ -12,7 +12,7 @@ Use initialValue for the initial HTML and setHTML to load a different document. 
 - [Quick start and HTML persistence]({{docsUrl}}quick-start.md): React form integration, toolbar selection, and saving and restoring HTML.
 - [Features]({{docsUrl}}features.md): Built-in extensions, exact command names, editing behavior, and React hooks.
 - [Custom extensions]({{docsUrl}}extensions.md): mark and block factories, custom attributes and commands, and verification.
-- [API reference]({{docsUrl}}api.md): React hooks and components, editor options and methods, and HTML and JSON serializers.
+- [API reference]({{docsUrl}}api.md): React hooks and components, editor options and methods, custom extensions, images, autocomplete, and HTML and JSON serializers.
 
 ## Optional
 

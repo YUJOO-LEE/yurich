@@ -1,6 +1,6 @@
 # Verlauf {#history}
 
-`editor.history` stellt Inhalt und Auswahl gemeinsam wieder her. Mit Schreibschutz sind beide Richtungen gesperrt.
+`editor.history` (`EditorHistory`) stellt Inhalt und Auswahl gemeinsam wieder her. Mit Schreibschutz sind beide Richtungen gesperrt.
 
 {{member:undo}}
 

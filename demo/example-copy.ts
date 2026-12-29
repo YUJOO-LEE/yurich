@@ -11,7 +11,7 @@ const controlKeys = [
   'ordered', 'unordered', 'quote', 'inlineCode', 'codeBlock',
   'alignment', 'left', 'center', 'right', 'justify',
   'history', 'undo', 'redo', 'formats',
-  'paste', 'export', 'length', 'callout', 'mention',
+  'paste', 'export', 'length', 'callout', 'citation',
 ] as const;
 
 const sampleKeys = [
@@ -22,7 +22,7 @@ const sampleKeys = [
   'linkSample', 'headingSample', 'paragraphSample',
   'orderedFirst', 'orderedSecond', 'unorderedFirst', 'unorderedSecond',
   'quoteSample', 'alignmentSample', 'historySample', 'stateSample',
-  'exportSample', 'calloutSample', 'mentionSample', 'draftSample',
+  'exportSample', 'calloutSample', 'citationTitle', 'citationSample', 'draftSample',
 ] as const;
 
 type Translation<T extends readonly string[]> = { [Index in keyof T]: string };
@@ -37,7 +37,7 @@ const controls = {
     'Numbered list', 'Bulleted list', 'Quote', 'Inline code', 'Code block',
     'Text alignment', 'Left', 'Center', 'Right', 'Justify',
     'Edit history', 'Undo', 'Redo', 'Output formats',
-    'Paste formatted text here', 'Export', 'Text length', 'Callout', 'Add mention',
+    'Paste formatted text here', 'Export', 'Text length', 'Callout', 'Work title',
   ],
   ko: [
     '편집기', '서식 도구', '인라인 서식', '굵게',
@@ -48,7 +48,7 @@ const controls = {
     '번호 목록', '글머리 목록', '인용', '인라인 코드', '코드 블록',
     '텍스트 정렬', '왼쪽', '가운데', '오른쪽', '양쪽',
     '편집 이력', '실행 취소', '다시 실행', '출력 형식',
-    '여기에 서식 있는 글을 붙여넣으세요', '내보내기', '글자 수', '안내 블록', '멘션 추가',
+    '여기에 서식 있는 글을 붙여넣으세요', '내보내기', '글자 수', '안내 블록', '작품명',
   ],
   hi: [
     'एडिटर', 'फ़ॉर्मैटिंग', 'इनलाइन फ़ॉर्मैट', 'बोल्ड',
@@ -59,7 +59,7 @@ const controls = {
     'क्रमांकित सूची', 'बुलेट सूची', 'उद्धरण', 'इनलाइन कोड', 'कोड ब्लॉक',
     'टेक्स्ट अलाइनमेंट', 'बाएँ', 'बीच में', 'दाएँ', 'जस्टिफ़ाई',
     'संपादन इतिहास', 'पूर्ववत करें', 'फिर करें', 'आउटपुट फ़ॉर्मैट',
-    'यहाँ फ़ॉर्मैट किया हुआ टेक्स्ट पेस्ट करें', 'एक्सपोर्ट', 'टेक्स्ट की लंबाई', 'सूचना बॉक्स', 'मेंशन जोड़ें',
+    'यहाँ फ़ॉर्मैट किया हुआ टेक्स्ट पेस्ट करें', 'एक्सपोर्ट', 'टेक्स्ट की लंबाई', 'सूचना बॉक्स', 'कृति का नाम',
   ],
   'zh-cn': [
     '编辑器', '格式工具栏', '行内格式', '加粗',
@@ -70,7 +70,7 @@ const controls = {
     '有序列表', '无序列表', '引用', '行内代码', '代码块',
     '文本对齐', '左对齐', '居中', '右对齐', '两端对齐',
     '编辑历史', '撤销', '重做', '输出格式',
-    '在此粘贴带格式的文本', '导出', '字符数', '提示块', '添加提及',
+    '在此粘贴带格式的文本', '导出', '字符数', '提示块', '作品名',
   ],
   'pt-br': [
     'Editor', 'Formatação', 'Formatação em linha', 'Negrito',
@@ -81,7 +81,7 @@ const controls = {
     'Lista numerada', 'Lista com marcadores', 'Citação', 'Código em linha', 'Bloco de código',
     'Alinhamento', 'Esquerda', 'Centralizar', 'Direita', 'Justificar',
     'Histórico de edição', 'Desfazer', 'Refazer', 'Formatos de saída',
-    'Cole texto formatado aqui', 'Exportar', 'Tamanho do texto', 'Aviso', 'Adicionar menção',
+    'Cole texto formatado aqui', 'Exportar', 'Tamanho do texto', 'Aviso', 'Título da obra',
   ],
   ja: [
     'エディター', '書式設定', 'インライン書式', '太字',
@@ -92,7 +92,7 @@ const controls = {
     '番号付きリスト', '箇条書き', '引用', 'インラインコード', 'コードブロック',
     '文字揃え', '左揃え', '中央揃え', '右揃え', '両端揃え',
     '編集履歴', '元に戻す', 'やり直す', '出力形式',
-    '書式付きのテキストを貼り付け', 'エクスポート', '文字数', '注意書き', 'メンションを追加',
+    '書式付きのテキストを貼り付け', 'エクスポート', '文字数', '注意書き', '作品名',
   ],
   id: [
     'Editor', 'Pemformatan', 'Format sebaris', 'Tebal',
@@ -103,7 +103,7 @@ const controls = {
     'Daftar bernomor', 'Daftar berpoin', 'Kutipan', 'Kode sebaris', 'Blok kode',
     'Perataan teks', 'Rata kiri', 'Tengah', 'Rata kanan', 'Rata kiri kanan',
     'Riwayat edit', 'Urungkan', 'Ulangi', 'Format keluaran',
-    'Tempel teks berformat di sini', 'Ekspor', 'Panjang teks', 'Catatan', 'Tambah sebutan',
+    'Tempel teks berformat di sini', 'Ekspor', 'Panjang teks', 'Catatan', 'Judul karya',
   ],
   de: [
     'Editor', 'Formatierung', 'Zeichenformatierung', 'Fett',
@@ -114,7 +114,7 @@ const controls = {
     'Nummerierte Liste', 'Aufzählung', 'Zitat', 'Inline-Code', 'Codeblock',
     'Textausrichtung', 'Links', 'Mittig', 'Rechts', 'Blocksatz',
     'Bearbeitungsverlauf', 'Rückgängig', 'Wiederholen', 'Ausgabeformate',
-    'Formatierten Text hier einfügen', 'Exportieren', 'Textlänge', 'Hinweis', 'Erwähnung hinzufügen',
+    'Formatierten Text hier einfügen', 'Exportieren', 'Textlänge', 'Hinweis', 'Werktitel',
   ],
   ru: [
     'Редактор', 'Форматирование', 'Строчные форматы', 'Полужирный',
@@ -125,7 +125,7 @@ const controls = {
     'Нумерованный список', 'Маркированный список', 'Цитата', 'Код в строке', 'Блок кода',
     'Выравнивание текста', 'Влево', 'По центру', 'Вправо', 'По ширине',
     'История правок', 'Отменить', 'Повторить', 'Форматы вывода',
-    'Вставьте сюда текст с форматированием', 'Экспорт', 'Длина текста', 'Примечание', 'Добавить упоминание',
+    'Вставьте сюда текст с форматированием', 'Экспорт', 'Длина текста', 'Примечание', 'Название',
   ],
   fr: [
     'Éditeur', 'Mise en forme', 'Formats en ligne', 'Gras',
@@ -136,7 +136,7 @@ const controls = {
     'Liste numérotée', 'Liste à puces', 'Citation', 'Code en ligne', 'Bloc de code',
     'Alignement', 'Gauche', 'Centrer', 'Droite', 'Justifier',
     'Historique', 'Annuler', 'Rétablir', 'Formats de sortie',
-    'Collez le texte mis en forme ici', 'Exporter', 'Longueur du texte', 'Encadré', 'Ajouter une mention',
+    'Collez le texte mis en forme ici', 'Exporter', 'Longueur du texte', 'Encadré', 'Titre de l’œuvre',
   ],
 } satisfies Record<Locale, Translation<typeof controlKeys>>;
 
@@ -149,7 +149,7 @@ const samples = {
     'Read the formatting guide before clicking every button.', 'Bring your own toolbar', 'Add a Bold button first.',
     'Install Yurich', 'Give the Bold button a home', 'A Bold button', 'A snack for code review',
     'I spent longer naming the toolbar than building it.', 'The toolbar has the floor.', 'Delete this line. Undo has your back.', 'Test',
-    'Ship it', 'The toolbar is yours to design.', 'Ask @Ada to try the Bold button.', 'The draft can wait until after coffee.',
+    'Ship it', 'The toolbar is yours to design.', 'Hamlet', 'Our reading group chose Hamlet.', 'The draft can wait until after coffee.',
   ],
   ko: [
     '내 툴바로 서식 바꿔 보기', '굵게는 목소리가 큽니다.', '기울임꼴은 자세부터 다릅니다.',
@@ -159,7 +159,7 @@ const samples = {
     '버튼을 전부 누르기 전에 서식 가이드를 읽어 보세요.', '툴바는 직접 만들기', '굵게 버튼부터 하나 붙여 보세요.',
     'Yurich 설치하기', '굵게 버튼 자리 정하기', '굵게 버튼 하나', '코드 리뷰할 때 먹을 간식',
     '툴바를 만드는 것보다 이름 짓는 데 오래 걸렸어요.', '지금은 툴바가 발표할 차례입니다.', '이 줄을 지워 보세요. 실행 취소가 기다리고 있습니다.', '테스트',
-    '회의 일정', '툴바 디자인은 여러분의 몫입니다.', '@Ada에게 굵게 버튼을 눌러 보라고 해 보세요.', '초안은 커피 한 잔 마시고 써도 됩니다.',
+    '회의 일정', '툴바 디자인은 여러분의 몫입니다.', '햄릿', '이번 독서 모임에서는 햄릿을 읽습니다.', '초안은 커피 한 잔 마시고 써도 됩니다.',
   ],
   hi: [
     'अपना टूलबार आज़माएँ', 'बोल्ड तैयार है।', 'इटैलिक ज़रा झुक गया है।',
@@ -169,7 +169,7 @@ const samples = {
     'सारे बटन दबाने से पहले फ़ॉर्मैटिंग गाइड पढ़ें।', 'अपना टूलबार बनाएँ', 'पहले एक बोल्ड बटन जोड़ें।',
     'Yurich इंस्टॉल करें', 'बोल्ड बटन के लिए जगह चुनें', 'एक बोल्ड बटन', 'कोड रिव्यू के लिए नाश्ता',
     'टूलबार बनाने से ज़्यादा समय उसका नाम सोचने में लगा।', 'अब टूलबार की बारी है।', 'यह लाइन मिटाकर देखें। पूर्ववत करने का बटन है।', 'टेस्ट',
-    'तैयार है', 'टूलबार का डिज़ाइन आप तय करें।', '@Ada से बोल्ड बटन आज़माने को कहें।', 'ड्राफ़्ट कॉफ़ी के बाद भी लिख सकते हैं।',
+    'तैयार है', 'टूलबार का डिज़ाइन आप तय करें।', 'हैमलेट', 'हमारे पुस्तक क्लब ने हैमलेट चुना है।', 'ड्राफ़्ट कॉफ़ी के बाद भी लिख सकते हैं।',
   ],
   'zh-cn': [
     '试试自己的工具栏', '粗体已就位。', '斜体也歪着身子赶来了。',
@@ -179,7 +179,7 @@ const samples = {
     '把按钮都点一遍之前，先读读格式指南。', '工具栏自己做', '先加一个加粗按钮。',
     '安装 Yurich', '给加粗按钮找个位置', '一个加粗按钮', '代码评审时吃的零食',
     '给工具栏起名比做工具栏还费时间。', '现在轮到工具栏发言了。', '删掉这一行试试。还能撤销。', '测试',
-    '可以发布了', '工具栏长什么样，由你决定。', '请 @Ada 试试加粗按钮。', '喝完咖啡再写草稿也不迟。',
+    '可以发布了', '工具栏长什么样，由你决定。', '哈姆雷特', '读书会选了《哈姆雷特》。', '喝完咖啡再写草稿也不迟。',
   ],
   'pt-br': [
     'Experimente sua barra de ferramentas', 'O negrito está pronto.', 'O itálico já se inclinou.',
@@ -189,7 +189,7 @@ const samples = {
     'Leia o guia de formatação antes de clicar em todos os botões.', 'Monte sua barra de ferramentas', 'Adicione primeiro um botão de negrito.',
     'Instalar o Yurich', 'Escolher um lugar para o botão de negrito', 'Um botão de negrito', 'Um lanche para a revisão de código',
     'Demorei mais para dar um nome à barra do que para montá-la.', 'Agora a palavra é da barra de ferramentas.', 'Apague esta linha. Dá para desfazer.', 'Teste',
-    'Pode publicar', 'O visual da barra de ferramentas fica por sua conta.', 'Peça a @Ada para testar o botão de negrito.', 'O rascunho pode esperar até depois do café.',
+    'Pode publicar', 'O visual da barra de ferramentas fica por sua conta.', 'Hamlet', 'O clube de leitura escolheu Hamlet.', 'O rascunho pode esperar até depois do café.',
   ],
   ja: [
     '自分のツールバーを試す', '太字は準備万端。', '斜体も身を乗り出しています。',
@@ -199,7 +199,7 @@ const samples = {
     'ボタンを片っ端から押す前に、書式ガイドを読んでみましょう。', 'ツールバーは自分で作る', 'まずは太字ボタンを追加しましょう。',
     'Yurich をインストールする', '太字ボタンの置き場所を決める', '太字ボタンをひとつ', 'コードレビューのおやつ',
     '作るより名前を決める方に時間がかかりました。', 'ここからはツールバーの出番です。', 'この行を消してみましょう。元に戻せます。', '試す',
-    '公開できそう', 'ツールバーのデザインはお任せします。', '@Ada に太字ボタンを試してもらいましょう。', '下書きはコーヒーを飲んでからでも間に合います。',
+    '公開できそう', 'ツールバーのデザインはお任せします。', 'ハムレット', '読書会でハムレットを読みます。', '下書きはコーヒーを飲んでからでも間に合います。',
   ],
   id: [
     'Coba toolbar buatanmu', 'Teks tebal sudah siap.', 'Huruf miring sudah mulai condong.',
@@ -209,7 +209,7 @@ const samples = {
     'Baca panduan format sebelum mencoba semua tombol.', 'Rancang toolbar sendiri', 'Tambahkan tombol Tebal dulu.',
     'Instal Yurich', 'Tentukan tempat tombol Tebal', 'Satu tombol Tebal', 'Camilan untuk tinjauan kode',
     'Mencari nama toolbar lebih lama daripada membuatnya.', 'Sekarang giliran toolbar unjuk gigi.', 'Hapus baris ini. Kamu bisa mengurungkannya.', 'Uji',
-    'Siap terbit', 'Desain toolbar terserah kamu.', 'Minta @Ada mencoba tombol Tebal.', 'Drafnya bisa menunggu sampai habis minum kopi.',
+    'Siap terbit', 'Desain toolbar terserah kamu.', 'Hamlet', 'Klub buku kami memilih Hamlet.', 'Drafnya bisa menunggu sampai habis minum kopi.',
   ],
   de: [
     'Teste deine eigene Werkzeugleiste', 'Fett ist startklar.', 'Kursiv lehnt sich schon vor.',
@@ -219,7 +219,7 @@ const samples = {
     'Lies die Formatierungsanleitung, bevor du auf alle Schaltflächen klickst.', 'Bring deine eigene Werkzeugleiste mit', 'Füge zuerst eine Fett-Schaltfläche hinzu.',
     'Yurich installieren', 'Einen Platz für die Fett-Schaltfläche finden', 'Eine Fett-Schaltfläche', 'Ein Snack fürs Code-Review',
     'Die Namenssuche dauerte länger als der Bau der Werkzeugleiste.', 'Jetzt ist die Werkzeugleiste dran.', 'Lösche diese Zeile. Du kannst sie wiederherstellen.', 'Test',
-    'Bereit', 'Wie die Werkzeugleiste aussieht, entscheidest du.', 'Bitte @Ada, die Fett-Schaltfläche zu testen.', 'Der Entwurf kann bis nach dem Kaffee warten.',
+    'Bereit', 'Wie die Werkzeugleiste aussieht, entscheidest du.', 'Hamlet', 'Im Lesekreis lesen wir Hamlet.', 'Der Entwurf kann bis nach dem Kaffee warten.',
   ],
   ru: [
     'Попробуйте свою панель инструментов', 'Полужирный шрифт готов.', 'Курсив уже наклонился.',
@@ -229,7 +229,7 @@ const samples = {
     'Откройте руководство по форматированию, прежде чем нажимать все кнопки.', 'Соберите свою панель инструментов', 'Для начала добавьте кнопку полужирного начертания.',
     'Установить Yurich', 'Найти место для кнопки полужирного начертания', 'Кнопка полужирного начертания', 'Перекус для ревью кода',
     'Название для панели я придумывал дольше, чем собирал её.', 'Теперь слово за панелью инструментов.', 'Удалите эту строку. Правку можно отменить.', 'Тест',
-    'Готово', 'Дизайн панели инструментов остаётся за вами.', 'Попросите @Ada проверить кнопку полужирного начертания.', 'Черновик подождёт, пока вы выпьете кофе.',
+    'Готово', 'Дизайн панели инструментов остаётся за вами.', 'Гамлет', 'В клубе читаем «Гамлет».', 'Черновик подождёт, пока вы выпьете кофе.',
   ],
   fr: [
     'Essayez votre barre d’outils', 'Le gras est prêt.', 'L’italique penche déjà.',
@@ -239,7 +239,7 @@ const samples = {
     'Lisez le guide de mise en forme avant de cliquer sur tous les boutons.', 'Créez votre barre d’outils', 'Commencez par ajouter un bouton Gras.',
     'Installer Yurich', 'Trouver une place pour le bouton Gras', 'Un bouton Gras', 'De quoi grignoter pendant la revue de code',
     'J’ai passé plus de temps à nommer la barre d’outils qu’à la créer.', 'La parole est à la barre d’outils.', 'Supprimez cette ligne. Vous pouvez annuler.', 'Essai',
-    'Prêt à publier', 'À vous de choisir le style de la barre d’outils.', 'Demandez à @Ada de tester le bouton Gras.', 'Le brouillon peut attendre la fin du café.',
+    'Prêt à publier', 'À vous de choisir le style de la barre d’outils.', 'Hamlet', 'Notre club de lecture a choisi Hamlet.', 'Le brouillon peut attendre la fin du café.',
   ],
 } satisfies Record<Locale, Translation<typeof sampleKeys>>;
 
@@ -315,7 +315,7 @@ function exampleValues(locale: Locale) {
     exportResult: `<p><strong>${copy.exportSample}</strong></p>`,
     highlightResult: `<p>${copy.boldSample.replace('Yurich', '<mark>Yurich</mark>')}</p>`,
     calloutResult: `<aside>${copy.calloutSample}</aside>`,
-    mentionResult: `<p>${copy.mentionSample.replace('@Ada', '<cite data-id="42">@Ada</cite>')}</p>`,
+    citationResult: `<p>${copy.citationSample.replace(copy.citationTitle, `<cite data-id="42">${copy.citationTitle}</cite>`)}</p>`,
   };
 }
 

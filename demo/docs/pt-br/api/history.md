@@ -1,6 +1,6 @@
 # Histórico {#history}
 
-`editor.history` restaura conteúdo e seleção juntos. O modo somente leitura bloqueia desfazer e refazer.
+`editor.history` (`EditorHistory`) restaura conteúdo e seleção juntos. O modo somente leitura bloqueia desfazer e refazer.
 
 {{member:undo}}
 

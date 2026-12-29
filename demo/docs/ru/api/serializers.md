@@ -14,4 +14,10 @@
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+С `Bold` текстовый узел в первом абзаце `<p><strong>Yurich</strong></p>` содержит метку `bold`.
+
+{{example:document-json}}
+
 [Вывод HTML и JSON](/yurich/features/html-and-json/) · [Поля расширений](/yurich/extensions/reference/)

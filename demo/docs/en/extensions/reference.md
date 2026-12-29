@@ -12,4 +12,6 @@ Use these fields to define an `Extension` object. For an example with a validate
 | `keyboardShortcuts` | Map key combinations to command names. |
 | `isActive` | Report active state for the current selection. |
 
-An attribute rule returns the value to keep or `null`. Start with the public editing methods such as `setMark`, `setBlock`, and `setBlockStyle`. For a custom DOM operation, use `editor.change(edit)` to record the edit in history and normalize the result. See the [extension API](https://github.com/YUJOO-LEE/yurich#custom-extensions) for the full method list.
+An attribute rule returns the value to keep or `null`. Start with the public editing methods such as `setMark`, `setBlock`, and `setBlockStyle`. For a custom DOM operation, use [`editor.change(edit)`](/yurich/api/content/#change) to record the edit in history and normalize the result. See the [extension API](/yurich/api/commands-and-state/) for the full method list.
+
+[mark(), block(), Extension](/yurich/api/extensions/)

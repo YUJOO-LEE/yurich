@@ -9,6 +9,12 @@ export type Schema = {
   marks: ReadonlyMap<string, ResolvedMark>;
   /** @internal Resolve non-editable content before formatting with the same tag. */
   atom?: Extension['atom'];
+  /** @internal Shared inline lookup for serialization and sanitization. */
+  mark(el: Element): MarkSpec | undefined;
+  /** @internal Resolve non-editable boundaries before changing the selection. */
+  align?: () => void;
+  /** @internal Release atoms recorded before their extension was disabled. */
+  release?: (body: HTMLElement) => void;
   blocks: ReadonlyMap<string, BlockSpec>;
   /** @internal Supplied by the optional image extension. */
   image?: Extension['image'];
@@ -58,9 +64,13 @@ export const createSchema = (extensions: Extension[]): Schema => {
   }
 
   return {
-    marks, blocks, blockStyles, blockSelector: [...blocks.keys()].join(),
+    marks, blocks, blockStyles,
+    blockSelector: atom?.blockSelector(blocks) ?? [...blocks.keys()].join(),
     tags: [...marks.keys(), atom, ...blocks.keys()],
     image, atom,
+    mark(el) {
+      return atom?.read(el) ?? marks.get(el.localName);
+    },
     isDroppedTag, markAttributes: validatedMarkAttributes,
   };
 };
@@ -71,7 +81,7 @@ export const canonicalSpec = <T extends MarkSpec | BlockSpec>(specs: ReadonlyMap
 };
 
 export const isBlock = (node: Node, schema: Schema): node is HTMLElement =>
-  node instanceof HTMLElement && schema.blocks.has(node.localName);
+  node instanceof HTMLElement && schema.blocks.has(node.localName) && !schema.atom?.read(node);
 
 export const endsBlock = (node: Node, schema: Schema): boolean =>
   !node.nextSibling && (!node.parentNode || isBlock(node.parentNode, schema) || endsBlock(node.parentNode, schema));

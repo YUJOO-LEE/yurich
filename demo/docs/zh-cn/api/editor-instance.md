@@ -51,6 +51,8 @@
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 把 `yurich/markdown` 提供的 `Markdown` 注册到 `useEditor` 后即可导出 Markdown。
@@ -69,3 +71,23 @@
 {{example:set-markdown}}
 
 [提交和恢复 HTML](/yurich/#save-and-restore-html) · [编辑和历史记录](/yurich/features/history/)
+
+{{member:set-options}}
+
+只更新传入的选项。替换文档请使用 `setHTML()`。 创建编辑器时设置 `initialValue` 和 `historyLimit`。
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+React 中由 `EditorContent` 和 `useEditor` 处理。仅在自定义挂载时直接调用。 将编辑元素挂载到 `host`。
+
+{{member:unmount}}
+
+移除编辑元素，保留内容和历史记录以便重新挂载。
+
+{{member:destroy}}
+
+取消待处理通知并释放上传资源。`useEditor` 在清理时调用。

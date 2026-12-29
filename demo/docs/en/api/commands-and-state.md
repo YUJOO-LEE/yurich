@@ -19,7 +19,7 @@ editor.execute('toggleBold');
 editor.execute('setHeading', 2);
 ```
 
-[Insert a mention at the caret](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'June' })` → `@June`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 ## clearFormatting {#clear-formatting}
 
@@ -124,7 +124,7 @@ const quoted = editor.isBlockActive('blockquote');
 
 `editor.toggleList(tag: 'ol' | 'ul'): void`
 
-Toggles an ordered (`ol`) or bulleted (`ul`) list.
+Toggles an ordered (`ol`) or bulleted (`ul`) list. When you select a parent item and its children together, switching the list type changes only the parent. The nested list keeps its type and indentation.
 
 <!-- example:toggle-list -->
 ```ts
@@ -135,7 +135,7 @@ editor.toggleList('ul');
 
 `editor.isListActive(tag: 'ol' | 'ul'): boolean`
 
-Checks whether all selected blocks are items in the specified list type.
+Checks whether all selected blocks are items in the specified list type. When parent and child are selected together, only the parent determines the list type.
 
 <!-- example:is-list-active -->
 ```ts

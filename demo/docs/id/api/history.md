@@ -1,6 +1,6 @@
 # Riwayat {#history}
 
-`editor.history` memulihkan isi dan seleksi sekaligus. Mode hanya baca menonaktifkan urungkan dan ulangi.
+`editor.history` (`EditorHistory`) memulihkan isi dan seleksi sekaligus. Mode hanya baca menonaktifkan urungkan dan ulangi.
 
 {{member:undo}}
 

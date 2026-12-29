@@ -12,6 +12,8 @@ Das Ergebnis von `useEditor()` als `editor` übergeben. Kinder greifen mit `useE
 
 Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Mit `Image` kannst du Bilddateien aus der Zwischenablage einfügen oder in den Editor ziehen.
 
+**`EditorContentProps`**
+
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
 | `className?` | `string` | CSS-Klasse des Felds. |

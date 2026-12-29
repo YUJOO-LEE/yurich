@@ -5,7 +5,7 @@ export const documentExamples = {
   'quick-start.md': ['quick-start', 'article', 'persistence'],
   'extensions/mark.md': ['custom-mark'],
   'extensions/block.md': ['custom-block'],
-  'extensions/extension-object.md': ['mention'],
+  'extensions/extension-object.md': ['citation'],
 } as const;
 
 export const exampleIds = [...guideIds, ...Object.values(documentExamples).flat()];
@@ -61,7 +61,7 @@ export const exampleFallbacks = {
   article: '{{copy:articleResult}}',
   'custom-mark': '{{copy:highlightResult}}',
   'custom-block': '{{copy:calloutResult}}',
-  mention: '{{copy:mentionResult}}',
+  citation: '{{copy:citationResult}}',
 } satisfies Record<Exclude<ExampleId, 'persistence'>, string>;
 
 export function readExamples(markdown: string) {

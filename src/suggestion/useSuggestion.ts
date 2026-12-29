@@ -1,10 +1,11 @@
-import { useEffect, useId, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import type { EditorInstance } from '../core/types';
 import { bindSuggestions, type SuggestionState } from './controller';
 
 export function useSuggestion(editor: EditorInstance) {
   const id = useId();
   const [state, setState] = useState<SuggestionState | null>(null);
+  const pressed = useRef<SuggestionState['select'] | null>(null);
   const root = useSyncExternalStore(editor.subscribe, () => editor.el?.isConnected ? editor.el : null, () => null);
   useEffect(() => {
     if (root) return bindSuggestions(editor, root, setState);
@@ -19,6 +20,7 @@ export function useSuggestion(editor: EditorInstance) {
     root.setAttribute('aria-autocomplete', 'list');
     root.setAttribute('aria-controls', id);
     return () => {
+      pressed.current = null;
       for (const [key, value] of previous) {
         if (value === null) root.removeAttribute(key);
         else root.setAttribute(key, value);
@@ -37,9 +39,14 @@ export function useSuggestion(editor: EditorInstance) {
     const bottom = top + list.clientHeight;
     if (option.top < top) list.scrollTop += option.top - top;
     else if (option.bottom > bottom) list.scrollTop += option.bottom - bottom;
-  }, [active, root, id]);
+  }, [active, root, id, state?.items]);
 
   if (!state) return null;
+  const { select } = state;
+  const onMouseDown = (event: MouseEvent) => {
+    event.preventDefault();
+    pressed.current = select;
+  };
   return {
     ...state,
     listProps: { id, role: 'listbox', 'aria-busy': state.loading },
@@ -48,8 +55,12 @@ export function useSuggestion(editor: EditorInstance) {
       role: 'option',
       tabIndex: -1,
       'aria-selected': index === active,
-      onMouseDown: (event: MouseEvent) => event.preventDefault(),
-      onClick: () => state.select(index),
+      onMouseDown,
+      onClick: (event?: MouseEvent) => {
+        const start = pressed.current;
+        pressed.current = null;
+        if (!event?.detail || !start || start === select) select(index);
+      },
     }),
   };
 }

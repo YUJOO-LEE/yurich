@@ -145,12 +145,12 @@ editor.execute('setLink', { href: 'https://example.com' });
 - Removing a mark from part of a marked run keeps the mark on the rest.
 - `editor.execute('clearFormatting')` removes inline formatting and links from selected text while preserving block structure. It needs no extension. An app command registered under the same name takes precedence.
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
-- List commands apply to the selected items only. Turning one item of a list off, or into another list type, splits the list around it.
+- List commands apply to the selected items. Changing or removing the list type of a middle item splits the surrounding list. When you select a parent and its children together, switching list types changes only the parent. The nested list keeps its type and indentation.
 - A heading, blockquote or code block applied inside a list takes the item out of the list.
 
 ### Autocomplete and mentions
 
-Register `Mention.configure({ items })` from `yurich/suggestion` and render one `SuggestionList` next to the editor. Type `@` and press Enter to insert `@June`.
+Requires Yurich 0.6 or later. Register `Mention.configure({ items })` from `yurich/suggestion` and render one `SuggestionList` next to the editor. Type `@` and press Enter to insert `@June`.
 
 ```tsx
 import { EditorContent, EditorProvider, Heading, useEditor } from 'yurich';
@@ -264,10 +264,13 @@ Use `Image.configure({ resize: false })` to hide the handles. To change their co
 For keyboard users, provide a size control that calls `updateImage`. Enable it with `useIsActive(editor, 'image')`. For example, set a selected logo to 48 pixels wide and let its height follow the original proportions.
 
 ```ts
+import type { EditorInstance } from 'yurich';
 import type { ImageUpdate } from 'yurich/image';
 
-const logo: ImageUpdate = { width: 48, height: null, alt: 'Small logo' };
-editor.execute('updateImage', logo);
+function resizeLogo(editor: EditorInstance) {
+  const logo: ImageUpdate = { width: 48, height: null, alt: 'Small logo' };
+  editor.execute('updateImage', logo);
+}
 ```
 
 Use positive integer pixel sizes. Omitted fields keep their values and `null` clears a dimension. Use `editor.execute('removeImage')` to remove the selection.
@@ -334,6 +337,8 @@ Yurich checks each returned URL against the current `allowSource` policy. Removi
 
 ## API Reference
 
+See the [API reference](https://leeyujoo.com/yurich/api/) for method signatures, [extensions](https://leeyujoo.com/yurich/api/extensions/), [images](https://leeyujoo.com/yurich/api/image/) and [autocomplete](https://leeyujoo.com/yurich/api/suggestion/).
+
 ### `useEditor(options)`
 
 Creates an editor instance that lives as long as the component.
@@ -380,11 +385,14 @@ Creates an editor instance that lives as long as the component.
 | `history.undo` / `history.redo` | `() => void` | Undo / redo |
 | `history.canUndo` / `history.canRedo` | `() => boolean` | Whether undo / redo is available |
 | `subscribe` | `(listener: () => void) => () => void` | Call `listener` whenever content, selection, or history changes. Returns an unsubscribe function. |
+| `extensions` | `Extension[]` | Currently registered extensions |
+| `revision` | `number` | Increases when the editor notifies subscribers, including selection changes |
+| `setOptions` | `(options: Partial<EditorOptions>) => void` | Update options such as `maxLength`. Use `setHTML` to replace content. |
 | `el` | `HTMLElement \| null` | The editable element. `null` until `EditorContent` first mounts. |
 
 The instance itself never changes, so reading `editor.isActive(...)` or `editor.history.canUndo()` during render does not re-render the component. Read them through the hooks below.
 
-The methods for writing extensions are listed under [Custom Extensions](#custom-extensions).
+React manages [mount, unmount and destroy](https://leeyujoo.com/yurich/api/editor-instance/#mount). See [Custom Extensions](#custom-extensions) for formatting methods and [Markdown](#markdown) for `getMarkdown` and `setMarkdown`.
 
 ### Character and word counts
 
@@ -494,12 +502,14 @@ For `<EditorContent className="body" ariaLabel="Article" placeholder="Write here
 
 ### Serializers
 
-Convert any element with the rules of a set of extensions:
+Pass an element and the extensions that define its allowed formatting.
 
 ```ts
 import { toHTML, toJSON, Bold, Link } from 'yurich';
 
-const html = toHTML(element, [Bold, Link]);
+const element = document.createElement('div');
+element.innerHTML = '<p><b>Yurich</b></p>';
+const html = toHTML(element, [Bold, Link]); // '<p><strong>Yurich</strong></p>'
 const json = toJSON(element, [Bold, Link]);
 ```
 
@@ -549,13 +559,16 @@ Pass `Markdown` from `yurich/markdown` to `useEditor()` to enable `editor.setMar
 import { Bold, Heading, useEditor } from 'yurich';
 import { Markdown } from 'yurich/markdown';
 
-const editor = useEditor({ extensions: [Heading, Bold], markdown: Markdown });
-
-// In the browser, after EditorContent mounts:
-editor.setMarkdown('## Notes\n\n**Hello**', { history: false });
-editor.getHTML(); // '<h2>Notes</h2><p><strong>Hello</strong></p>'
-editor.getMarkdown(); // '## Notes\n\n**Hello**'
+export function useNotes() {
+  const editor = useEditor({ extensions: [Heading, Bold], markdown: Markdown });
+  function loadNotes() {
+    editor.setMarkdown('## Notes\n\n**Hello**', { history: false });
+  }
+  return { editor, loadNotes };
+}
 ```
+
+Call `loadNotes()` from a button after mounting `EditorContent`. Then `editor.getHTML()` returns `<h2>Notes</h2><p><strong>Hello</strong></p>` and `editor.getMarkdown()` returns `'## Notes\n\n**Hello**'`.
 
 `setMarkdown()` replaces the document through Yurich’s schema and adds one undo step by default. In the browser, calling it before `EditorContent` mounts sets the initial document. `getMarkdown()` writes Markdown directly from the editable DOM and returns an empty string before the first mount. The Markdown lexer ships in the optional entry.
 
@@ -590,7 +603,11 @@ const Citation: Extension = {
     attrs: { 'data-id': value => (value && /^\d+$/.test(value) ? value : null) },
   }],
   commands: {
-    setCitation: (editor, value) => editor.setMark('cite', { 'data-id': String(value) }),
+    setCitation(editor, value) {
+      if (typeof value === 'string' && /^\d+$/.test(value)) {
+        editor.setMark('cite', { 'data-id': value });
+      }
+    },
     removeCitation: editor => editor.removeMark('cite'),
   },
   isActive: editor => editor.isMarkActive('cite'),
@@ -625,7 +642,7 @@ Tags are lowercase. An attribute is kept only when the mark declares a rule for 
 | `setBlockStyle(property, value)` / `getBlockStyle(property)` | A style declared in `blockStyles` |
 | `change(edit)` | Run your own DOM edit on `editor.el`. The document is normalized, recorded in history and reported afterwards. |
 
-All of them act on the selection inside this editor and do nothing when the selection is elsewhere.
+Formatting methods use the current selection inside this editor. `change(edit)` also supports direct DOM edits without a selection.
 
 ## Internals
 

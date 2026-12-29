@@ -150,6 +150,28 @@ test('composing over a selection replaces it', async ({ page }) => {
   await expectHTML(page, '<p>hello 세계</p>');
 });
 
+test('Korean composition over a selected mention ends on commit and cancellation', async ({ page }) => {
+  await openHarness(page, '/tests/harness/?suggestions');
+  const cdp = await page.context().newCDPSession(page);
+  const mention = '<span data-mention-id="42" contenteditable="false">@유주</span>';
+  const original = '<p>x' + mention + 'y' + mention + '</p>';
+  for (const committed of ['한', '']) {
+    await page.evaluate(html => {
+      const a = window.harness.editors.a;
+      a.setHTML(html, { history: false });
+      a.focus();
+    }, original);
+    await caret(page, 'x');
+    await page.keyboard.press('Shift+ArrowRight');
+    await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+    if (committed) await cdp.send('Input.insertText', { text: committed });
+    else await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
+    expect(await getHTML(page)).toBe('<p>x' + committed + 'y' + mention + '</p>');
+    await undoKey(page);
+    expect(await getHTML(page)).toBe(original);
+  }
+});
+
 test('a composed syllable is undone as a whole', async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   await setContent(page, '<p>가</p>');

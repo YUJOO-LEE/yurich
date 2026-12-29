@@ -13,7 +13,7 @@ Führt einen Befehl aus. Unbekannte Namen lösen einen Fehler aus. Das Beispiel 
 
 {{example:execute}}
 
-[Erwähnung am Cursor einfügen](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Lea' })` → `@Lea`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@ Prüft, ob alle ausgewählten Blöcke dem Tag entsprechen.
 
 {{member:toggle-list}}
 
-Schaltet eine nummerierte Liste (`ol`) oder Aufzählung (`ul`) um.
+Schaltet eine nummerierte Liste (`ol`) oder Aufzählung (`ul`) um. Wenn du einen Eintrag und seine Unterpunkte zusammen auswählst, ändert sich nur der Listentyp des übergeordneten Eintrags. Die Unterliste behält ihren Typ und ihre Einrückung.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-Prüft, ob alle ausgewählten Blöcke Einträge des Listentyps sind.
+Prüft, ob alle ausgewählten Blöcke Einträge des Listentyps sind. Bei gemeinsamer Auswahl zählt nur der Listentyp des übergeordneten Punkts.
 
 {{example:is-list-active}}
 

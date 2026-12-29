@@ -4,6 +4,6 @@ Teste den Befehl, das Speichern und Laden von HTML, die JSON-Ausgabe und R체ckg�
 
 ## Pr체fschritte {#checks}
 
-1. Registriere die Erweiterung und teste den Befehl an der vorgesehenen Auswahl.
+1. Markiere im [Beispiel f체r Inline-Formate](/yurich/extensions/mark/) **Yurich** und klicke auf **{{copy:highlight}}**. Pr체fe, ob `<mark>Yurich</mark>` im HTML steht.
 2. Speichere mit `getHTML()` und lade mit derselben Erweiterungsliste. Pr체fe, ob Tags und Attribute erhalten bleiben.
 3. Pr체fe die JSON-Ausgabe und ob R체ckg채ngig den vorherigen Inhalt wiederherstellt.

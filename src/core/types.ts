@@ -50,9 +50,12 @@ export type Extension = {
   name: string;
   marks?: MarkSpec[];
   /** @internal Non-editable inline content recognized before ordinary formatting. */
-  atom?: (element: Element) => MarkSpec | undefined;
+  atom?: {
+    blockSelector(blocks: ReadonlyMap<string, BlockSpec>): string;
+    read(element: Element): MarkSpec | undefined;
+  };
   /** @internal Attach optional editing behavior on mount or extension changes. */
-  bind?: (editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean }) => void;
+  bind?: (editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean }, schema: Schema) => void;
   /** @internal Image integration supplied by yurich/image. */
   image?: ImageSpec;
   blocks?: BlockSpec[];

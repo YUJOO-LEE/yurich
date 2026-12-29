@@ -12,4 +12,6 @@
 | `keyboardShortcuts` | कुंजियों के कॉम्बिनेशन को कमांड से जोड़ें |
 | `isActive` | मौजूदा चयन में सक्रिय स्थिति बताएँ |
 
-ऐट्रिब्यूट का नियम रखने वाली वैल्यू या `null` लौटाता है। `setMark`, `setBlock` और `setBlockStyle` जैसे सार्वजनिक मेथड इस्तेमाल करें। सीधे DOM में बदलाव के लिए `editor.change(edit)` के अंदर एडिट करें ताकि हिस्ट्री और नॉर्मलाइज़ेशन अपडेट हों। सभी मेथड [एक्सटेंशन API](https://github.com/YUJOO-LEE/yurich#custom-extensions) में हैं।
+ऐट्रिब्यूट का नियम रखने वाली वैल्यू या `null` लौटाता है। `setMark`, `setBlock` और `setBlockStyle` जैसे सार्वजनिक मेथड इस्तेमाल करें। सीधे DOM में बदलाव के लिए [`editor.change(edit)`](/yurich/api/content/#change) के अंदर एडिट करें ताकि हिस्ट्री और नॉर्मलाइज़ेशन अपडेट हों। सभी मेथड [एक्सटेंशन API](/yurich/api/commands-and-state/) में हैं।
+
+[mark(), block(), Extension](/yurich/api/extensions/)

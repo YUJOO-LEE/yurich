@@ -13,7 +13,7 @@ Executa o comando pelo nome. Um nome desconhecido gera um erro. O exemplo requer
 
 {{example:execute}}
 
-[Inserir menção no cursor](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Ana' })` → `@Ana`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@ Verifica se todos os blocos selecionados têm a tag indicada.
 
 {{member:toggle-list}}
 
-Alterna entre ativar e desativar listas numeradas (`ol`) ou com marcadores (`ul`).
+Alterna entre ativar e desativar listas numeradas (`ol`) ou com marcadores (`ul`). Ao selecionar um item junto com seus subitens e mudar o tipo de lista, só o item principal muda. A sublista mantém o tipo e o recuo.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-Verifica se todos os blocos são itens do tipo de lista indicado.
+Verifica se todos os blocos são itens do tipo de lista indicado. Ao selecionar o item principal e os subitens juntos, vale o tipo do item principal.
 
 {{example:is-list-active}}
 

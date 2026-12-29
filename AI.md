@@ -4,7 +4,7 @@ Yurich is a headless React 18+ rich text editor built on native `contentEditable
 
 ## Start with the installed version
 
-Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Import from `yurich`. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
+Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Use `yurich` for core imports. Check the matching declarations in `dist/image.d.ts`, `dist/markdown.d.ts` and `dist/suggestion.d.ts` for optional entry points. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
 
 ## Set up the editor
 
@@ -12,7 +12,7 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 - Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. Unknown command names throw at runtime. Only registered formatting is preserved by the document schema.
 - Typing shortcuts work automatically with `Heading`, `OrderedList`, `UnorderedList`, `Blockquote`, and `Bold`. Pass `inputRules: false` to `useEditor` to keep literal markers while retaining manual commands. These shortcuts do not require `yurich/markdown`.
 - Register `Link` for automatic URLs on Space, Enter and paste. Use `autoLink: false` to keep manual links only. The built-in `editor.execute('clearFormatting')` clears inline formatting on a selection unless the app overrides that command.
-- Import `Mention`, `SlashCommands`, `Suggestion`, `SuggestionList` and `useSuggestion` from `yurich/suggestion` when available. Register `Mention.configure({ items: [{ id: '42', label: 'June' }] })` for @ search. Render one `<SuggestionList editor={editor} ariaLabel="Suggestions" />` beside `EditorContent`, or use `useSuggestion(editor)` for custom rendering. Spread `listProps` and `getItemProps(index)` on the list and options.
+- Import `Mention`, `SlashCommands`, `Suggestion`, `SuggestionList` and `useSuggestion` from `yurich/suggestion` in Yurich 0.6 or later. Register `Mention.configure({ items: [{ id: '42', label: 'June' }] })` for @ search. Render one `<SuggestionList editor={editor} ariaLabel="Suggestions" />` beside `EditorContent`, or use `useSuggestion(editor)` for custom rendering. Spread `listProps` and `getItemProps(index)` on the list and options.
 - Search for `John Smith` with `@John`. The first whitespace ends a query. Inline `items(query, signal)` functions work across React renders. Forward `signal` to `fetch` to cancel when the query changes or the menu closes. A replacement function applies to the next query. To discard an active search, keep `useEditor` in the parent and change only the menu component's React `key`.
 - For slash commands register the command owner, e.g. `Heading`, and `SlashCommands({ items: [{ label: 'Heading', command: 'setHeading', value: 2 }] })`. Use `Suggestion({ trigger, items, onSelect })` for custom triggers. The editor removes the query before invoking `onSelect(editor, item)`.
 - For direct insertion register `Mention` and run `editor.execute('insertMention', { id: '42', label: 'June' })`. Valid mentions take precedence over custom `span` marks in either registration order. A mention is indivisible. Count the visible name including @. HTML and the JSON text mark's `attrs['data-mention-id']` preserve the ID. Validate IDs and permissions server-side before sending notifications.
@@ -34,6 +34,7 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 
 - `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.
 - Use `onChange(html)` for a preview or deferred persistence outside the editor. Keep that state outside `EditorContent` and avoid calling `setHTML` in the change callback. Replacing the document on each input can interrupt typing and IME composition.
+- For Markdown, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor`. Call `editor.setMarkdown(source)` and `editor.getMarkdown()`. Save HTML to retain mention IDs, image dimensions and custom marks.
 - Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML to preserve editor-specific formatting when reopening a document. To enable `editor.setMarkdown()` and `editor.getMarkdown()`, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor()`. Call `setMarkdown()` in the browser. Check the supported formatting in the README before choosing Markdown as the storage format.
 
 ## Verify the flow
@@ -45,4 +46,7 @@ Select a word and click the formatting button. Submit and check the exact HTML, 
 - [Formatting commands](https://leeyujoo.com/yurich/api/commands-and-state.md)
 - [React hooks and editor options](https://leeyujoo.com/yurich/api/use-editor.md)
 - [Saving and restoring a selection](https://leeyujoo.com/yurich/api/selection.md)
+- [Extension factories and commands](https://leeyujoo.com/yurich/api/extensions.md)
+- [Image commands and uploads](https://leeyujoo.com/yurich/api/image.md)
+- [Autocomplete, mentions and slash commands](https://leeyujoo.com/yurich/api/suggestion.md)
 - [Extension field reference](https://leeyujoo.com/yurich/extensions/reference.md)

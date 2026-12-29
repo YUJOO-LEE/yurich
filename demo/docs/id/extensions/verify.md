@@ -4,6 +4,6 @@ Periksa perintah, hasil simpan dan muat HTML, JSON, dan undo sebelum menggunakan
 
 ## Langkah verifikasi {#checks}
 
-1. Daftarkan ekstensi dan pastikan perintah berlaku pada pilihan yang dimaksud.
+1. Di [contoh format sebaris](/yurich/extensions/mark/), pilih **Yurich** dan klik **{{copy:highlight}}**. Pastikan HTML memuat `<mark>Yurich</mark>`.
 2. Simpan melalui `getHTML()` dan muat lagi dengan daftar ekstensi yang sama. Periksa tag dan atributnya.
 3. Periksa keluaran JSON dan pastikan undo mengembalikan konten sebelumnya.

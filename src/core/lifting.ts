@@ -49,6 +49,7 @@ const liftParts = <T extends Node | Node[]>(
   parts: T[],
   lift: (part: T) => HTMLElement[] | null,
   parent?: HTMLElement,
+  collapsed?: boolean,
 ): HTMLElement | null => {
   const output = container.ownerDocument.createDocumentFragment();
   let remainder: HTMLElement | null = null;
@@ -64,7 +65,7 @@ const liftParts = <T extends Node | Node[]>(
     if (moved) {
       retainRemainder();
       output.append(...moved);
-      last = moved[moved.length - 1];
+      last = moved[collapsed ? 0 : moved.length - 1];
     } else if (last) {
       remainder ??= container.cloneNode(false) as HTMLElement;
       remainder.append(...(Array.isArray(part) ? part : [part]));
@@ -100,26 +101,20 @@ const unwrapItem = (item: HTMLElement, schema: Schema): HTMLElement[] => {
   return blocks;
 };
 
-export const liftListItems = (items: HTMLElement[], schema: Schema, caret?: Node): HTMLElement | null => {
+export const liftListItems = (items: HTMLElement[], schema: Schema, collapsed?: boolean): HTMLElement | null => {
   const lists = new Set<HTMLElement>();
   const selected = new Set(items);
   let last: HTMLElement | null = null;
   for (const item of selected) {
     const list = item.parentElement;
-    if (!isList(list)) {
+    if (isList(list)) lists.add(list);
+    else {
       const blocks = unwrapItem(item, schema);
       item.replaceWith(...blocks);
       last = blocks[0];
-      continue;
     }
-    if (lists.has(list)) continue;
-    // Moving a selected ancestor already lifts its descendants by one level.
-    let ancestor = list.parentElement;
-    while (ancestor && !selected.has(ancestor)) ancestor = ancestor.parentElement;
-    if (!ancestor) lists.add(list);
   }
 
-  let caretBlock: HTMLElement | null = null;
   for (const list of lists) {
     const parent = list.parentElement?.localName === 'li' ? list.parentElement : undefined;
     const children: ChildNode[] = [...(parent ? list.childNodes : list.children)];
@@ -130,24 +125,9 @@ export const liftListItems = (items: HTMLElement[], schema: Schema, caret?: Node
         fillEmpty(item);
         return [item];
       }
-      const containsCaret = caret && item.contains(caret);
       item.remove();
-      const blocks = unwrapItem(item, schema);
-      if (containsCaret) caretBlock = blocks.find(block => block.contains(caret)) ?? blocks[0];
-      return blocks;
-    }, parent) ?? last;
+      return unwrapItem(item, schema);
+    }, parent, collapsed) ?? last;
   }
-  return caretBlock ?? last;
-};
-
-export const convertListItem = (item: HTMLElement, tag: string): HTMLElement => {
-  const list = item.parentElement;
-  if (isList(list)) {
-    const tail = list.cloneNode(false) as HTMLElement;
-    while (item.nextSibling) tail.append(item.nextSibling);
-    list.after(item);
-    if (tail.firstChild) item.after(tail);
-    if (!list.firstChild) list.remove();
-  }
-  return renameElement(item, tag);
+  return last;
 };

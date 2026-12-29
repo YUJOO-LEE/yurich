@@ -12,4 +12,6 @@
 | `keyboardShortcuts` | 키 조합을 명령에 연결 |
 | `isActive` | 현재 선택 영역에서 활성 여부 반환 |
 
-속성 규칙은 유지할 값 또는 `null`을 반환합니다. `setMark`, `setBlock`, `setBlockStyle` 같은 공개 메서드를 사용할 수 있습니다. DOM을 직접 편집해야 한다면 `editor.change(edit)`로 감싸 문서를 정규화하고 이력에 기록하세요. 전체 메서드는 [확장 API](https://github.com/YUJOO-LEE/yurich#custom-extensions)를 참고하세요.
+속성 규칙은 유지할 값 또는 `null`을 반환합니다. `setMark`, `setBlock`, `setBlockStyle` 같은 공개 메서드를 사용할 수 있습니다. DOM을 직접 편집해야 한다면 [`editor.change(edit)`](/yurich/api/content/#change)로 감싸 문서를 정규화하고 이력에 기록하세요. 서식과 목록을 다룰 때는 [서식 API](/yurich/api/commands-and-state/)를 참고하세요.
+
+[mark(), block(), Extension](/yurich/api/extensions/)

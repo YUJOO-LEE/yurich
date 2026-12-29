@@ -70,6 +70,11 @@ export function createDocumentationContent(site: DocumentationSite) {
       if (!copy) throw new Error('Missing guide ' + locale + '/' + guide);
       const [setup, tryIt, behavior] = guideHeadings[locale];
       const fence = '\x60'.repeat(3);
+      const root = publicUrl(localePath(locale, ''));
+      const links = ['[' + locales[locale].features + '](' + root + 'features/)'];
+      if (Object.hasOwn(apiTopics, guide)) {
+        links.push('[' + locales[locale].api + '](' + root + topicLocation('api', guide).route + ')');
+      }
       return localizeExample([
         '# ' + copy.label + ' {#' + guide + '}',
         featureDescriptions[locale][guide],
@@ -80,7 +85,7 @@ export function createDocumentationContent(site: DocumentationSite) {
         fence + 'tsx\n' + featureGuides[guide] + '\n' + fence,
         '## ' + behavior + ' {#behavior}',
         copy.notes,
-        '[' + locales[locale].features + '](' + publicUrl(localePath(locale, '')) + 'features/)',
+        links.join(' · '),
       ].join('\n\n') + '\n', locale);
     }
 
@@ -101,7 +106,7 @@ export function createDocumentationContent(site: DocumentationSite) {
     if (filename === sections.extensions.markdown || filename === sections.api.markdown) {
       const pages = filename === sections.extensions.markdown ? extensionGuideIds.map(id => readExtensionGuide(locale, id))
         : apiTopicIds.map(id => readApiTopic(locale, id));
-      return source.trimEnd() + '\n\n' + pages.map(({ label, url }) => '- [' + label + '](' + url + ')').join('\n') + '\n';
+      return localizeLinks(source.trimEnd(), locale) + '\n\n' + pages.map(({ label, url }) => '- [' + label + '](' + url + ')').join('\n') + '\n';
     }
     if (locale === 'en') return localizeExample(source.replace(/^<!-- example:[a-z-]+ -->\n/gm, ''), locale);
 

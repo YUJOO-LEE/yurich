@@ -1,4 +1,5 @@
 import { enclosingFormat } from './blocks';
+import { isListTag } from './dom';
 import { isolatePiece, wrapMark } from './marks';
 import { collapseAfter } from './selection';
 import { canonicalSpec, type Schema } from './schema';
@@ -39,7 +40,7 @@ export const applyInputRule = (
   const [tag, type] = rule;
   if (canonicalSpec(schema.blocks, tag)?.type !== type) return;
   editor.change(() => {
-    if (tag === 'ul' || tag === 'ol') editor.toggleList(tag);
+    if (isListTag(tag)) editor.toggleList(tag);
     else editor.setBlock(tag);
     node.deleteData(0, end);
     if (!node.length && !node.nextSibling) node.after(document.createElement('br'));

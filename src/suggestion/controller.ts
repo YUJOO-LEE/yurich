@@ -1,5 +1,5 @@
 import type { EditorInstance } from '../core/types';
-import { activeSearches, sourceOf, type Source, type SuggestionItem } from './extensions';
+import { activeSearches, isInlineMark, sourceOf, type Source, type SuggestionItem } from './extensions';
 
 export type SuggestionState = {
   trigger: string;
@@ -41,11 +41,10 @@ function findMatch(editor: EditorInstance, root: HTMLElement) {
   if (!found || node.parentElement!.closest('a,code,pre,[contenteditable=false]')) return;
   const { start, source } = found;
   if (!start) {
-    let previous: Node | null = node.previousSibling;
-    for (let parent = node.parentElement; !previous && parent && parent.parentNode !== root; parent = parent.parentElement) {
-      if (parent.localName === 'li') break;
-      previous = parent.previousSibling;
-    }
+    let first: Node = node;
+    while (!first.previousSibling && first.parentNode && isInlineMark(editor, first.parentNode)) first = first.parentNode;
+    let previous: Node | null = first.previousSibling;
+    while (previous?.lastChild && isInlineMark(editor, previous)) previous = previous.lastChild;
     if (previous && previous.nodeName !== 'BR' &&
         (source.trigger === '/' || !/\s$/.test(previous.textContent ?? ''))) return;
   } else if (source.trigger === '/') return;
@@ -70,7 +69,7 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
   let pending: AbortController | undefined;
   let match: ReturnType<typeof findMatch>;
   let composing = false;
-  let editingQuery = false;
+  let editingQuery: InputEvent | undefined;
   let disposed = false;
   let pressing = false;
   const doc = root.ownerDocument;
@@ -79,13 +78,13 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     publish(state);
   };
 
-  const close = () => {
+  const close = (notify = true) => {
     if (!match) return;
     match = undefined;
     activeSearches.delete(editor);
     const request = pending;
     pending = undefined;
-    if (!pressing || !root.isConnected) update(null);
+    if (notify && (!pressing || !root.isConnected)) update(null);
     request?.abort();
   };
 
@@ -96,19 +95,23 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     if (!match && active) update(null);
   };
 
-  const current = () => {
+  const current = (next = match && findMatch(editor, root)) => {
     if (!match) return false;
-    const next = findMatch(editor, root);
-    if (next && next.node === match.node && next.start === match.start &&
-        next.source.trigger === match.source.trigger && next.query === match.query) return true;
+    if (next && next.node === match.node && next.start === match.start && next.source.trigger === match.source.trigger) {
+      if (next.query === match.query) return true;
+      // The editor can notify subscribers before input. Replace the results in one render.
+      if (editingQuery && !editingQuery.defaultPrevented) return false;
+    }
     close();
     return false;
   };
 
   const search = () => {
-    if (composing || disposed || current()) return;
+    if (composing || disposed) return;
     const found = findMatch(editor, root);
-    if (!found) return;
+    if (!found) return close();
+    if (current(found)) return;
+    close(false);
     match = found;
     const { node, start, end, source, query } = found;
     let extensions = editor.extensions;
@@ -202,7 +205,8 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     update({ ...active, activeIndex: (active.activeIndex + count + delta) % count });
   };
   const beforeInput = (event: InputEvent) => {
-    editingQuery = !!match && event.inputType.startsWith('delete');
+    editingQuery = match && !event.isComposing &&
+      (event.inputType === 'insertText' || event.inputType.endsWith('Backward')) ? event : undefined;
     if (event.inputType !== 'insertParagraph' || !active?.items.length || composing ||
         event.isComposing || !event.cancelable || event.defaultPrevented || !current()) return;
     event.preventDefault();
@@ -212,7 +216,10 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
   const input = (event: Event) => {
     if (event instanceof InputEvent && !event.isComposing &&
         (event.inputType === 'insertText' || (editingQuery && event.inputType.startsWith('delete')))) {
-      queueMicrotask(search);
+      queueMicrotask(() => {
+        search();
+        editingQuery = undefined;
+      });
     }
   };
   const start = () => {
@@ -225,6 +232,7 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
   };
   const blur = () => {
     composing = false;
+    editingQuery = undefined;
     close();
   };
   doc.addEventListener('mousedown', press, true);

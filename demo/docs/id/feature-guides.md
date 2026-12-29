@@ -120,6 +120,7 @@ Aktifkan `OrderedList` dan panggil `toggleOrderedList` untuk langkah berurutan.
 | Format otomatis | Ketik `1.` di awal paragraf lalu tekan Spasi untuk memulai daftar bernomor. |
 | Item daftar | Kursor di dalam item menargetkan item itu. |
 | Item di tengah | Melepas format item di tengah dapat membagi daftar. |
+| Daftar bertingkat | Jika Anda memilih item induk beserta subitemnya lalu mengubah jenis daftar, hanya item induk yang berubah. Jenis dan indentasi subdaftar tetap sama. |
 
 # Daftar berpoin {#unordered-list}
 
@@ -132,6 +133,7 @@ Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 | --- | --- |
 | Format otomatis | Ketik `-` di awal paragraf lalu tekan Spasi untuk memulai daftar berpoin. |
 | Ubah jenis daftar | Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih. |
+| Daftar bertingkat | Jika Anda memilih item induk beserta subitemnya lalu mengubah jenis daftar, hanya item induk yang berubah. Jenis dan indentasi subdaftar tetap sama. |
 
 # Blok kutipan {#blockquote}
 

@@ -46,7 +46,7 @@
 `Strikethrough`를 등록하고 버튼에 `toggleStrikethrough`를 연결하세요. 내용은 그대로 두면서 선택 영역에 취소선을 그을 때 사용합니다.
 
 1. 예문에서 “Yurich”를 선택하세요.
-2. **{{copy:strike}}**를 누르세요. 글자는 그대로 남고 가운데에 선이 생깁니다.
+2. **{{copy:strike}}**을 누르세요. 글자는 그대로 남고 가운데에 선이 생깁니다.
 3. 같은 버튼을 다시 누르세요. 선이 사라집니다.
 
 | 상황 | 동작 |
@@ -87,7 +87,7 @@
 
 `yurich/image`의 `Image`를 등록하고 버튼에서 `editor.execute('pickImage')`를 호출하세요. 사진을 고르면 원래 커서 위치에 들어갑니다. URL이 있다면 `insertImage`에 주소와 대체 텍스트를 전달하세요.
 
-1. “Yurich” 앞에서 **{{copy:insertImage}}**을 누르세요. 양쪽에 로고가 나타납니다.
+1. “Yurich” 앞에 커서를 놓고 **{{copy:insertImage}}**을 누르세요. 편집기와 적용 결과에 로고가 나타납니다.
 2. 편집기에서 로고를 선택하고 모서리를 끌어 보세요. 가로세로 비율이 유지됩니다.
 3. **{{copy:resizeImage}}** 버튼으로 너비를 맞춘 뒤 **{{copy:removeImage}}**를 눌러 로고를 지우세요.
 4. **{{copy:chooseImages}}**으로 사진을 골라 보세요. 스크린샷을 붙여넣거나 사진 파일을 끌어 놓아도 편집기에만 미리보기가 나타납니다.
@@ -132,12 +132,13 @@
 | HTML로 저장 | `<ol>` 안에 두 개의 `<li>`가 생깁니다. |
 | 자동 서식 | 문단 맨 앞에서 `1.`을 입력하고 스페이스를 누르면 번호 목록이 시작됩니다. |
 | 한 항목만 변경 | 커서가 있는 항목에만 적용합니다. 중간 항목을 해제하거나 바꾸면 앞뒤 목록이 나뉠 수 있습니다. |
+| 중첩 목록 | 상위 항목과 그 아래 항목을 함께 선택해 목록 종류를 바꾸면 상위 항목만 바뀝니다. 하위 목록은 종류와 들여쓰기를 유지합니다. |
 
 # 글머리 목록 {#unordered-list}
 
 순서가 상관없는 항목에는 `UnorderedList`를 등록하고 버튼에 `toggleUnorderedList`를 연결하세요.
 
-1. “{{copy:unorderedFirst}}”와 “{{copy:unorderedSecond}}”를 함께 선택하세요.
+1. “{{copy:unorderedFirst}}”와 “{{copy:unorderedSecond}}”을 함께 선택하세요.
 2. **{{copy:unordered}}**을 누르세요. 두 문단 앞에 글머리 기호가 생깁니다.
 
 | 상황 | 동작 |
@@ -145,6 +146,7 @@
 | HTML로 저장 | `<ul>` 안에 두 개의 `<li>`가 생깁니다. |
 | 자동 서식 | 문단 맨 앞에서 `-`를 입력하고 스페이스를 누르면 글머리 목록이 시작됩니다. |
 | 번호 목록으로 전환 | `OrderedList`도 등록하면 선택한 항목만 번호 목록으로 바꿀 수 있습니다. |
+| 중첩 목록 | 상위 항목과 그 아래 항목을 함께 선택해 목록 종류를 바꾸면 상위 항목만 바뀝니다. 하위 목록은 종류와 들여쓰기를 유지합니다. |
 
 # 인용 블록 {#blockquote}
 
@@ -244,7 +246,7 @@
 | 이름 검색 | 배열에서 `@John`으로 `John Smith`를 찾아 선택할 수 있습니다. 첫 공백을 입력하면 검색이 끝납니다. |
 | 서버 검색 | `items(query, signal)`에서 `signal`을 `fetch`에 넘기세요. 화면이 다시 그려져도 검색은 이어집니다. 검색어가 바뀌거나 목록을 닫으면 이전 요청을 취소합니다. |
 | 직접 만든 목록 | 목록을 직접 그릴 때는 `SuggestionList` 대신 `useSuggestion(editor)`를 씁니다. 목록에 `listProps`를, 각 항목에 `getItemProps(i)`를 펼쳐 넣으세요. |
-| 사람을 선택한 뒤 | 빈 문서 첫 멘션의 ID 저장 위치 `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` → `"42"`. 붙여넣은 ID와 멘션 권한은 서버에서 확인하세요. |
+| 사람을 선택한 뒤 | 빈 문서에 `@{{copy:person}}`를 넣으면 `getJSON().content[0].content[0].marks[0].attrs['data-mention-id']` 값은 `"42"`입니다. 붙여넣은 ID와 멘션 권한은 서버에서 확인하세요. |
 
 # HTML과 JSON 내보내기 {#html-and-json}
 

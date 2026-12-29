@@ -36,7 +36,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
   for (const el of [block, ...block.querySelectorAll('*')]) {
     if (!root.contains(el)) continue;
     const tag = el.localName;
-    if (schema.atom?.(el) || tag === 'br' || (schema.image && tag === 'img')) continue;
+    if (schema.atom?.read(el) || tag === 'br' || (schema.image && tag === 'img')) continue;
 
     const mark = schema.marks.get(tag);
     const spec = mark ?? schema.blocks.get(tag);

@@ -12,6 +12,8 @@ Passez le résultat de `useEditor()` à `editor`. Les enfants y accèdent avec `
 
 Le remontage avec la même instance conserve le contenu et l’historique. Enregistrez `Image` pour coller ou déposer des fichiers image.
 
+**`EditorContentProps`**
+
 | Prop | Type | Description |
 | --- | --- | --- |
 | `className?` | `string` | Classe CSS du champ. |

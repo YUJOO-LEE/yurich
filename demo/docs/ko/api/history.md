@@ -1,6 +1,6 @@
 # 실행 이력 {#history}
 
-`editor.history`로 편집 내용과 선택 영역을 함께 복원합니다. 읽기 전용에서는 실행 취소와 다시 실행을 사용할 수 없습니다.
+`editor.history` (`EditorHistory`)로 편집 내용과 선택 영역을 함께 복원합니다. 읽기 전용에서는 실행 취소와 다시 실행을 사용할 수 없습니다.
 
 {{member:undo}}
 

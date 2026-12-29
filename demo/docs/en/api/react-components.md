@@ -28,6 +28,8 @@ export function ArticleEditor() {
 
 Remounting the field with the same instance preserves content and history. Register `Image` to paste or drop image files.
 
+**`EditorContentProps`**
+
 | Prop | Type | Description |
 | --- | --- | --- |
 | `className?` | `string` | CSS class for the field. |

@@ -12,4 +12,6 @@
 | `keyboardShortcuts` | キーの組み合わせをコマンドに対応づける |
 | `isActive` | 現在の選択範囲に対する適用状態を返す |
 
-属性ルールは保持する値または `null` を返します。`setMark`、`setBlock`、`setBlockStyle` などの公開メソッドを使えます。DOM を直接編集する場合は `editor.change(edit)` で囲み、正規化と履歴への記録を行います。全メソッドは[拡張 API](https://github.com/YUJOO-LEE/yurich#custom-extensions)を参照してください。
+属性ルールは保持する値または `null` を返します。`setMark`、`setBlock`、`setBlockStyle` などの公開メソッドを使えます。DOM を直接編集する場合は [`editor.change(edit)`](/yurich/api/content/#change) で囲み、正規化と履歴への記録を行います。全メソッドは[拡張 API](/yurich/api/commands-and-state/)を参照してください。
+
+[mark(), block(), Extension](/yurich/api/extensions/)

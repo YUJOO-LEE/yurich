@@ -1,6 +1,6 @@
 # 历史记录 {#history}
 
-用 `editor.history` 同时恢复内容和选区。只读模式下不能撤销或重做。
+用 `editor.history` (`EditorHistory`) 同时恢复内容和选区。只读模式下不能撤销或重做。
 
 {{member:undo}}
 

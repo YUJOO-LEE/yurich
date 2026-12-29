@@ -13,7 +13,7 @@ Menjalankan perintah berdasarkan nama. Nama yang tidak dikenal memicu galat. Con
 
 {{example:execute}}
 
-[Sisipkan sebutan di kursor](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Ayu' })` → `@Ayu`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@ Memeriksa apakah semua blok pilihan cocok dengan tag tersebut.
 
 {{member:toggle-list}}
 
-Mengaktifkan atau menonaktifkan daftar bernomor (`ol`) atau berpoin (`ul`).
+Mengaktifkan atau menonaktifkan daftar bernomor (`ol`) atau berpoin (`ul`). Jika Anda memilih item induk beserta subitemnya lalu mengubah jenis daftar, hanya item induk yang berubah. Jenis dan indentasi subdaftar tetap sama.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-Memeriksa apakah semua blok pilihan merupakan butir daftar dengan tipe tersebut.
+Memeriksa apakah semua blok pilihan merupakan butir daftar dengan tipe tersebut. Jika induk dan anak dipilih bersama, hanya jenis daftar induk yang diperiksa.
 
 {{example:is-list-active}}
 

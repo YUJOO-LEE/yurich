@@ -51,6 +51,8 @@
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 दस्तावेज़ को Markdown में एक्सपोर्ट करने के लिए `yurich/markdown` से `Markdown` को इंपोर्ट करके `useEditor` में रजिस्टर करें।
@@ -69,3 +71,23 @@
 {{example:set-markdown}}
 
 [HTML भेजें या लौटाएँ](/yurich/#save-and-restore-html) · [संपादन और इतिहास](/yurich/features/history/)
+
+{{member:set-options}}
+
+दिए गए विकल्प अपडेट करता है। दस्तावेज़ बदलने के लिए `setHTML()` इस्तेमाल करें। एडिटर बनाते समय `initialValue` और `historyLimit` सेट करें।
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+React में `EditorContent` और `useEditor` इन्हें संभालते हैं। अपना कंटेनर जोड़ते समय ही सीधे कॉल करें। एडिटर को `host` में जोड़ता है।
+
+{{member:unmount}}
+
+फ़ील्ड हटाता है। दोबारा जोड़ने पर सामग्री और इतिहास बने रहते हैं।
+
+{{member:destroy}}
+
+बाकी सूचनाएँ रद्द करके अपलोड संसाधन मुक्त करता है। `useEditor` सफ़ाई के समय इसे कॉल करता है।

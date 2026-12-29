@@ -121,6 +121,7 @@ Ative `OrderedList` e use `toggleOrderedList` para passos em sequência.
 | Atalho de digitação | Digite `1.` no início de um parágrafo e pressione Espaço para iniciar uma lista numerada. |
 | Item da lista | Com o cursor em um item, apenas ele é alterado. |
 | Item do meio | Remover um item intermediário pode dividir a lista. |
+| Sublistas | Ao selecionar um item junto com seus subitens e mudar o tipo de lista, só o item principal muda. A sublista mantém o tipo e o recuo. |
 
 # Lista com marcadores {#unordered-list}
 
@@ -133,6 +134,7 @@ Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 | --- | --- |
 | Atalho de digitação | Digite `-` no início de um parágrafo e pressione Espaço para iniciar uma lista com marcadores. |
 | Trocar tipo de lista | Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens selecionados. |
+| Sublistas | Ao selecionar um item junto com seus subitens e mudar o tipo de lista, só o item principal muda. A sublista mantém o tipo e o recuo. |
 
 # Citação {#blockquote}
 

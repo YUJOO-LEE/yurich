@@ -13,7 +13,7 @@
 
 {{example:execute}}
 
-[カーソル位置にメンションを挿入](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'ユウ' })` → `@ユウ`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@
 
 {{member:toggle-list}}
 
-番号付きリスト `ol` または箇条書き `ul` を切り替えます。
+番号付きリスト `ol` または箇条書き `ul` を切り替えます。 親項目と子項目をまとめて選択してリストの種類を変更すると、親項目だけが変わります。子リストの種類とインデントはそのままです。
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-選択したすべての項目が指定のリスト形式かを調べます。
+選択したすべての項目が指定のリスト形式かを調べます。 親子を一緒に選択した場合は親のリストの種類で判定します。
 
 {{example:is-list-active}}
 

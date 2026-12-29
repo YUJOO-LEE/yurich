@@ -12,4 +12,6 @@ Ces champs définissent un objet `Extension`. La page [Définir une extension](/
 | `keyboardShortcuts` | Associe des combinaisons de touches aux commandes |
 | `isActive` | Indique l’état actif pour la sélection actuelle |
 
-Une règle d’attribut renvoie la valeur à garder ou `null`. Utilisez les méthodes publiques comme `setMark`, `setBlock` et `setBlockStyle`. Pour modifier directement le DOM, utilisez `editor.change(edit)` afin de normaliser le résultat et de le consigner dans l’historique. Consultez l’[API des extensions](https://github.com/YUJOO-LEE/yurich#custom-extensions) pour la liste complète.
+Une règle d’attribut renvoie la valeur à garder ou `null`. Utilisez les méthodes publiques comme `setMark`, `setBlock` et `setBlockStyle`. Pour modifier directement le DOM, utilisez [`editor.change(edit)`](/yurich/api/content/#change) afin de normaliser le résultat et de le consigner dans l’historique. Consultez l’[API des extensions](/yurich/api/commands-and-state/) pour la liste complète.
+
+[mark(), block(), Extension](/yurich/api/extensions/)

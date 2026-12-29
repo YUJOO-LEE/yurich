@@ -56,7 +56,7 @@ const cleanChildren = (
       schema.image?.read(node, parent, schema, context);
       continue;
     }
-    const mark = schema.atom?.(node) ?? schema.marks.get(tag);
+    const mark = schema.mark(node);
     const spec = mark ?? schema.blocks.get(tag);
     const name = spec?.tag ?? 'p';
     // Unknown block containers keep a paragraph only around inline content.
@@ -94,7 +94,7 @@ export const sanitizeFragment = (source: string | Node, schema: Schema, context?
 export const adaptBlocks = (body: HTMLElement, schema: Schema, selector: string): void => {
   for (const child of body.querySelectorAll(selector)) {
     // A newly enabled inline mark may reuse a former block tag or alias.
-    if (schema.marks.has(child.localName) ||
+    if (schema.mark(child) ||
         (isBlock(child, schema) && (child.localName !== 'li' || isList(child.parentNode)))) continue;
     if (child.querySelector(selector)) unwrap(child);
     else renameElement(child, 'p');
@@ -104,6 +104,7 @@ export const adaptBlocks = (body: HTMLElement, schema: Schema, selector: string)
 export const historyFragment = (
   body: HTMLElement, schema: Schema, selector: string, point?: { node: Text },
 ): DocumentFragment => {
+  schema.release?.(body);
   if (schema.blockSelector !== selector) adaptBlocks(body, schema, selector);
   const fragment = sanitizeFragment(body, schema, point ?? {});
   wrapLooseContent(fragment, schema, point?.node);

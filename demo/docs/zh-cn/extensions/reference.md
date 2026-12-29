@@ -12,4 +12,6 @@
 | `keyboardShortcuts` | 将按键组合映射到命令 |
 | `isActive` | 返回当前选区的激活状态 |
 
-属性规则返回保留的值或 `null`。优先使用 `setMark`、`setBlock`、`setBlockStyle` 等公共编辑方法。需要直接编辑 DOM 时，用 `editor.change(edit)` 记录历史并规范化内容。完整列表见[扩展 API](https://github.com/YUJOO-LEE/yurich#custom-extensions)。
+属性规则返回保留的值或 `null`。优先使用 `setMark`、`setBlock`、`setBlockStyle` 等公共编辑方法。需要直接编辑 DOM 时，用 [`editor.change(edit)`](/yurich/api/content/#change) 记录历史并规范化内容。完整列表见[扩展 API](/yurich/api/commands-and-state/)。
+
+[mark(), block(), Extension](/yurich/api/extensions/)

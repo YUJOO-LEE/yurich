@@ -13,7 +13,7 @@
 
 {{example:execute}}
 
-[커서 위치에 멘션 삽입](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: '유주' })` → `@유주`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@
 
 {{member:toggle-list}}
 
-`ol`은 번호 목록, `ul`은 글머리 목록을 켜거나 끕니다.
+`ol`은 번호 목록, `ul`은 글머리 목록을 켜거나 끕니다. 상위 항목과 그 아래 항목을 함께 선택해 목록 종류를 바꾸면 상위 항목만 바뀝니다. 하위 목록은 종류와 들여쓰기를 유지합니다.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-선택한 블록이 모두 지정한 목록의 항목인지 확인합니다.
+선택한 블록이 모두 지정한 목록의 항목인지 확인합니다. 상위 항목과 하위 항목을 함께 선택하면 상위 항목의 목록 종류로 판단합니다.
 
 {{example:is-list-active}}
 

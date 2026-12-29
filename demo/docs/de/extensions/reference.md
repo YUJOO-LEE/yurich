@@ -12,4 +12,6 @@ Mit diesen Feldern definierst du ein `Extension`-Objekt. Ein Beispiel für Attri
 | `keyboardShortcuts` | Ordnet Tastenkombinationen Befehlen zu |
 | `isActive` | Meldet den aktiven Zustand für die aktuelle Auswahl |
 
-Eine Attributregel gibt den beizubehaltenden Wert oder `null` zurück. Verwende öffentliche Methoden wie `setMark`, `setBlock` und `setBlockStyle`. Direkte DOM-Änderungen führst du in `editor.change(edit)` aus, damit sie normalisiert und im Verlauf erfasst werden. Die [Erweiterungs-API](https://github.com/YUJOO-LEE/yurich#custom-extensions) listet alle Methoden.
+Eine Attributregel gibt den beizubehaltenden Wert oder `null` zurück. Verwende öffentliche Methoden wie `setMark`, `setBlock` und `setBlockStyle`. Direkte DOM-Änderungen führst du in [`editor.change(edit)`](/yurich/api/content/#change) aus, damit sie normalisiert und im Verlauf erfasst werden. Die [Erweiterungs-API](/yurich/api/commands-and-state/) listet alle Methoden.
+
+[mark(), block(), Extension](/yurich/api/extensions/)

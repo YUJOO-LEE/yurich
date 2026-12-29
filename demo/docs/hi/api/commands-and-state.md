@@ -13,7 +13,7 @@
 
 {{example:execute}}
 
-[कर्सर पर मेंशन जोड़ें](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'नेहा' })` → `@नेहा`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@
 
 {{member:toggle-list}}
 
-क्रमांक वाली (`ol`) या बुलेट वाली (`ul`) सूची चालू या बंद करता है।
+क्रमांक वाली (`ol`) या बुलेट वाली (`ul`) सूची चालू या बंद करता है। किसी आइटम और उसके उप-आइटम को एक साथ चुनकर सूची का प्रकार बदलने पर केवल मुख्य आइटम बदलता है। उप-सूची का प्रकार और इंडेंट वही रहते हैं।
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-जाँचता है कि सभी चुने गए ब्लॉक दिए गए प्रकार की सूची के आइटम हैं या नहीं।
+जाँचता है कि सभी चुने गए ब्लॉक दिए गए प्रकार की सूची के आइटम हैं या नहीं। मुख्य और उप-आइटम साथ चुनने पर मुख्य आइटम की सूची का प्रकार देखा जाता है।
 
 {{example:is-list-active}}
 

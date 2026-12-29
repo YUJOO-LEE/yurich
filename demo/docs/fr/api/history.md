@@ -1,6 +1,6 @@
 # Historique {#history}
 
-`editor.history` restaure le contenu et la sélection. La lecture seule bloque l’annulation et le rétablissement.
+`editor.history` (`EditorHistory`) restaure le contenu et la sélection. La lecture seule bloque l’annulation et le rétablissement.
 
 {{member:undo}}
 

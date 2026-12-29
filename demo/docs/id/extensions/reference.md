@@ -12,4 +12,6 @@ Gunakan bidang ini untuk mendefinisikan objek `Extension`. Lihat contoh validasi
 | `keyboardShortcuts` | Memetakan kombinasi tombol ke perintah |
 | `isActive` | Menunjukkan status aktif pada pilihan saat ini |
 
-Aturan atribut mengembalikan nilai yang disimpan atau `null`. Gunakan metode pengeditan publik seperti `setMark`, `setBlock`, dan `setBlockStyle`. Jika perlu mengubah DOM secara langsung, jalankan melalui `editor.change(edit)` agar edit dinormalisasi dan tercatat dalam riwayat. Lihat [API ekstensi](https://github.com/YUJOO-LEE/yurich#custom-extensions) untuk metode lengkap.
+Aturan atribut mengembalikan nilai yang disimpan atau `null`. Gunakan metode pengeditan publik seperti `setMark`, `setBlock`, dan `setBlockStyle`. Jika perlu mengubah DOM secara langsung, jalankan melalui [`editor.change(edit)`](/yurich/api/content/#change) agar edit dinormalisasi dan tercatat dalam riwayat. Lihat [API ekstensi](/yurich/api/commands-and-state/) untuk metode lengkap.
+
+[mark(), block(), Extension](/yurich/api/extensions/)

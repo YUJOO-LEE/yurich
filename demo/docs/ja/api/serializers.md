@@ -14,4 +14,10 @@
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+`Bold` で `<p><strong>Yurich</strong></p>` を読むと、最初の段落のテキストノードに `bold` が付きます。
+
+{{example:document-json}}
+
 [HTML と JSON の出力](/yurich/features/html-and-json/) · [拡張のフィールド](/yurich/extensions/reference/)

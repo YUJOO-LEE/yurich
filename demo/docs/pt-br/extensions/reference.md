@@ -12,4 +12,6 @@ Use estes campos para definir um objeto `Extension`. Veja um exemplo de validaç
 | `keyboardShortcuts` | Mapeia combinações de teclas para comandos |
 | `isActive` | Informa o estado ativo na seleção atual |
 
-Uma regra de atributo retorna o valor a preservar ou `null`. Use métodos públicos como `setMark`, `setBlock` e `setBlockStyle`. Se precisar alterar o DOM diretamente, envolva a operação em `editor.change(edit)` para normalizar o conteúdo e registrar a edição. Veja todos os métodos na [API de extensões](https://github.com/YUJOO-LEE/yurich#custom-extensions).
+Uma regra de atributo retorna o valor a preservar ou `null`. Use métodos públicos como `setMark`, `setBlock` e `setBlockStyle`. Se precisar alterar o DOM diretamente, envolva a operação em [`editor.change(edit)`](/yurich/api/content/#change) para normalizar o conteúdo e registrar a edição. Veja todos os métodos na [API de extensões](/yurich/api/commands-and-state/).
+
+[mark(), block(), Extension](/yurich/api/extensions/)

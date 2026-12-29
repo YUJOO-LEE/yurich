@@ -13,7 +13,7 @@
 
 {{example:execute}}
 
-[在光标处插入提及](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: '小雨' })` → `@小雨`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@
 
 {{member:toggle-list}}
 
-切换有序列表 `ol` 或无序列表 `ul`。
+切换有序列表 `ol` 或无序列表 `ul`。 同时选中父项和子项后切换列表类型，只有父项会改变。子列表保留原来的类型和缩进。
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-检查选中的块是否全是指定类型的列表项。
+检查选中的块是否全是指定类型的列表项。 同时选中父子项时，按父项的列表类型判断。
 
 {{example:is-list-active}}
 

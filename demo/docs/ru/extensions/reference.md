@@ -12,4 +12,6 @@
 | `keyboardShortcuts` | Связывает сочетания клавиш с командами |
 | `isActive` | Показывает активность для текущего выделения |
 
-Правило атрибута возвращает сохраняемое значение или `null`. Используйте публичные методы вроде `setMark`, `setBlock` и `setBlockStyle`. Если нужно изменить DOM напрямую, используйте `editor.change(edit)`, чтобы нормализовать документ и записать изменение в историю. Полный список методов есть в [API расширений](https://github.com/YUJOO-LEE/yurich#custom-extensions).
+Правило атрибута возвращает сохраняемое значение или `null`. Используйте публичные методы вроде `setMark`, `setBlock` и `setBlockStyle`. Если нужно изменить DOM напрямую, используйте [`editor.change(edit)`](/yurich/api/content/#change), чтобы нормализовать документ и записать изменение в историю. Полный список методов есть в [API расширений](/yurich/api/commands-and-state/).
+
+[mark(), block(), Extension](/yurich/api/extensions/)

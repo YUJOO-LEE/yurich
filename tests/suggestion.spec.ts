@@ -299,6 +299,25 @@ test('a command removed while searching cannot consume its query', async ({ page
   await expect(editor).toHaveText('/h');
 });
 
+test('suggestions start on new lines inside nested blocks and after formatted breaks', async ({ page }) => {
+  await open(page);
+  for (const [body, query, label] of [
+    ['<blockquote><p>previous</p><p><br></p></blockquote>', '@유', '유주'],
+    ['<ul><li><p>previous</p><p><br></p></li></ul>', '/h', 'Heading'],
+    ['<p>previous<strong><br></strong>next</p>', '/h', 'Heading'],
+  ]) {
+    await page.evaluate(body => {
+      const a = window.harness.editors.a;
+      a.setHTML(body);
+      const p = a.el!.querySelector('p:last-child')!;
+      getSelection()!.collapse(p, p.childNodes.length - 1);
+    }, body);
+    await page.keyboard.insertText(query);
+    await expect(page.getByRole('option')).toHaveText(label);
+    await page.keyboard.press('Escape');
+  }
+});
+
 test('copied extensions retain suggestions and invalid mentions never become choices', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
@@ -340,6 +359,39 @@ test('an API selection inside a mention cannot edit the text under its ID', asyn
     a.insertText('Y');
   }, mention);
   expect(await html(page)).toBe('<p>a' + mention + 'b</p>');
+});
+
+test('commands edit text next to a mention when a drag ends on its boundary', async ({ page }) => {
+  await open(page);
+  const results = await page.evaluate(mention => {
+    const { editors: { a }, Image } = window.harness;
+    a.setOptions({ extensions: [...a.extensions, Image] });
+    const reset = () => {
+      a.setHTML('<p>x' + mention + 'y</p>', { history: false });
+      return a.el!.querySelector('span')!;
+    };
+    const sel = getSelection()!;
+    let token = reset();
+    sel.setBaseAndExtent(token.previousSibling!, 0, token, 0);
+    a.execute('toggleBold');
+    const bold = a.getHTML();
+    token = reset();
+    sel.setBaseAndExtent(token.nextSibling!, 1, token, 1);
+    a.replaceSelection('z');
+    const replaced = a.getHTML();
+    a.history.undo();
+    const restored = [a.getSelectedText(), sel.anchorNode === a.el!.firstChild!.lastChild];
+    token = reset();
+    sel.setBaseAndExtent(token.previousSibling!, 0, token, 0);
+    a.execute('insertImage', { src: 'https://example.test/picture.png' });
+    return [bold, replaced, restored, a.getHTML()];
+  }, mention);
+  expect(results).toEqual([
+    '<p><strong>x</strong>' + mention + 'y</p>',
+    '<p>x' + mention + 'z</p>',
+    ['y', true],
+    '<p><img src="https://example.test/picture.png" alt="">' + mention + 'y</p>',
+  ]);
 });
 
 test('deleting a mention removes empty inline formatting without creating a line', async ({ page }) => {
@@ -537,6 +589,43 @@ test('a formatting alias does not change how a mention is written to Markdown', 
   expect(result).toBe('`code` @유주');
 });
 
+test('a block alias cannot split an inline mention or add line breaks to its count', async ({ page }) => {
+  await open(page, '&direct&markdown');
+  const result = await page.evaluate(() => {
+    const a = window.harness.editors.a as MarkdownEditorInstance;
+    const note = { name: 'note', blocks: [{ tag: 'aside', type: 'note', aliases: ['span'] }] };
+    a.setOptions({ extensions: [...a.extensions, note] });
+    a.setHTML('<p>xy</p><span>note</span>');
+    getSelection()!.collapse(a.el!.firstChild!.firstChild!, 1);
+    a.execute('insertMention', { id: 42, label: '유주' });
+    return [a.getHTML(), a.getText(), a.getCharacterCount(), a.getMarkdown()];
+  });
+  expect(result).toEqual(['<p>x' + mention + 'y</p><aside>note</aside>', 'x@유주y\nnote', 10, 'x@유주y\n\nnote']);
+});
+
+test('redo after removing Mention cannot apply a different span extension to the name', async ({ page }) => {
+  await open(page, '&direct');
+  const results = await page.evaluate(() => {
+    const a = window.harness.editors.a;
+    const mentions = a.extensions;
+    return [
+      { name: 'note', blocks: [{ tag: 'aside', type: 'note', aliases: ['span'] }] },
+      { name: 'tone', marks: [{ tag: 'span', type: 'tone' }] },
+    ].map(extra => {
+      a.setOptions({ extensions: [...mentions, extra] });
+      a.setHTML('<p>xy</p>', { history: false });
+      getSelection()!.collapse(a.el!.firstChild!.firstChild!, 1);
+      a.execute('insertMention', { id: 42, label: '유주' });
+      a.setOptions({ extensions: [extra] });
+      a.history.undo();
+      const undone = a.getHTML();
+      a.history.redo();
+      return [undone, a.getHTML(), a.getCharacterCount()];
+    });
+  });
+  for (const value of results) expect(value).toEqual(['<p>xy</p>', '<p>x@유주y</p>', 5]);
+});
+
 test('a mention is independent of an ordinary span before and after disabling Mention', async ({ page }) => {
   const editor = await open(page, '&direct');
   const flags = await page.evaluate(mention => {
@@ -555,11 +644,12 @@ test('a mention is independent of an ordinary span before and after disabling Me
   }, mention);
   expect(flags).toEqual([true, false, false]);
   await expect(editor.locator('[data-mention-id], [contenteditable=false]')).toHaveCount(0);
+  expect(await html(page)).toBe('<p><span>red</span>@유주!</p>');
   expect(await editor.innerHTML()).toBe(await html(page));
   await page.evaluate(() => {
     const a = window.harness.editors.a;
-    const text = a.el!.querySelector('span')!.lastChild!;
-    getSelection()!.collapse(text, text.textContent!.length);
+    const text = a.el!.firstChild!.lastChild!;
+    getSelection()!.collapse(text, '@유주'.length);
     a.insertText('y');
   });
   await expect(editor).toHaveText('red@유주y!');
@@ -582,4 +672,76 @@ test('removing Mention during composition waits for the IME to finish even when 
     return [during, root.innerHTML, a.history.canUndo()];
   }, mention);
   expect(result).toEqual(['<p>' + mention + '!</p>', '<p>@유주!</p>', false]);
+});
+
+test('removing Mention keeps the caret after the released name', async ({ page }) => {
+  await open(page, '&direct');
+  const result = await page.evaluate(() => {
+    const a = window.harness.editors.a;
+    a.setHTML('<p>xy</p>');
+    getSelection()!.collapse(a.el!.firstChild!.firstChild!, 1);
+    a.execute('insertMention', { id: 42, label: '유주' });
+    a.setOptions({ extensions: [] });
+    a.insertText('!');
+    return a.getHTML();
+  });
+  expect(result).toBe('<p>x@유주!y</p>');
+});
+
+test('refining a local search keeps a custom list mounted and the active result visible', async ({ page }) => {
+  await open(page, '&custom');
+  await page.addStyleTag({ content: '[role=listbox]{max-height:44px;overflow:auto}[role=option]{display:block}' });
+  await page.keyboard.insertText('@');
+  const menu = page.getByRole('listbox');
+  await expect(menu.getByRole('option')).toHaveCount(2);
+  const list = await menu.elementHandle();
+  await menu.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await page.keyboard.press('j');
+  await expect(menu.getByRole('option')).toHaveText('John Smith');
+  expect(await list.evaluate(el => el.isConnected)).toBe(true);
+  await expect(menu.getByRole('option')).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-mention-id="j"]')).toHaveText('@John Smith');
+});
+
+test('the default list reuses matching rows and drops a narrowed list in one operation', async ({ page }) => {
+  const editor = await open(page);
+  await page.keyboard.insertText('@');
+  const menu = page.getByRole('listbox');
+  await expect(menu.getByRole('option')).toHaveCount(2);
+  const original = await menu.elementHandle();
+  await page.keyboard.press('j');
+  await expect(menu.getByRole('option')).toHaveText('John Smith');
+  expect(await original.evaluate(el => el.isConnected)).toBe(false);
+  const remaining = await menu.getByRole('option').elementHandle();
+  await page.keyboard.press('o');
+  await expect(editor).toHaveText('@jo');
+  expect(await remaining.evaluate(el => el.isConnected)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-mention-id="j"]')).toHaveText('@John Smith');
+});
+
+test('releasing a pointer after a search update cannot select the replacement name', async ({ page }) => {
+  const editor = await open(page, '&custom');
+  await page.keyboard.insertText('@');
+  const first = page.getByRole('option').first();
+  await expect(first).toHaveText('유주');
+  const bounds = (await first.boundingBox())!;
+  await page.mouse.move(bounds.x + 4, bounds.y + 4);
+  await page.mouse.down();
+  await page.keyboard.press('j');
+  await expect(first).toHaveText('John Smith');
+  await page.mouse.up();
+  await expect(editor).toHaveText('@j');
+  await first.click();
+  await expect(editor.locator('[data-mention-id="j"]')).toHaveText('@John Smith');
+});
+
+test('an empty forward delete does not leave search open on cursor movement', async ({ page }) => {
+  await open(page);
+  await page.keyboard.insertText('@J');
+  await expect(page.getByRole('option')).toHaveText('John Smith');
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
 });

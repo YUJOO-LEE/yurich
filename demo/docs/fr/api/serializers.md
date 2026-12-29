@@ -14,4 +14,10 @@ Renvoie l’arbre du document. Les blocs de premier niveau sont dans `doc.conten
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+Avec `Bold`, le nœud texte du premier paragraphe de `<p><strong>Yurich</strong></p>` porte la marque `bold`.
+
+{{example:document-json}}
+
 [Sortie HTML et JSON](/yurich/features/html-and-json/) · [Champs des extensions](/yurich/extensions/reference/)

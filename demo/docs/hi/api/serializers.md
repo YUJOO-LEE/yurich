@@ -14,4 +14,10 @@
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+`Bold` रजिस्टर करने पर `<p><strong>Yurich</strong></p>` के पहले पैराग्राफ़ के टेक्स्ट नोड पर `bold` मार्क होता है।
+
+{{example:document-json}}
+
 [HTML और JSON आउटपुट](/yurich/features/html-and-json/) · [एक्सटेंशन फ़ील्ड](/yurich/extensions/reference/)

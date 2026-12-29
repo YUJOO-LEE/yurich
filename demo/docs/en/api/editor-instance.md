@@ -87,6 +87,8 @@ const doc = editor.getJSON();
 const firstBlock = doc.content[0];
 ```
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 ## getMarkdown() {#get-markdown}
 
 `editor.getMarkdown(): string`
@@ -125,3 +127,34 @@ editor.getHTML(); // <p><strong>Yurich</strong></p>
 ```
 
 [Submit or restore HTML](/yurich/#save-and-restore-html) · [Editing rules and history](/yurich/features/history/)
+
+## setOptions() {#set-options}
+
+`editor.setOptions(options: Partial<EditorOptions>): void`
+
+Updates the supplied options. To replace the current document, call `setHTML()`. Set `initialValue` and `historyLimit` when creating the editor.
+
+<!-- example:set-options -->
+```ts
+editor.setOptions({ maxLength: 500 });
+```
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+## mount() {#mount}
+
+`editor.mount(host: HTMLElement): void`
+
+React handles these calls through `EditorContent` and `useEditor`. Use them directly only with a custom host. Attaches the editable element to `host`.
+
+## unmount() {#unmount}
+
+`editor.unmount(): void`
+
+Detaches the field and preserves content and history for remounting.
+
+## destroy() {#destroy}
+
+`editor.destroy(): void`
+
+Cancels pending notifications and releases upload resources. `useEditor` runs it during cleanup.

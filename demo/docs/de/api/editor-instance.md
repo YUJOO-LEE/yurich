@@ -51,6 +51,8 @@ Gibt den Dokumentbaum zurück. Die obersten Blöcke stehen in `doc.content`. Das
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 Für den Markdown-Export `Markdown` aus `yurich/markdown` in `useEditor` registrieren.
@@ -69,3 +71,23 @@ Ersetzt das Dokument bei aktiviertem `Markdown`. Im Beispiel sorgt `Bold` für d
 {{example:set-markdown}}
 
 [HTML senden oder wiederherstellen](/yurich/#save-and-restore-html) · [Bearbeitung und Verlauf](/yurich/features/history/)
+
+{{member:set-options}}
+
+Aktualisiert die übergebenen Optionen. Ersetze das Dokument mit `setHTML()`. Setze `initialValue` und `historyLimit` beim Erstellen des Editors.
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+In React übernehmen `EditorContent` und `useEditor` diese Aufrufe. Nur bei einem eigenen Host direkt aufrufen. Fügt das Eingabefeld in `host` ein.
+
+{{member:unmount}}
+
+Entfernt das Feld und bewahrt Inhalt und Verlauf für das erneute Einbinden auf.
+
+{{member:destroy}}
+
+Bricht ausstehende Benachrichtigungen ab und gibt Upload-Ressourcen frei. `useEditor` übernimmt dies beim Aufräumen.

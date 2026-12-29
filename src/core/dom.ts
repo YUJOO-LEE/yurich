@@ -62,8 +62,10 @@ export const topLevelChild = (root: Node, node: Node | null): Node | null => {
   return node;
 };
 
+export const isListTag = (tag: string): tag is 'ol' | 'ul' => tag === 'ol' || tag === 'ul';
+
 export const isList = (node: Node | null): node is HTMLElement =>
-  node instanceof HTMLElement && (node.localName === 'ul' || node.localName === 'ol');
+  node instanceof HTMLElement && isListTag(node.localName);
 
 export const sameAttributes = (a: Element, b: Element): boolean =>
   a.attributes.length === b.attributes.length &&

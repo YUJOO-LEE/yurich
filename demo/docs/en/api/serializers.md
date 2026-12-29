@@ -33,4 +33,19 @@ const doc = toJSON(el, [Bold]);
 doc.content[0].type; // 'paragraph'
 ```
 
+## DocumentJSON {#document-json}
+
+`DocumentJSON = { type: 'doc', content: NodeJSON[] }`
+`NodeJSON = { type: string, attrs?: Record<string, unknown>, content?: NodeJSON[], text?: string, marks?: MarkJSON[] }`
+`MarkJSON = { type: string, attrs?: Record<string, unknown> }`
+
+For `<p><strong>Yurich</strong></p>` with `Bold`, the first paragraph contains a text node. Its first mark is `bold`.
+
+<!-- example:document-json -->
+```ts
+const first = editor.getJSON().content[0]?.content?.[0];
+first?.text; // 'Yurich'
+first?.marks?.[0]?.type; // 'bold'
+```
+
 [HTML and JSON output](/yurich/features/html-and-json/) · [Extension fields](/yurich/extensions/reference/)

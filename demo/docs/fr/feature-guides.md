@@ -121,6 +121,7 @@ Activez `OrderedList` et utilisez `toggleOrderedList` pour des étapes qui doive
 | Format automatique | Tapez `1.` en début de paragraphe puis appuyez sur Espace pour commencer une liste numérotée. |
 | Élément de liste | Le curseur dans un seul élément cible cet élément. |
 | Élément au milieu | Retirer la mise en forme d’un élément intermédiaire peut scinder la liste. |
+| Listes imbriquées | Si vous sélectionnez un élément et ses sous-éléments, seul l’élément parent change de type de liste. La sous-liste conserve son type et son retrait. |
 
 # Liste à puces {#unordered-list}
 
@@ -133,6 +134,7 @@ Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 | --- | --- |
 | Format automatique | Tapez `-` en début de paragraphe puis appuyez sur Espace pour commencer une liste à puces. |
 | Changer de liste | Activez également `OrderedList` pour convertir les éléments sélectionnés entre les deux types de listes. |
+| Listes imbriquées | Si vous sélectionnez un élément et ses sous-éléments, seul l’élément parent change de type de liste. La sous-liste conserve son type et son retrait. |
 
 # Bloc de citation {#blockquote}
 

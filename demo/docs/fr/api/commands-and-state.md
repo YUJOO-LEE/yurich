@@ -13,7 +13,7 @@ Exécute une commande par son nom. Un nom inconnu déclenche une erreur. L’exe
 
 {{example:execute}}
 
-[Insérer une mention au curseur](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Léa' })` → `@Léa`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@ Vérifie si tous les blocs sélectionnés correspondent à la balise.
 
 {{member:toggle-list}}
 
-Active ou désactive une liste numérotée (`ol`) ou à puces (`ul`).
+Active ou désactive une liste numérotée (`ol`) ou à puces (`ul`). Si vous sélectionnez un élément et ses sous-éléments, seul l’élément parent change de type de liste. La sous-liste conserve son type et son retrait.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-Vérifie si tous les blocs sélectionnés sont des éléments du type de liste indiqué.
+Vérifie si tous les blocs sélectionnés sont des éléments du type de liste indiqué. Si le parent et ses enfants sont sélectionnés ensemble, seul le type du parent compte.
 
 {{example:is-list-active}}
 

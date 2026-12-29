@@ -51,6 +51,8 @@
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 `yurich/markdown`에서 가져온 `Markdown`을 `useEditor`에 등록하면 현재 문서를 Markdown으로 읽을 수 있습니다.
@@ -69,3 +71,23 @@
 {{example:set-markdown}}
 
 [HTML 제출과 복원](/yurich/#save-and-restore-html) · [편집과 실행 이력](/yurich/features/history/)
+
+{{member:set-options}}
+
+전달한 옵션만 갱신합니다. 현재 문서를 바꾸려면 `setHTML()`을 사용하세요. `initialValue`와 `historyLimit`은 에디터를 만들 때 설정하세요.
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+React에서는 `EditorContent`와 `useEditor`가 처리합니다. 편집 영역을 직접 연결할 때만 호출하세요. 편집 요소를 `host`에 붙입니다.
+
+{{member:unmount}}
+
+편집 요소를 분리합니다. 다시 연결하면 본문과 실행 이력이 유지됩니다.
+
+{{member:destroy}}
+
+대기 중인 알림을 취소하고 업로드 자원을 정리합니다. `useEditor`가 컴포넌트를 정리할 때 호출합니다.

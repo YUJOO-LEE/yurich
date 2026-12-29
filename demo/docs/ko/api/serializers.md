@@ -14,4 +14,10 @@
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+`Bold`를 등록하고 `<p><strong>Yurich</strong></p>`를 읽으면 첫 문단의 텍스트 노드에 `bold` 서식이 들어갑니다.
+
+{{example:document-json}}
+
 [HTML과 JSON 출력 예제](/yurich/features/html-and-json/) · [확장 필드 레퍼런스](/yurich/extensions/reference/)

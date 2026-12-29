@@ -14,4 +14,10 @@ Mengembalikan pohon dokumen dengan blok teratas di `doc.content`. Jangan ubah ha
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+Dengan `Bold`, simpul teks paragraf pertama `<p><strong>Yurich</strong></p>` memiliki tanda `bold`.
+
+{{example:document-json}}
+
 [Keluaran HTML dan JSON](/yurich/features/html-and-json/) · [Kolom ekstensi](/yurich/extensions/reference/)

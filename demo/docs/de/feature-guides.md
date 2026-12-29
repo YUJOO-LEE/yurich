@@ -121,6 +121,7 @@ Aktiviere `OrderedList` und verwende `toggleOrderedList` für eine Abfolge von S
 | Autoformatierung | Tippe am Absatzanfang `1.` und drücke die Leertaste, um eine nummerierte Liste zu beginnen. |
 | Listeneintrag | Mit dem Cursor in einem Eintrag betrifft der Befehl diesen Eintrag. |
 | Mittlerer Eintrag | Das Entfernen eines mittleren Eintrags kann die Liste teilen. |
+| Unterlisten | Wenn du einen Eintrag und seine Unterpunkte zusammen auswählst, ändert sich nur der Listentyp des übergeordneten Eintrags. Die Unterliste behält ihren Typ und ihre Einrückung. |
 
 # Aufzählung {#unordered-list}
 
@@ -133,6 +134,7 @@ Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedLis
 | --- | --- |
 | Autoformatierung | Tippe am Absatzanfang `-` und drücke die Leertaste, um eine Aufzählung zu beginnen. |
 | Listentyp ändern | Ist auch `OrderedList` aktiviert, kannst du den Listentyp ausgewählter Einträge wechseln. |
+| Unterlisten | Wenn du einen Eintrag und seine Unterpunkte zusammen auswählst, ändert sich nur der Listentyp des übergeordneten Eintrags. Die Unterliste behält ihren Typ und ihre Einrückung. |
 
 # Zitatblock {#blockquote}
 

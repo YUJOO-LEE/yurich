@@ -18,9 +18,11 @@ function cleanInline(text: string): string {
 }
 
 export function serializeMarkdown(root: HTMLElement | null, schema: Schema): string {
+  const blockTag = (el: Element) => !schema.atom?.read(el) && schema.blocks.get(el.localName)?.tag;
+
   function list(element: Element, ordered: boolean): string {
-    const items = Array.from(element.children).filter(child => schema.blocks.get(child.localName)?.tag === 'li');
-    const loose = items.some(item => Array.from(item.children).some(child => schema.blocks.get(child.localName)?.tag === 'p'));
+    const items = Array.from(element.children).filter(child => blockTag(child) === 'li');
+    const loose = items.some(item => Array.from(item.children).some(child => blockTag(child) === 'p'));
     return items
       .map((item, index) => {
         const marker = ordered ? `${index + 1}.` : '-';
@@ -70,7 +72,7 @@ export function serializeMarkdown(root: HTMLElement | null, schema: Schema): str
     }
 
     for (const node of parent.childNodes) {
-      const kind = node instanceof Element && schema.blocks.get(node.localName)?.tag;
+      const kind = node instanceof Element && blockTag(node);
       if (kind && node instanceof Element) {
         flushInline();
         push(block(node, kind), kind === 'ol' || kind === 'ul');

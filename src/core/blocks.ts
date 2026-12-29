@@ -1,36 +1,21 @@
 import { canonicalSpec, isBlock, type Schema } from './schema';
-import { isAtomic, isList, renameElement, topLevelChild } from './dom';
-import { convertListItem, isIndentation, liftListItems, liftQuote } from './lifting';
+import { isAtomic, isList, isListTag, renameElement, topLevelChild } from './dom';
+import { isIndentation, liftListItems, liftQuote } from './lifting';
 import { childIndex, clampPosition, collapseToEnd, isBackward } from './selection';
 import { plainText } from './serialize';
 
 const isTextBlock = (node: Node, schema: Schema): node is HTMLElement =>
   isBlock(node, schema) && !isList(node);
 
-export const innermostBlock = (node: Node, root: Node, schema: Schema): HTMLElement | null => {
-  for (let current: Node | null = node; current && current !== root; current = current.parentNode) {
-    if (isTextBlock(current, schema)) return current;
+export const innermostBlock = (node: Node | null, root: Node, schema: Schema): HTMLElement | null => {
+  for (; node && node !== root; node = node.parentNode) {
+    if (isTextBlock(node, schema)) return node;
   }
   return null;
 };
 
 const boundaryNode = (node: Node, offset: number): Node =>
   node instanceof Text ? node : node.childNodes[offset] ?? node.lastChild ?? node;
-
-export const selectedBlocks = (root: HTMLElement, range: Range, schema: Schema): HTMLElement[] => {
-  const first = innermostBlock(boundaryNode(range.startContainer, range.startOffset), root, schema);
-  if (!first) return [];
-  if (range.collapsed || range.commonAncestorContainer instanceof Text) return [first];
-  const last = innermostBlock(boundaryNode(range.endContainer, range.endOffset), root, schema);
-  if (!last || first === last) return [first];
-
-  const blocks = [...root.querySelectorAll<HTMLElement>(schema.blockSelector)].filter(el =>
-    isTextBlock(el, schema) && !el.querySelector(schema.blockSelector) && range.intersectsNode(el));
-
-  // Triple-click ends the selection at offset 0 of the next block; that block is not selected
-  if (blocks.length > 1 && !plainText(blocks[blocks.length - 1], schema, range)) blocks.pop();
-  return blocks;
-};
 
 // An empty editor has no block for a block command to act on, so it gets one first
 export const ensureBlock = (root: HTMLElement, range: Range): void => {
@@ -43,12 +28,14 @@ export const ensureBlock = (root: HTMLElement, range: Range): void => {
   range.collapse(true);
 };
 
-export const withBlockSelection = (root: HTMLElement, schema: Schema, range: Range, edit: () => HTMLElement | null): void => {
+const withBlockSelection = (root: HTMLElement, schema: Schema, range: Range, edit: () => HTMLElement | null): void => {
   const selection = getSelection()!;
 
   // Keep expanded ranges attached to their selected side of a block boundary.
   const boundary = (node: Node, offset: number, after = offset > 0 && offset === node.childNodes.length) => {
-    const adjacent = node.childNodes[offset - Number(after)];
+    let adjacent: Node | null = node.childNodes[offset - Number(after)];
+    // Track the rows themselves when changing the surrounding list.
+    if (!range.collapsed && isList(adjacent)) adjacent = after ? adjacent.lastChild : adjacent.firstChild;
     return (): [Node, number] | null => {
       if (adjacent && root.contains(adjacent)) {
         const parent = adjacent.parentNode!;
@@ -111,7 +98,7 @@ export const prepareBackspaceLift = (root: HTMLElement, range: Range, schema: Sc
       return null;
     }
   }
-  return quote ? () => liftQuote(format, new Set([child ?? format]), schema) : () => liftListItems([format], schema, start);
+  return quote ? () => liftQuote(format, new Set([child ?? format]), schema) : () => liftListItems([format], schema, true);
 };
 
 const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Range, schema: Schema): HTMLElement | null => {
@@ -139,44 +126,97 @@ const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Ran
   return last;
 };
 
-const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement): boolean =>
-  tag === 'blockquote' ? !!enclosingFormat(block, root, [tag]) : block.localName === tag;
+const selectedTargets = (root: HTMLElement, range: Range, schema: Schema, list = false): HTMLElement[] => {
+  let start = boundaryNode(range.startContainer, range.startOffset);
+  if (list && !range.collapsed) {
+    if (range.startContainer.nodeValue?.length === range.startOffset && isList(start.nextSibling)) start = start.nextSibling;
+    if (isList(start)) start = start.firstChild ?? start;
+  }
+  const first = innermostBlock(start, root, schema);
+  if (!first) return [];
+  const last = !range.collapsed && !(range.commonAncestorContainer instanceof Text) &&
+    innermostBlock(boundaryNode(range.endContainer, range.endOffset), root, schema);
+  const blocks = !last || first === last ? [first] :
+    [...root.querySelectorAll<HTMLElement>(schema.blockSelector)].filter(el =>
+      isTextBlock(el, schema) && !el.querySelector(schema.blockSelector) && range.intersectsNode(el));
 
-export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, toggle = false): void => {
-  const spec = canonicalSpec(schema.blocks, tag);
-  if (!spec || tag === 'li' || tag === 'ul' || tag === 'ol') return;
+  // A triple click can end at the beginning of the next line.
+  if (blocks.length > 1 && !plainText(blocks[blocks.length - 1], schema, range)) blocks.pop();
+  if (!list) return blocks;
+  // A parent selected along with its children carries the nested list with it.
+  return [...new Set(blocks.map(block => {
+    let target = block;
+    for (let node = block; node !== root; node = node.parentElement!) {
+      if (node.localName !== 'li') continue;
+      target = node;
+      if (node.parentNode!.contains(start)) break;
+    }
+    return target;
+  }))];
+};
 
+const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement, list: boolean): boolean => {
+  if (list) return block.localName === 'li' && block.parentElement?.localName === tag;
+  return tag === 'blockquote' ? !!enclosingFormat(block, root, [tag]) : block.localName === tag;
+};
+
+const changeBlock = (block: HTMLElement, tag: string, list: boolean) => {
+  const parent = block.parentElement;
+  if (block.localName === 'li' && isList(parent)) {
+    // Only the first converted block can split an existing parent.
+    if (!block.previousSibling) parent.before(block);
+    else {
+      if (block.nextSibling) {
+        const tail = parent.cloneNode(false) as HTMLElement;
+        while (block.nextSibling) tail.append(block.nextSibling);
+        parent.after(tail);
+      }
+      parent.after(block);
+    }
+    if (!parent.firstChild) parent.remove();
+  }
+  if (!list) return renameElement(block, tag);
+  const item = block.localName === 'li' ? block : renameElement(block, 'li');
+  const wrapper = block.ownerDocument.createElement(tag);
+  item.replaceWith(wrapper);
+  wrapper.append(item);
+  return item;
+};
+
+export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, mode?: 'toggle' | 'list'): void => {
+  const list = mode === 'list';
+  if (tag === 'li' || list !== isListTag(tag) || !canonicalSpec(schema.blocks, tag)) return;
   ensureBlock(root, range);
-  const blocks = selectedBlocks(root, range, schema);
-  const turnOff = toggle && blocks.every(block => matchesBlock(block, tag, root));
+  const blocks = selectedTargets(root, range, schema, list);
+  const turnOff = mode && blocks.every(block => matchesBlock(block, tag, root, list));
   const target = turnOff ? 'p' : tag;
 
   withBlockSelection(root, schema, range, () => {
+    if (turnOff && list) return liftListItems(blocks, schema, range.collapsed);
     if (turnOff && tag === 'blockquote') return liftSelectedQuotes(blocks, root, range, schema);
     let last: HTMLElement | null = null;
     for (const block of blocks) {
-      if (matchesBlock(block, target, root)) last = block;
-      else last = block.localName === 'li' ? convertListItem(block, target) : renameElement(block, target);
+      last = matchesBlock(block, target, root, list) ? block : changeBlock(block, target, list);
     }
     return last;
   });
 };
 
-export const isBlockActive = (root: HTMLElement, range: Range, schema: Schema, tag: string): boolean => {
-  const blocks = selectedBlocks(root, range, schema);
-  return blocks.length > 0 && blocks.every(block => matchesBlock(block, tag, root));
+export const isBlockActive = (root: HTMLElement, range: Range, schema: Schema, tag: string, list = false): boolean => {
+  const blocks = selectedTargets(root, range, schema, list);
+  return blocks.length > 0 && blocks.every(block => matchesBlock(block, tag, root, list));
 };
 
 export const setBlockStyle = (root: HTMLElement, range: Range, schema: Schema, property: string, value: string): void => {
   if (!schema.blockStyles.get(property)?.has(value)) return;
 
   ensureBlock(root, range);
-  for (const block of selectedBlocks(root, range, schema)) {
+  for (const block of selectedTargets(root, range, schema)) {
     block.style.setProperty(property, value);
   }
 };
 
 export const getBlockStyle = (root: HTMLElement, range: Range, schema: Schema, property: string): string | null => {
-  const [block] = selectedBlocks(root, range, schema);
+  const [block] = selectedTargets(root, range, schema);
   return block?.style.getPropertyValue(property) || null;
 };

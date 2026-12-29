@@ -1,6 +1,6 @@
 # History {#history}
 
-Use `editor.history` to restore content and selection together. Read-only mode disables undo and redo.
+Use `editor.history` (`EditorHistory`) to restore content and selection together. Read-only mode disables undo and redo.
 
 ## undo() {#undo}
 

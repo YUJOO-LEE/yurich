@@ -271,7 +271,7 @@ test('the API reference links to separate topics and publishes each topic in eve
   await expect(article.locator('pre')).toHaveCount(0);
   const topics = [
     'editor-instance', 'selection', 'content', 'commands-and-state', 'history', 'events',
-    'use-editor', 'react-components', 'serializers',
+    'use-editor', 'react-components', 'extensions', 'image', 'suggestion', 'serializers',
   ];
   await expect(article.locator('.api-directory li')).toHaveCount(topics.length);
   expect(await article.locator('.api-directory li').evaluateAll(items => items.map(item => item.id))).toEqual(topics);
@@ -300,12 +300,45 @@ test('the API reference links to separate topics and publishes each topic in eve
       expect(indexText).toContain('(' + url + '.md)');
       expect(sitemap).toContain('<loc>' + url + '/</loc>');
     }
-    const [selection, commands] = await Promise.all(['selection', 'commands-and-state'].map(async topic =>
-      (await request.get(docsUrl + locale + 'api/' + topic + '.md')).text()));
+    const [selection, commands, suggestion, image] = await Promise.all(
+      ['selection', 'commands-and-state', 'suggestion', 'image'].map(async topic =>
+        (await request.get(docsUrl + locale + 'api/' + topic + '.md')).text()),
+    );
     expect(selection).toContain('## restoreSelection() {#restore-selection}');
     expect(selection).toContain('editor.restoreSelection(saved)');
     expect(selection).not.toContain('{{');
     expect(commands).toContain('useEditorState');
+    expect(suggestion).toContain('getItemProps(index)');
+    expect(suggestion).toContain('Mention.configure(');
+    expect(suggestion).toContain('signal: AbortSignal');
+    expect(image).toContain('await Image.uploadPending(editor)');
+  }
+});
+
+test('public exports and editor members appear in every localized API reference', async ({ request }) => {
+  const { default: ts } = await import('typescript');
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const entries = Object.keys(manifest.exports).map(key => 'src/' + (key === '.' ? 'index' : key.slice(2)) + '.ts');
+  const program = ts.createProgram(entries, { jsx: ts.JsxEmit.ReactJSX, types: [], noLib: true });
+  const checker = program.getTypeChecker();
+  const names = new Set<string>();
+  for (const entry of entries) {
+    const file = program.getSourceFile(entry)!;
+    for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(file)!)) {
+      names.add(symbol.name);
+      if (symbol.name === 'EditorInstance' || symbol.name === 'EditorHistory') {
+        for (const field of checker.getDeclaredTypeOfSymbol(symbol).getProperties()) names.add(field.name);
+      }
+    }
+  }
+  for (const locale of localeIds) {
+    const root = docsUrl + (locale === 'en' ? '' : locale + '/');
+    const index = await (await request.get(root + 'api.md')).text();
+    const topics = [...index.matchAll(/^- .*?\/api\/([a-z-]+)\/\)$/gm)];
+    const pages = await Promise.all(topics.map(async ([, id]) => (await request.get(root + 'api/' + id + '.md')).text()));
+    const reference = pages.join('\n').replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, '');
+    const documented = new Set(reference.match(/\w+/g));
+    expect([...names].filter(name => !documented.has(name)), locale).toEqual([]);
   }
 });
 
@@ -431,17 +464,24 @@ test('the extension index leads to separate mark, block, and reference guides', 
   await page.goto(root + '#define-an-extension');
   await article.locator('#define-an-extension').getByRole('link', { name: '확장 객체 정의하기', exact: true }).click();
   await expect(page).toHaveURL(root + 'extension-object/');
-  const mention = article.getByRole('textbox', { name: '편집기' });
-  await mention.evaluate(element => {
+  const citation = article.getByRole('textbox', { name: '편집기' });
+  await citation.evaluate(element => {
     element.focus();
     const text = element.querySelector('p')!.firstChild!;
-    const start = text.textContent!.indexOf('@Ada');
-    window.getSelection()!.setBaseAndExtent(text, start, text, start + '@Ada'.length);
+    const start = text.textContent!.indexOf('햄릿');
+    window.getSelection()!.setBaseAndExtent(text, start, text, start + '햄릿'.length);
   });
-  await article.getByRole('button', { name: '멘션 추가', exact: true }).click();
+  const cite = article.getByRole('button', { name: '작품명', exact: true });
+  await cite.click();
   await expect(article.locator('.rendered-document cite')).toHaveAttribute('data-id', '42');
+  await expect(article.locator('.rendered-document cite')).toHaveText('햄릿');
+  await expect(cite).toHaveAttribute('aria-pressed', 'true');
+  await cite.click();
+  await expect(article.locator('.rendered-document cite')).toHaveCount(0);
+  await expect(citation).toContainText('햄릿');
   await article.getByRole('link', { name: '확장 검증하기', exact: true }).click();
   await expect(page).toHaveURL(root + 'verify/');
+  await expect(article.locator('ol')).toContainText('<mark>Yurich</mark>');
   await expect(article.getByRole('link', { name: '인라인 서식 예제', exact: true })).toHaveAttribute('href', '/yurich/ko/extensions/mark/');
 
   const llms = await request.get(docsUrl + 'ko/llms.txt');

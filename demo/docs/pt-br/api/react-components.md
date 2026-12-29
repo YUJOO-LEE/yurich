@@ -12,6 +12,8 @@ Passe o resultado de `useEditor()` em `editor`. Os filhos o acessam com `useEdit
 
 Remontar com a mesma instância preserva conteúdo e histórico. Registre `Image` para colar ou arrastar arquivos de imagem para o editor.
 
+**`EditorContentProps`**
+
 | Prop | Tipo | Descrição |
 | --- | --- | --- |
 | `className?` | `string` | Classe CSS do campo. |

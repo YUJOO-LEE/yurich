@@ -13,7 +13,7 @@
 
 {{example:execute}}
 
-[Вставить упоминание в позицию курсора](/yurich/features/suggestion/) · `Mention` (`yurich/suggestion`) · `editor.execute('insertMention', { id: '42', label: 'Анна' })` → `@Анна`
+[`Mention`](/yurich/api/suggestion/#insert-mention) (`yurich/suggestion` v0.6+) · `editor.execute('insertMention', { id: '42', label: '{{copy:person}}' })` → `@{{copy:person}}`
 
 {{member:clear-formatting}}
 
@@ -71,13 +71,13 @@
 
 {{member:toggle-list}}
 
-Включает или выключает нумерованный (`ol`) или маркированный (`ul`) список.
+Включает или выключает нумерованный (`ol`) или маркированный (`ul`) список. Если выделить пункт вместе с подпунктами и сменить тип списка, изменится только родительский пункт. Вложенный список сохранит тип и отступ.
 
 {{example:toggle-list}}
 
 {{member:is-list-active}}
 
-Проверяет, входят ли все выделенные блоки в список указанного типа.
+Проверяет, входят ли все выделенные блоки в список указанного типа. При совместном выделении учитывается тип родительского списка.
 
 {{example:is-list-active}}
 

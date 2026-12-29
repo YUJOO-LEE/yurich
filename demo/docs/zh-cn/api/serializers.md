@@ -14,4 +14,10 @@
 
 {{example:to-json}}
 
+{{member:document-json}}
+
+注册 `Bold` 后，`<p><strong>Yurich</strong></p>` 首段的文本节点带有 `bold` 标记。
+
+{{example:document-json}}
+
 [HTML 和 JSON 输出](/yurich/features/html-and-json/) · [扩展字段](/yurich/extensions/reference/)

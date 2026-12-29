@@ -51,6 +51,8 @@ Mengembalikan pohon dokumen. Blok teratas ada di `doc.content`. Jangan ubah obje
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 Daftarkan `Markdown` dari `yurich/markdown` di `useEditor` untuk mengekspor Markdown.
@@ -69,3 +71,23 @@ Mengganti dokumen saat `Markdown` aktif. Daftarkan juga `Bold` agar contoh tetap
 {{example:set-markdown}}
 
 [Kirim atau pulihkan HTML](/yurich/#save-and-restore-html) · [Pengeditan dan riwayat](/yurich/features/history/)
+
+{{member:set-options}}
+
+Memperbarui opsi yang diberikan. Gunakan `setHTML()` untuk mengganti dokumen. Tentukan `initialValue` dan `historyLimit` saat membuat editor.
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+Di React, `EditorContent` dan `useEditor` menangani panggilan ini. Panggil langsung hanya untuk wadah khusus. Memasang elemen editor di `host`.
+
+{{member:unmount}}
+
+Melepas bidang dan menyimpan isi serta riwayat untuk pemasangan kembali.
+
+{{member:destroy}}
+
+Membatalkan notifikasi tertunda dan membebaskan sumber daya unggahan. `useEditor` memanggilnya saat pembersihan.

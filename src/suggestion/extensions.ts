@@ -23,6 +23,9 @@ export type Source = {
 const sourceKey = Symbol('suggestion');
 export const sourceOf = (extension: Extension & { [sourceKey]?: Source }) => extension[sourceKey];
 
+export const isInlineMark = (editor: EditorInstance, node: Node) =>
+  node instanceof HTMLElement && editor.extensions.some(ext => ext.marks?.some(mark => mark.tag === node.localName));
+
 // A replacement with the same extension name does not change the editor revision.
 export const activeSearches = new WeakMap<EditorInstance, () => void>();
 export function refreshSearch(editor: EditorInstance) {

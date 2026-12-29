@@ -51,6 +51,8 @@
 
 {{example:get-json}}
 
+[DocumentJSON, NodeJSON, MarkJSON](/yurich/api/serializers/#document-json)
+
 {{member:get-markdown}}
 
 `yurich/markdown` の `Markdown` を `useEditor` に登録して Markdown を取得します。
@@ -69,3 +71,23 @@
 {{example:set-markdown}}
 
 [HTML の送信と復元](/yurich/#save-and-restore-html) · [編集と履歴](/yurich/features/history/)
+
+{{member:set-options}}
+
+渡した設定だけを更新します。文書を置き換えるには `setHTML()` を使います。 `initialValue` と `historyLimit` は作成時に指定します。
+
+{{example:set-options}}
+
+[EditorOptions](/yurich/api/use-editor/#use-editor-hook)
+
+{{member:mount}}
+
+React では `EditorContent` と `useEditor` が処理します。独自のホストに接続する場合のみ直接呼び出します。 編集要素を `host` に追加します。
+
+{{member:unmount}}
+
+編集要素を取り外し、再接続用に本文と履歴を保持します。
+
+{{member:destroy}}
+
+保留中の通知を中止し、アップロード用のリソースを解放します。`useEditor` が終了処理で呼び出します。

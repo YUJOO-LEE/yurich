@@ -6,7 +6,6 @@ import { getRange, restoreSelection, saveSelection, textOffset, type SelectionPa
 import { applyMark, clearFormatting, type MarkAction } from './marks';
 import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
 import { selectedFormats } from './auto-link';
-import { isListActive, toggleList } from './lists';
 import { createEditableDocument, type EditableDocument } from './editable-document';
 import { bindEditorEvents } from './editor-events';
 import { lookup } from './commands';
@@ -254,7 +253,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       if (removed) selections = undefined;
       updateDocument(true);
     };
-    for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks);
+    for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks, schema);
     previous?.sync(editor, schema, canEdit, flushTyping, typingMarks.composing, insertInline, publish, history);
   };
 
@@ -394,6 +393,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       if (!content || !canEdit()) return;
       if (changing) return run();
       flush();
+      schema.align?.();
       lastSelection = saveSelection(root!) ?? lastSelection;
       const before = typingMarks.pending;
       changing = true;
@@ -415,10 +415,10 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     }),
 
     setBlock: tag => edit(setBlock, tag),
-    toggleBlock: tag => edit(setBlock, tag, true),
+    toggleBlock: tag => edit(setBlock, tag, 'toggle'),
     isBlockActive: tag => !!withRange(isBlockActive, tag),
-    toggleList: tag => edit(toggleList, tag),
-    isListActive: tag => !!withRange(isListActive, tag),
+    toggleList: tag => edit(setBlock, tag, 'list'),
+    isListActive: tag => !!withRange(isBlockActive, tag, true),
     setBlockStyle: (property, value) => edit(setBlockStyle, property, value),
     getBlockStyle: property => withRange(getBlockStyle, property) ?? null,
   };

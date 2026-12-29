@@ -12,6 +12,8 @@ Berikan hasil `useEditor()` melalui `editor`. Komponen anak dapat mengaksesnya d
 
 Pemasangan ulang dengan instans yang sama mempertahankan isi dan riwayat. Daftarkan `Image` untuk menempelkan atau menyeret berkas gambar ke editor.
 
+**`EditorContentProps`**
+
 | Prop | Tipe | Keterangan |
 | --- | --- | --- |
 | `className?` | `string` | Kelas CSS bidang. |
