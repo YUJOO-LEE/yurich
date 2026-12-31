@@ -60,14 +60,14 @@ export const clampPosition = (node: Node, offset: number): [Node, number] =>
   [node, Math.min(offset, node instanceof Text ? node.length : node.childNodes.length)];
 
 // Moving a text node resets any selection boundary inside it.
-export const keepTextSelection = (mutate: () => void): void => {
+export const keepTextSelection = (root: Node, mutate: () => void): void => {
   const sel = getSelection();
   if (!sel) return mutate();
   const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
   mutate();
-  if (!anchorNode?.isConnected || !focusNode?.isConnected) return;
+  if (!root.contains(anchorNode) || !root.contains(focusNode)) return;
   // The caret of an empty list item rests on the item itself.
-  if (anchorNode === focusNode && anchorNode.nodeName === 'LI' && !anchorOffset && !focusOffset) {
+  if (anchorNode === focusNode && anchorNode?.nodeName === 'LI' && !anchorOffset && !focusOffset) {
     sel.collapse(anchorNode, anchorNode.firstChild?.nodeName === 'INPUT' ? 1 : 0);
   } else if (anchorNode instanceof Text && focusNode instanceof Text) {
     sel.setBaseAndExtent(...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));

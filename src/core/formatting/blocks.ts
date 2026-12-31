@@ -1,6 +1,6 @@
 import type { EditorInstance } from '../types';
 import { blockSpec, canonicalSpec, isBlock, type Schema } from '../document/schema';
-import { isIndentation, isAtomic, isList, isListTag, paragraph, partsOf, renameElement, topLevelChild } from '../dom/nodes';
+import { isIndentation, isAtomic, isList, isListTag, wrapBlock, partsOf, renameElement, topLevelChild } from '../dom/nodes';
 import { liftListItems, liftQuote } from './lifting';
 import { childIndex, clampPosition, collapseToEnd, isBackward, selectedNodes, SHOW_ELEMENT } from '../dom/selection';
 import { plainText } from '../document/serialize';
@@ -219,7 +219,7 @@ export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: s
         for (const run of partsOf(block, schema)) {
           if (!Array.isArray(run)) continue;
           if (run[0].nodeName === 'INPUT') run.shift();
-          if (run.some(node => range.intersectsNode(node))) last = paragraph(block, run, target);
+          if (run.some(node => range.intersectsNode(node))) last = wrapBlock(block, run, target);
         }
       } else last = changeBlock(block, target, list);
     }

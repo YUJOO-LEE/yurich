@@ -1,6 +1,6 @@
 import { enclosingFormat } from '../formatting/blocks';
 import type { Schema } from './schema';
-import { isIndentation, repairBreak, isList, sameAttributes, unwrap, wrapLooseContent } from '../dom/nodes';
+import { isIndentation, repairBreak, isList, sameAttributes, unwrap, wrapBlock, wrapLooseContent } from '../dom/nodes';
 import { getRange, isBackward, keepTextSelection } from '../dom/selection';
 import { adaptBlocks, sanitizedElement } from '../html/sanitize';
 
@@ -12,14 +12,6 @@ const mergeFollowing = (el: Element, caret?: Range | null): void => {
     next.remove();
     next = el.nextSibling;
   }
-};
-
-const normalizeList = (list: HTMLElement): void => {
-  for (const child of [...list.childNodes]) {
-    if (isIndentation(child)) child.remove();
-    else if (child.nodeName !== 'LI') list.insertBefore(list.ownerDocument.createElement('li'), child).append(child);
-  }
-  if (!list.firstChild) list.remove();
 };
 
 const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void => {
@@ -38,7 +30,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     const spec = mark ?? format;
     if (!spec) {
       if (schema.blocks.get('li')?.task?.owns(el)) continue;
-      keepTextSelection(() => unwrap(el));
+      keepTextSelection(root, () => unwrap(el));
       continue;
     }
 
@@ -56,7 +48,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     }
 
     if (mark && current !== top) {
-      if (enclosingFormat(current.parentElement!, root, [spec.tag])) keepTextSelection(() => unwrap(current));
+      if (enclosingFormat(current.parentElement!, root, [spec.tag])) keepTextSelection(root, () => unwrap(current));
       else marks.push(current);
     }
   }
@@ -80,14 +72,19 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
 
   if (marks.length) {
     const range = getRange(top, sel);
-    keepTextSelection(() => {
+    keepTextSelection(root, () => {
       for (const el of marks) mergeFollowing(el, range?.collapsed ? range : null);
     });
     normalizeText([]);
   }
 
   for (const list of lists) {
-    if (root.contains(list)) normalizeList(list);
+    if (!root.contains(list)) continue;
+    for (const child of [...list.childNodes]) {
+      if (isIndentation(child)) child.remove();
+      else if (child.nodeName !== 'LI') wrapBlock(list, [child], 'li');
+    }
+    if (!list.firstChild) list.remove();
   }
 };
 
@@ -107,7 +104,7 @@ export const normalize = (
   }
   if (!full && !dirty.size) return;
 
-  keepTextSelection(() => {
+  keepTextSelection(root, () => {
     if (previousSelector) adaptBlocks(root, schema, previousSelector);
     let rootChanged = full || dirty.has(root);
     if (rootChanged) wrapLooseContent(root, schema, undefined, dirty);

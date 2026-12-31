@@ -70,7 +70,7 @@ export const applyMark = (
   if (range.collapsed) {
     if (mode === 'remove') {
       const mark = enclosingFormat(range.startContainer, root, spec.tags);
-      if (mark) keepTextSelection(() => unwrap(mark));
+      if (mark) keepTextSelection(root, () => unwrap(mark));
       return;
     }
     if (!text) return;

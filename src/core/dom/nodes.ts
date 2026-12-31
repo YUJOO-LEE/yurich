@@ -21,7 +21,7 @@ export const partsOf = (parent: HTMLElement | DocumentFragment, schema: Schema):
   return parts;
 };
 
-export const paragraph = (parent: HTMLElement | DocumentFragment, run: ChildNode[], tag = 'p') => {
+export const wrapBlock = (parent: HTMLElement | DocumentFragment, run: ChildNode[], tag = 'p') => {
   const p = parent.ownerDocument.createElement(tag);
   parent.insertBefore(p, run[0]);
   p.append(...run);
@@ -36,7 +36,7 @@ export const wrapLooseContent = (
     if (!Array.isArray(run)) continue;
     // Whitespace between blocks is formatting. On its own it is editable content.
     if (!run.every(isIndentation) || parts.length === 1) {
-      const block = paragraph(parent, run);
+      const block = wrapBlock(parent, run);
       dirty?.add(block);
     } else {
       for (const node of run) if (node !== marker) node.remove();

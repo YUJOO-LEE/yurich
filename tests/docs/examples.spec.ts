@@ -73,18 +73,17 @@ test('a custom toolbar action uses the restored link when activated by keyboard'
   const demo = page.locator('#live-demo');
   const link = demo.getByRole('button', { name: '링크', exact: true });
   const editor = demo.getByRole('textbox');
-  await editor.locator('a').first().evaluate(el => {
-    el.closest<HTMLElement>('[contenteditable]')!.focus();
-    getSelection()!.collapse(el.firstChild, 1);
-  });
+  await editor.getByRole('link', { name: '서식 가이드' }).click();
+  await expect(editor).toBeFocused();
   await expect(link).toHaveAttribute('aria-pressed', 'true');
   await link.focus();
+  await expect(link).toBeFocused();
   await page.evaluate(() => {
     getSelection()!.removeAllRanges();
     document.dispatchEvent(new Event('selectionchange'));
   });
   await expect(link).toHaveAttribute('aria-pressed', 'true');
-  await link.press('Enter');
+  await page.keyboard.press('Enter');
   await expect(editor).toBeFocused();
   await expect(editor.locator('a')).toHaveCount(0);
 });

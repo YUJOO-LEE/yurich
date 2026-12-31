@@ -1,4 +1,4 @@
-import { paragraph, isIndentation, isList, partsOf, renameElement, type Part } from '../dom/nodes';
+import { wrapBlock, isIndentation, isList, partsOf, renameElement, type Part } from '../dom/nodes';
 import type { Schema } from '../document/schema';
 
 const hasContent = (node: Node): boolean => ![...node.childNodes].every(isIndentation);
@@ -8,7 +8,7 @@ const fillEmpty = (block: HTMLElement): void => {
 };
 
 const liftedBlock = (container: HTMLElement, schema: Schema, part: Part): HTMLElement => {
-  const block = Array.isArray(part) ? paragraph(container, part) : part;
+  const block = Array.isArray(part) ? wrapBlock(container, part) : part;
   for (const property of schema.blockStyles.keys()) {
     const value = container.style.getPropertyValue(property);
     if (value && !block.style.getPropertyValue(property)) block.style.setProperty(property, value);

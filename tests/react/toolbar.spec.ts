@@ -291,6 +291,22 @@ test('the paragraph button is not pressed for a code block or a mixed selection'
   await expectHTML(page, '<p>code</p><p>body</p>');
 });
 
+test('loading a second document preserves keyboard focus on the first toolbar', async ({ page }) => {
+  const bold = page.locator(button('toggleBold'));
+  await setContent(page, '<p><strong>World</strong></p>');
+  await caret(page, 'World', 2);
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await bold.focus();
+  await expect(bold).toBeFocused();
+  await page.evaluate(() => window.harness.editors.b.setHTML('<p><strong>Other</strong></p>'));
+  await expect(bold).toBeFocused();
+  await page.evaluate(() => getSelection()!.removeAllRanges());
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.editor-a')).toBeFocused();
+  await expect(bold).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('one editor never edits another', async ({ page }) => {
   await select(page, 'second', 'second', 'b');
   await page.click(button('toggleBold', 'a'));
