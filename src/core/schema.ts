@@ -57,7 +57,9 @@ export const createSchema = (extensions: Extension[]): Schema => {
     image ??= ext.image;
     atom ??= ext.atom;
     ext.marks?.forEach(spec => add(marks, spec));
-    ext.blocks?.forEach(spec => add(blocks, spec));
+    ext.blocks?.forEach(spec => {
+      if (!blocks.get(spec.tag)?.read) add(blocks, spec);
+    });
     for (const [property, values] of Object.entries(ext.blockStyles ?? {})) {
       blockStyles.set(property, new Set(values));
     }
@@ -80,8 +82,10 @@ export const canonicalSpec = <T extends MarkSpec | BlockSpec>(specs: ReadonlyMap
   return spec?.tag === tag ? spec : undefined;
 };
 
-export const isBlock = (node: Node, schema: Schema): node is HTMLElement =>
-  node instanceof HTMLElement && schema.blocks.has(node.localName) && !schema.atom?.read(node);
+export const blockSpec = (node: Node, schema: Schema): BlockSpec | undefined =>
+  node instanceof HTMLElement && !schema.atom?.read(node) ? schema.blocks.get(node.localName) : undefined;
+
+export const isBlock = (node: Node, schema: Schema): node is HTMLElement => !!blockSpec(node, schema);
 
 export const endsBlock = (node: Node, schema: Schema): boolean =>
   !node.nextSibling && (!node.parentNode || isBlock(node.parentNode, schema) || endsBlock(node.parentNode, schema));

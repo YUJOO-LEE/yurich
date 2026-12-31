@@ -135,6 +135,48 @@ Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 | Ubah jenis daftar | Aktifkan `OrderedList` juga untuk mengubah jenis daftar dari item yang dipilih. |
 | Daftar bertingkat | Jika Anda memilih item induk beserta subitemnya lalu mengubah jenis daftar, hanya item induk yang berubah. Jenis dan indentasi subdaftar tetap sama. |
 
+# Daftar tugas {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. Centang **{{copy:buy}}**. Hanya tugas pertama yang ditandai selesai.
+2. Tekan Enter di akhir **{{copy:wash}}**. Tugas baru muncul tanpa centang.
+3. Tekan Enter lagi pada item kosong untuk kembali ke paragraf.
+
+| Tindakan | Hasil |
+| --- | --- |
+| Keyboard | `Mod+Enter` Ubah status tugas saat ini dengan perintah, keyboard, atau kotak centang. |
+| `[ ]` / `[x]` | Ketik `[ ]` atau `[x]` lalu spasi di awal baris untuk membuat tugas yang belum atau sudah selesai. |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# Tabel {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. Seret dari **{{copy:apple}}** hingga **{{copy:grapes}}** untuk memilih kedua sel. Klik **{{copy:mergeCells}}**. Kedua nama muncul pada baris terpisah dalam satu sel.
+2. Klik **{{copy:splitCell}}**. Baris itu kembali berisi dua sel.
+3. Klik **{{copy:addRow}}** lalu **{{copy:addColumn}}**. Tabel kini memiliki tiga baris dan tiga kolom.
+
+| Tindakan | Hasil |
+| --- | --- |
+| Keyboard | Tab maju satu sel dan Shift+Tab mundur. Tab di sel terakhir menambah baris. |
+| Simpan | Simpan HTML untuk mempertahankan gabungan sel. Markdown memakai baris pertama sebagai kepala tabel dan menghilangkan informasi penggabungan. |
+| HTML | `rowspan` / `colspan` |
+
+# Pewarnaan sintaks {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. Bandingkan warna `const` dengan warna nama buah.
+2. Klik kode, pilih **TypeScript**, lalu tambahkan `: string` setelah `fruit`.
+3. Klik **{{copy:codeBlock}}**. Kode kembali menjadi paragraf dan warna sintaks hilang.
+
+| Tindakan | Hasil |
+| --- | --- |
+| Bahasa | Bahasa default adalah JavaScript. Bahasa yang tidak dikenal tidak diberi warna. |
+| HTML | Warna hanya muncul di editor. HTML menyimpan bahasa tanpa tag warna. |
+| CSS | Tanpa dukungan CSS Custom Highlight, kode tetap dapat diedit tanpa warna. |
+
 # Blok kutipan {#blockquote}
 
 Aktifkan `Blockquote` dan jalankan `toggleBlockquote` untuk mengubah blok.

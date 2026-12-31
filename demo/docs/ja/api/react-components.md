@@ -23,7 +23,7 @@
 
 {{example:editor-content}}
 
-`placeholder` で `aria-placeholder` を設定します。文字も画像もない場合は `data-empty` も付きます。CSS でヒントを表示します。
+`placeholder` で `aria-placeholder` を設定します。文字、画像、表、タスクがいずれもない場合は `data-empty` も付きます。CSS でヒントを表示します。
 
 ```css
 .body[data-empty]:not(:focus)::before {

@@ -26,6 +26,9 @@ Kirim `{ href: 'https://example.com' }` ke `editor.execute('setLink', value)`. T
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Daftar bernomor |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Daftar berpoin |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Kutipan |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | Daftar tugas |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | Tabel |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Pewarnaan sintaks |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Blok berformat tetap |
 
 Perintah blok berlaku pada blok yang dipilih. Perintah daftar mengubah item terpilih dan membagi daftar jika perlu. Mengubah item menjadi judul, kutipan, atau blok kode mengeluarkannya dari daftar.

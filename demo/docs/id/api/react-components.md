@@ -23,7 +23,7 @@ Pemasangan ulang dengan instans yang sama mempertahankan isi dan riwayat. Daftar
 
 {{example:editor-content}}
 
-`placeholder` menetapkan `aria-placeholder` pada bidang. Jika tidak ada teks atau gambar, bidang juga memiliki `data-empty`. Tampilkan petunjuk dengan CSS.
+`placeholder` menetapkan `aria-placeholder` pada bidang. Jika tidak ada teks, gambar, tabel, atau tugas, bidang juga memiliki `data-empty`. Tampilkan petunjuk dengan CSS.
 
 ```css
 .body[data-empty]:not(:focus)::before {

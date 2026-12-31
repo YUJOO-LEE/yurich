@@ -35,7 +35,9 @@ export const wrapLooseContent = (parent: HTMLElement | DocumentFragment, schema:
 
 export const renameElement = (el: Element, tag: string): HTMLElement => {
   const renamed = el.ownerDocument.createElement(tag);
-  for (const name of el.getAttributeNames()) renamed.setAttribute(name, el.getAttribute(name)!);
+  // Alignment survives block conversion. Node-specific metadata belongs to the old tag.
+  const style = el.getAttribute('style');
+  if (style) renamed.setAttribute('style', style);
   renamed.append(...el.childNodes);
   el.replaceWith(renamed);
   return renamed;

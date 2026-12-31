@@ -26,6 +26,9 @@ Absätze und Zeilenumbrüche stehen standardmäßig zur Verfügung. Formate wie 
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Nummerierte Liste |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Aufzählung |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Zitatblock |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | Checkliste |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | Tabelle |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Syntaxhervorhebung |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Vorformatierter Block |
 
 Blockbefehle gelten für die ausgewählten Blöcke. Listenbefehle ändern die ausgewählten Einträge und teilen die umgebende Liste bei Bedarf auf. Wenn du einen Listeneintrag in eine Überschrift, ein Zitat oder einen Codeblock umwandelst, wird er aus der Liste entfernt.

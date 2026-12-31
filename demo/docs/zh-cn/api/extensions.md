@@ -23,6 +23,8 @@
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 {{member:mark}}
 
 标签用小写。两个函数都会将 `name` 的首字母大写并加上 `toggle` 前缀来生成命令。

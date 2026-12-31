@@ -23,6 +23,8 @@
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 {{member:mark}}
 
 टैग छोटे अक्षरों में दें। दोनों फ़ंक्शन `toggle` के बाद नाम का पहला अक्षर बड़ा करके कमांड बनाते हैं।

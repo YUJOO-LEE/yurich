@@ -96,7 +96,7 @@ export const bindEditorEvents = (
     if (!trigger || typing.rejected) return;
     const range = getRange(root);
     if (!range?.collapsed) return;
-    if (!text.endsWith('*') && range.startOffset > 3) {
+    if (!text.endsWith('*') && range.startOffset > 4) {
       const convert = linkAt(range, true);
       if (convert) editor.change(convert);
     } else if (options.inputRules !== false) applyInputRule(root, editor, schema, typing, text, range);

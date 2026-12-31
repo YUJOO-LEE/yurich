@@ -51,9 +51,10 @@ export const validatedMarkAttributes = (el: Element, spec: MarkSpec): Array<[str
 
 type BlockStyles = ReadonlyMap<string, ReadonlySet<string>>;
 
-export const readBlockStyles = (style: string | null, allowed: BlockStyles): Array<[string, string]> => {
+export const readBlockStyles = (el: Element, allowed: BlockStyles): Array<[string, string]> => {
   const kept: Array<[string, string]> = [];
-  if (!allowed.size || !style) return kept;
+  const style = allowed.size && el.getAttribute('style');
+  if (!style) return kept;
   for (const declaration of style.toLowerCase().split(';')) {
     const colon = declaration.indexOf(':');
     if (colon < 0) continue;

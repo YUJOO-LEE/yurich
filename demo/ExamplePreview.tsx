@@ -52,7 +52,13 @@ export function ExamplePreview({ Example, result, readout, toolbar, outputLabel,
       </ReadoutTarget.Provider>
       {result && createPortal(
         <>
-          <div className="rendered-document" dangerouslySetInnerHTML={{ __html: html ?? '' }} />
+          <div
+            className="rendered-document"
+            dangerouslySetInnerHTML={{ __html: html ?? '' }}
+            onClick={event => {
+              if (event.target instanceof HTMLInputElement) event.preventDefault();
+            }}
+          />
           {output !== undefined && <pre aria-label={outputLabel}>{output}</pre>}
         </>,
         result,

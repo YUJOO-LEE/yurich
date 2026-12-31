@@ -73,6 +73,8 @@ Verifica se todos os blocos selecionados têm a tag indicada.
 
 Alterna entre ativar e desativar listas numeradas (`ol`) ou com marcadores (`ul`). Ao selecionar um item junto com seus subitens e mudar o tipo de lista, só o item principal muda. A sublista mantém o tipo e o recuo.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

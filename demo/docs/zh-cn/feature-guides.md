@@ -136,6 +136,48 @@
 | 切换列表类型 | 也可启用 `OrderedList`。转换时只改变选中的列表项。 |
 | 嵌套列表 | 同时选中父项和子项后切换列表类型，只有父项会改变。子列表保留原来的类型和缩进。 |
 
+# 任务清单 {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. 勾选**{{copy:buy}}**，只有第一项变为已完成。
+2. 将光标放在**{{copy:wash}}**末尾并按 Enter，出现一个未勾选的新任务。
+3. 在空任务中再按一次 Enter，回到普通段落。
+
+| 操作 | 结果 |
+| --- | --- |
+| 键盘 | `Mod+Enter` 切换当前任务的完成状态，也可以使用键盘或复选框。 |
+| `[ ]` / `[x]` | 在行首输入 `[ ]` 或 `[x]` 后按空格，分别创建未完成或已完成的任务。 |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# 表格 {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. 从 **{{copy:apple}}** 拖到 **{{copy:grapes}}**，选中这两个单元格。点击 **{{copy:mergeCells}}**，两个名称会在同一个单元格中分两行显示。
+2. 点击**{{copy:splitCell}}**，第一行恢复为两个单元格。
+3. 依次点击**{{copy:addRow}}**和**{{copy:addColumn}}**，表格变为三行三列。
+
+| 操作 | 结果 |
+| --- | --- |
+| 键盘 | Tab 移到下一格，Shift+Tab 返回上一格。在末格按 Tab 可新增一行。 |
+| 保存 | 用 HTML 保存合并信息。Markdown 将首行视为表头，无法保留单元格跨度。 |
+| HTML | `rowspan` / `colspan` |
+
+# 语法高亮 {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. 观察 `const` 和水果名称的颜色差异。
+2. 将光标放进代码，点击 **TypeScript**，在 `fruit` 后输入 `: string`。
+3. 点击**{{copy:codeBlock}}**，代码变回普通段落，高亮消失。
+
+| 操作 | 结果 |
+| --- | --- |
+| 语言 | 默认按 JavaScript 着色，未知语言不着色。 |
+| HTML | 高亮只显示在编辑器中。保存的 HTML 保留语言，不含着色标签。 |
+| CSS | 不支持 CSS Custom Highlight 的浏览器仍可编辑代码，但不显示颜色。 |
+
 # 引用块 {#blockquote}
 
 启用 `Blockquote` 并调用 `toggleBlockquote`。

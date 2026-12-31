@@ -136,6 +136,48 @@ Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 | Changer de liste | Activez également `OrderedList` pour convertir les éléments sélectionnés entre les deux types de listes. |
 | Listes imbriquées | Si vous sélectionnez un élément et ses sous-éléments, seul l’élément parent change de type de liste. La sous-liste conserve son type et son retrait. |
 
+# Liste de tâches {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. Cochez **{{copy:buy}}**. Seule la première tâche est terminée.
+2. Appuyez sur Entrée à la fin de **{{copy:wash}}**. Une nouvelle tâche non cochée apparaît.
+3. Appuyez à nouveau sur Entrée dans la ligne vide pour revenir à un paragraphe.
+
+| Action | Résultat |
+| --- | --- |
+| Clavier | `Mod+Enter` Changez l’état de la tâche courante avec la commande, la case ou le clavier. |
+| `[ ]` / `[x]` | En début de ligne, tapez `[ ]` ou `[x]` puis une espace pour créer une tâche ouverte ou terminée. |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# Tableau {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. Faites glisser le pointeur de **{{copy:apple}}** à **{{copy:grapes}}** pour sélectionner les deux cellules. Cliquez sur **{{copy:mergeCells}}**. Les deux noms apparaissent sur deux lignes dans la même cellule.
+2. Cliquez sur **{{copy:splitCell}}**. La ligne retrouve ses deux cellules.
+3. Cliquez sur **{{copy:addRow}}**, puis **{{copy:addColumn}}**. Le tableau a trois lignes et trois colonnes.
+
+| Action | Résultat |
+| --- | --- |
+| Clavier | Tab passe à la cellule suivante et Maj+Tab revient en arrière. Tab dans la dernière cellule ajoute une ligne. |
+| Enregistrement | Enregistrez le HTML pour conserver les fusions. Markdown traite la première ligne comme en-tête et perd les fusions. |
+| HTML | `rowspan` / `colspan` |
+
+# Coloration syntaxique {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. Comparez les couleurs de `const` et du nom du fruit.
+2. Cliquez dans le code, choisissez **TypeScript** et ajoutez `: string` après `fruit`.
+3. Cliquez sur **{{copy:codeBlock}}**. Le code redevient un paragraphe et les couleurs disparaissent.
+
+| Action | Résultat |
+| --- | --- |
+| Langage | Le langage par défaut est JavaScript. Les langages inconnus restent sans coloration. |
+| HTML | Les couleurs ne sont visibles que dans l’éditeur. Le HTML conserve le langage sans balises de couleur. |
+| CSS | Sans CSS Custom Highlight, le code reste modifiable sans coloration. |
+
 # Bloc de citation {#blockquote}
 
 Activez `Blockquote` et appelez `toggleBlockquote` pour mettre les blocs en citation.

@@ -23,7 +23,7 @@ Remontar com a mesma instância preserva conteúdo e histórico. Registre `Image
 
 {{example:editor-content}}
 
-`placeholder` define `aria-placeholder` no campo. Quando não há texto nem imagens, o campo recebe `data-empty`. Use CSS para exibir a dica.
+`placeholder` define `aria-placeholder` no campo. Quando não há texto, imagens, tabelas ou tarefas, o campo recebe `data-empty`. Use CSS para exibir a dica.
 
 ```css
 .body[data-empty]:not(:focus)::before {

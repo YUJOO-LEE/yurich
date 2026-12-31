@@ -1,5 +1,5 @@
 import {
-  AlignCenter, ArrowRight, Bold, Braces, Clipboard, Code, Heading, History, Image, Italic, Keyboard, Link, List,
+  AlignCenter, ArrowRight, Bold, Braces, Check, Clipboard, LayoutGrid, Code, Heading, History, Image, Italic, Keyboard, Link, List,
   ListOrdered, Quote, SquareCode, Strikethrough, Underline, Workflow,
 } from 'lucide-static';
 import type { Token } from 'marked';
@@ -12,6 +12,7 @@ import { apiTopicIds, extensionGuideIds, topicLocation } from './routes.ts';
 
 export const featureIcons = {
   bold: Bold, italic: Italic, underline: Underline, strikethrough: Strikethrough, code: Code, link: Link, image: Image,
+  'task-list': Check, table: LayoutGrid, 'code-highlight': SquareCode,
   heading: Heading, 'ordered-list': ListOrdered, 'unordered-list': List, blockquote: Quote,
   'code-block': SquareCode, 'text-align': AlignCenter, history: History, clipboard: Clipboard,
   ime: Keyboard, suggestion: Keyboard, 'html-and-json': Braces, 'react-state': Workflow,

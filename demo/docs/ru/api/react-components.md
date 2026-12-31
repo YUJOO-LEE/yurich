@@ -23,7 +23,7 @@
 
 {{example:editor-content}}
 
-`placeholder` задаёт полю атрибут `aria-placeholder`. Если нет ни текста, ни изображений, добавляется `data-empty`. Используйте CSS для отображения подсказки.
+`placeholder` задаёт полю атрибут `aria-placeholder`. Если нет ни текста, ни изображений, ни таблиц, ни задач, добавляется `data-empty`. Используйте CSS для отображения подсказки.
 
 ```css
 .body[data-empty]:not(:focus)::before {

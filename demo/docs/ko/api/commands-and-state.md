@@ -73,6 +73,8 @@
 
 `ol`은 번호 목록, `ul`은 글머리 목록을 켜거나 끕니다. 상위 항목과 그 아래 항목을 함께 선택해 목록 종류를 바꾸면 상위 항목만 바뀝니다. 하위 목록은 종류와 들여쓰기를 유지합니다.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

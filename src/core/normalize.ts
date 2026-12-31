@@ -24,11 +24,11 @@ const normalizeList = (list: HTMLElement): void => {
     list.insertBefore(list.ownerDocument.createElement('li'), child).append(child);
   }
 
-  if (list.firstChild) mergeFollowing(list);
-  else list.remove();
+  if (!list.firstChild) list.remove();
 };
 
 const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void => {
+  if (isList(block)) mergeFollowing(block);
   let top = block;
   const marks: Element[] = [];
   const lists: HTMLElement[] = [];
@@ -39,8 +39,10 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     if (schema.atom?.read(el) || tag === 'br' || (schema.image && tag === 'img')) continue;
 
     const mark = schema.marks.get(tag);
-    const spec = mark ?? schema.blocks.get(tag);
+    const format = mark ? undefined : schema.blocks.get(tag);
+    const spec = mark ?? format;
     if (!spec) {
+      if (tag === 'input' && !el.previousSibling && el.parentElement?.dataset.checked && schema.blocks.get('li')?.taskInput) continue;
       keepTextSelection(() => unwrap(el));
       continue;
     }
@@ -51,8 +53,12 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
       current.append(...el.childNodes);
       el.replaceWith(current);
     }
+    format?.normalize?.(current, schema);
     if (el === top) top = current;
-    if (isList(current)) lists.push(current);
+    if (isList(current)) {
+      if (current !== top) mergeFollowing(current);
+      lists.push(current);
+    }
 
     if (mark && current !== top) {
       if (enclosingFormat(current.parentElement!, root, [spec.tag])) keepTextSelection(() => unwrap(current));

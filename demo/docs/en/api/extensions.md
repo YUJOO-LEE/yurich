@@ -23,6 +23,8 @@ Register extensions in `useEditor({ extensions })` before calling their commands
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 ## mark() {#mark}
 
 `mark(options: { name: string, tag: string, aliases?: string[], shortcut?: string }): Extension`

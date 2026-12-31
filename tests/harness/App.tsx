@@ -28,6 +28,9 @@ import { Highlight, Callout, Mention } from './extensions';
 import { inlineSuggestions, suggestions } from './suggestion-extensions';
 import { Menu } from './suggestions';
 import { Image } from '../../src/image';
+import { Table } from '../../src/table';
+import { TaskList } from '../../src/task-list';
+import { CodeHighlight } from '../../src/code-highlight';
 
 type Harness = {
   editors: Record<string, EditorInstance>;
@@ -39,6 +42,9 @@ type Harness = {
   toHTML: typeof toHTML;
   toJSON: typeof toJSON;
   Image: typeof Image;
+  Table: Extension;
+  TaskList: Extension;
+  CodeHighlight: Extension;
 };
 
 declare global {
@@ -64,7 +70,7 @@ window.harness = {
   extensions,
   toHTML,
   toJSON,
-  Image,
+  Image, Table, TaskList, CodeHighlight,
 };
 
 const COMMANDS: [string, unknown?][] = [

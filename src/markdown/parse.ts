@@ -45,7 +45,9 @@ export function parseMarkdown(markdown: string, document: Document, schema: Sche
           else parent.append(decode(token.text).replaceAll('\n', ' '));
           break;
         case 'code': {
-          const code = element(element(parent, 'pre'), 'code');
+          const pre = element(parent, 'pre');
+          if (token.lang) pre.dataset.language = token.lang.split(/\s/)[0];
+          const code = element(pre, 'code');
           code.textContent = token.text ? token.text + '\n' : '';
           break;
         }
@@ -55,8 +57,20 @@ export function parseMarkdown(markdown: string, document: Document, schema: Sche
           break;
         }
         case 'list': element(parent, token.ordered ? 'ol' : 'ul', token.items); break;
-        case 'list_item': element(parent, 'li', token.tokens); break;
-        case 'checkbox': parent.append(token.checked ? '[x] ' : '[ ] '); break;
+        case 'list_item': {
+          // The lexer trims the trailing space on a final empty task.
+          const tasks = schema.blocks.get('li')?.taskInput;
+          const empty = tasks && !token.task && /^\[[ xX]\]\s*$/.test(token.text);
+          const item = element(parent, 'li', empty ? undefined : token.tokens);
+          if (empty) item.append(inert.createElement('br'));
+          if (tasks && (token.task || empty)) {
+            item.dataset.checked = String(empty ? /x/i.test(token.text) : !!token.checked);
+          }
+          break;
+        }
+        case 'checkbox':
+          if (!schema.blocks.get('li')?.taskInput) parent.append(token.checked ? '[x] ' : '[ ] ');
+          break;
         case 'image': {
           const alt = decode(token.text);
           if (!schema.image) {
@@ -72,7 +86,21 @@ export function parseMarkdown(markdown: string, document: Document, schema: Sche
           } else parent.append(alt);
           break;
         }
-        case 'table':
+        case 'table': {
+          if (!schema.blocks.has('table')) {
+            parent.append(token.raw);
+            break;
+          }
+          const table = element(parent, 'table');
+          const head = element(element(table, 'thead'), 'tr');
+          for (const cell of token.header) element(head, 'th', cell.tokens);
+          const body = element(table, 'tbody');
+          for (const row of token.rows) {
+            const tr = element(body, 'tr');
+            for (const cell of row) element(tr, 'td', cell.tokens);
+          }
+          break;
+        }
         case 'html':
           parent.append(token.raw);
           break;

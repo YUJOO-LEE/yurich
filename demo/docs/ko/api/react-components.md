@@ -23,7 +23,7 @@
 
 {{example:editor-content}}
 
-`placeholder`에 안내 문구를 지정하면 입력창에 `aria-placeholder`가 설정됩니다. 글자와 이미지가 모두 없을 때는 `data-empty`도 붙습니다. CSS로 안내 문구를 표시하세요.
+`placeholder`에 안내 문구를 지정하면 입력창에 `aria-placeholder`가 설정됩니다. 글자, 이미지, 표, 체크리스트가 모두 없을 때는 `data-empty`도 붙습니다. CSS로 안내 문구를 표시하세요.
 
 ```css
 .body[data-empty]:not(:focus)::before {

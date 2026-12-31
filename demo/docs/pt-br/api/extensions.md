@@ -23,6 +23,8 @@ Registre as extensões em `useEditor({ extensions })` antes de usar os comandos.
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 {{member:mark}}
 
 Use tags em minúsculas. Ambas as funções criam o comando com `toggle` seguido pelo nome com a inicial maiúscula.

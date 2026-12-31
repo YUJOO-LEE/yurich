@@ -318,16 +318,20 @@ test('suggestions start on new lines inside nested blocks and after formatted br
   }
 });
 
-test('copied extensions retain suggestions and invalid mentions never become choices', async ({ page }) => {
-  await open(page);
-  await page.evaluate(() => {
+test('copied extensions retain the selected suggestion and exclude invalid mentions', async ({ page }) => {
+  const editor = await open(page);
+  const copyExtensions = () => page.evaluate(() => {
     const a = window.harness.editors.a;
     a.setOptions({ extensions: a.extensions.map(ext => ({ ...ext })) });
   });
+  await copyExtensions();
   await page.keyboard.insertText('@');
   await expect(page.getByRole('option')).toHaveText(['유주', 'John Smith']);
+  await page.keyboard.press('ArrowDown');
+  await copyExtensions();
+  await expect(page.getByRole('option', { selected: true })).toHaveText('John Smith');
   await page.keyboard.press('Enter');
-  expect(await html(page)).toBe('<p>' + mention + '</p>');
+  await expect(editor.locator('[data-mention-id="j"]')).toHaveText('@John Smith');
 });
 
 test('switching from a function to a list with the same trigger discards old responses', async ({ page }) => {

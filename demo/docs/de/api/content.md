@@ -44,7 +44,7 @@ Zählt Wortsegmente von `Intl.Segmenter`, die Buchstaben oder Ziffern enthalten.
 
 {{member:is-empty}}
 
-Ohne Text und Bilder ist der Wert `true`. Leerzeilen zählen nicht, Leerzeichen schon.
+Ohne Text, Bilder, Tabellen oder Aufgaben ist der Wert `true`. Leerzeilen zählen nicht, Leerzeichen schon.
 
 {{example:is-empty}}
 

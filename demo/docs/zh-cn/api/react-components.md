@@ -23,7 +23,7 @@
 
 {{example:editor-content}}
 
-`placeholder` 设置输入框的 `aria-placeholder`。没有文本和图片时，输入框还会带有 `data-empty`。使用 CSS 显示提示。
+`placeholder` 设置输入框的 `aria-placeholder`。没有文字、图片、表格或任务项时，输入框还会带有 `data-empty`。使用 CSS 显示提示。
 
 ```css
 .body[data-empty]:not(:focus)::before {

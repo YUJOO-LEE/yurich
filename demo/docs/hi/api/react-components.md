@@ -23,7 +23,7 @@
 
 {{example:editor-content}}
 
-`placeholder` फ़ील्ड पर `aria-placeholder` सेट करता है। टेक्स्ट और इमेज दोनों न होने पर `data-empty` भी जुड़ता है। संकेत दिखाने के लिए CSS का इस्तेमाल करें।
+`placeholder` फ़ील्ड पर `aria-placeholder` सेट करता है। टेक्स्ट, चित्र, तालिका और टास्क में से कुछ भी न होने पर `data-empty` भी जुड़ता है। संकेत दिखाने के लिए CSS का इस्तेमाल करें।
 
 ```css
 .body[data-empty]:not(:focus)::before {

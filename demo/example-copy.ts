@@ -276,7 +276,26 @@ const suggestionLabels = {
   'fr': ['Suggestions', 'Léa'],
 } satisfies Record<Locale, [string, string]>;
 
+const blockKeys = [
+  'taskList', 'table', 'syntax', 'apple', 'grapes', 'buy', 'wash', 'insertTable',
+  'addRow', 'addColumn', 'mergeCells', 'splitCell', 'deleteTable',
+] as const;
+
+const blockLabels = {
+  'en': ['Checklist', 'Table', 'Syntax highlighting', 'Apple', 'Grapes', 'Buy fruit', 'Wash fruit', 'Insert table', 'Add row', 'Add column', 'Merge cells', 'Split cell', 'Delete table'],
+  'ko': ['체크리스트', '표', '코드 구문 강조', '사과', '포도', '과일 사기', '과일 씻기', '표 삽입', '행 추가', '열 추가', '셀 병합', '셀 분할', '표 삭제'],
+  'hi': ['चेकलिस्ट', 'तालिका', 'सिंटैक्स हाइलाइटिंग', 'सेब', 'अंगूर', 'फल खरीदें', 'फल धोएँ', 'तालिका जोड़ें', 'पंक्ति जोड़ें', 'कॉलम जोड़ें', 'सेल मिलाएँ', 'सेल बाँटें', 'तालिका हटाएँ'],
+  'zh-cn': ['任务清单', '表格', '语法高亮', '苹果', '葡萄', '买水果', '洗水果', '插入表格', '添加行', '添加列', '合并单元格', '拆分单元格', '删除表格'],
+  'pt-br': ['Lista de tarefas', 'Tabela', 'Realce de sintaxe', 'Maçã', 'Uva', 'Comprar frutas', 'Lavar frutas', 'Inserir tabela', 'Adicionar linha', 'Adicionar coluna', 'Mesclar células', 'Dividir célula', 'Excluir tabela'],
+  'ja': ['チェックリスト', '表', '構文ハイライト', 'りんご', 'ぶどう', '果物を買う', '果物を洗う', '表を挿入', '行を追加', '列を追加', 'セルを結合', 'セルを分割', '表を削除'],
+  'id': ['Daftar tugas', 'Tabel', 'Pewarnaan sintaks', 'Apel', 'Anggur', 'Beli buah', 'Cuci buah', 'Sisipkan tabel', 'Tambah baris', 'Tambah kolom', 'Gabung sel', 'Pisahkan sel', 'Hapus tabel'],
+  'de': ['Checkliste', 'Tabelle', 'Syntaxhervorhebung', 'Apfel', 'Trauben', 'Obst kaufen', 'Obst waschen', 'Tabelle einfügen', 'Zeile einfügen', 'Spalte einfügen', 'Zellen verbinden', 'Zelle teilen', 'Tabelle löschen'],
+  'ru': ['Список задач', 'Таблица', 'Подсветка кода', 'Яблоко', 'Виноград', 'Купить фрукты', 'Вымыть фрукты', 'Вставить таблицу', 'Добавить строку', 'Добавить столбец', 'Объединить ячейки', 'Разделить ячейку', 'Удалить таблицу'],
+  'fr': ['Liste de tâches', 'Tableau', 'Coloration syntaxique', 'Pomme', 'Raisin', 'Acheter des fruits', 'Laver les fruits', 'Insérer un tableau', 'Ajouter une ligne', 'Ajouter une colonne', 'Fusionner les cellules', 'Scinder la cellule', 'Supprimer le tableau'],
+} satisfies Record<Locale, Translation<typeof blockKeys>>;
+
 function exampleValues(locale: Locale) {
+  const extra = Object.fromEntries(blockKeys.map((key, i) => [key, blockLabels[locale][i]])) as Record<typeof blockKeys[number], string>;
   const [suggestions, person] = suggestionLabels[locale];
   const copy = exampleCopy(locale);
   const [before, selection, after] = articleSamples[locale];
@@ -295,7 +314,10 @@ function exampleValues(locale: Locale) {
     articleResult: `<p>${before}<strong>${selection}</strong>${after}</p>`,
     draftLabels: JSON.stringify(draftLabels[locale], null, 2),
     articleLabels: JSON.stringify(articleLabels[locale], null, 2),
-    suggestions, person,
+    suggestions, person, ...extra,
+    taskSample: `<ul><li data-checked="false">${extra.buy}</li><li data-checked="false">${extra.wash}</li></ul>`,
+    tableSample: `<table><tbody><tr><td>${extra.apple}</td><td>${extra.grapes}</td></tr><tr><td>2</td><td>3</td></tr></tbody></table>`,
+    syntaxSample: `<pre data-language="js">const fruit = "${extra.apple}";</pre>`,
     resizeImage: '48 px',
     headingTwo,
     codeLine,

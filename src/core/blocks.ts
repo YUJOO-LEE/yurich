@@ -1,11 +1,13 @@
-import { canonicalSpec, isBlock, type Schema } from './schema';
+import { blockSpec, canonicalSpec, isBlock, type Schema } from './schema';
 import { isAtomic, isList, isListTag, renameElement, topLevelChild } from './dom';
 import { isIndentation, liftListItems, liftQuote } from './lifting';
 import { childIndex, clampPosition, collapseToEnd, isBackward } from './selection';
 import { plainText } from './serialize';
 
-const isTextBlock = (node: Node, schema: Schema): node is HTMLElement =>
-  isBlock(node, schema) && !isList(node);
+const isTextBlock = (node: Node, schema: Schema): node is HTMLElement => {
+  const spec = blockSpec(node, schema);
+  return !!spec && !spec.structure && !isListTag(spec.tag);
+};
 
 export const innermostBlock = (node: Node | null, root: Node, schema: Schema): HTMLElement | null => {
   for (; node && node !== root; node = node.parentNode) {
@@ -126,7 +128,7 @@ const liftSelectedQuotes = (blocks: HTMLElement[], root: HTMLElement, range: Ran
   return last;
 };
 
-const selectedTargets = (root: HTMLElement, range: Range, schema: Schema, list = false): HTMLElement[] => {
+export const selectedTargets = (root: HTMLElement, range: Range, schema: Schema, list = false): HTMLElement[] => {
   let start = boundaryNode(range.startContainer, range.startOffset);
   if (list && !range.collapsed) {
     if (range.startContainer.nodeValue?.length === range.startOffset && isList(start.nextSibling)) start = start.nextSibling;
@@ -156,7 +158,8 @@ const selectedTargets = (root: HTMLElement, range: Range, schema: Schema, list =
 };
 
 const matchesBlock = (block: HTMLElement, tag: string, root: HTMLElement, list: boolean): boolean => {
-  if (list) return block.localName === 'li' && block.parentElement?.localName === tag;
+  if (list) return block.localName === 'li' &&
+    (block.dataset.checked ? 'task' : block.parentElement?.localName) === tag;
   return tag === 'blockquote' ? !!enclosingFormat(block, root, [tag]) : block.localName === tag;
 };
 
@@ -177,7 +180,9 @@ const changeBlock = (block: HTMLElement, tag: string, list: boolean) => {
   }
   if (!list) return renameElement(block, tag);
   const item = block.localName === 'li' ? block : renameElement(block, 'li');
-  const wrapper = block.ownerDocument.createElement(tag);
+  if (tag === 'task') item.dataset.checked = 'false';
+  else delete item.dataset.checked;
+  const wrapper = block.ownerDocument.createElement(tag === 'task' ? 'ul' : tag);
   item.replaceWith(wrapper);
   wrapper.append(item);
   return item;
@@ -185,7 +190,10 @@ const changeBlock = (block: HTMLElement, tag: string, list: boolean) => {
 
 export const setBlock = (root: HTMLElement, range: Range, schema: Schema, tag: string, mode?: 'toggle' | 'list'): void => {
   const list = mode === 'list';
-  if (tag === 'li' || list !== isListTag(tag) || !canonicalSpec(schema.blocks, tag)) return;
+  const task = list && tag === 'task';
+  const spec = canonicalSpec(schema.blocks, task ? 'li' : tag);
+  if (!spec || spec.structure || tag === 'li') return;
+  if (task ? !spec.taskInput : list !== isListTag(tag)) return;
   ensureBlock(root, range);
   const blocks = selectedTargets(root, range, schema, list);
   const turnOff = mode && blocks.every(block => matchesBlock(block, tag, root, list));
@@ -214,9 +222,4 @@ export const setBlockStyle = (root: HTMLElement, range: Range, schema: Schema, p
   for (const block of selectedTargets(root, range, schema)) {
     block.style.setProperty(property, value);
   }
-};
-
-export const getBlockStyle = (root: HTMLElement, range: Range, schema: Schema, property: string): string | null => {
-  const [block] = selectedTargets(root, range, schema);
-  return block?.style.getPropertyValue(property) || null;
 };

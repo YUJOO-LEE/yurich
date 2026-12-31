@@ -4,9 +4,9 @@ import type {
 import { canonicalSpec, createSchema, type Schema } from './schema';
 import { getRange, restoreSelection, saveSelection, textOffset, type SelectionPath } from './selection';
 import { applyMark, clearFormatting, type MarkAction } from './marks';
-import { getBlockStyle, isBlockActive, setBlock, setBlockStyle } from './blocks';
+import { isBlockActive, selectedTargets, setBlock, setBlockStyle } from './blocks';
 import { selectedFormats } from './auto-link';
-import { createEditableDocument, type EditableDocument } from './editable-document';
+import { createEditableDocument, historyHTML, type EditableDocument } from './editable-document';
 import { bindEditorEvents } from './editor-events';
 import { lookup } from './commands';
 import { createTypingMarks, type PendingMarks } from './typing-marks';
@@ -144,7 +144,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     selections = undefined;
     recordDocument(content);
     restoreSelection(root!, selection, schema,
-      sameItems(recordedBlocks, blocks) ? undefined : blocks.join(''), originalSelector);
+      sameItems(recordedBlocks, blocks) ? undefined : historyHTML(blocks), originalSelector);
     typingMarks.unlinked = unlinked;
     typingMarks.follow(currentRange(), pending);
     lastSelection = saveSelection(root!);
@@ -159,8 +159,9 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       if (range) lastSelection = saveSelection(root!);
     }
     // Leaving the editor must also be reported, or toolbar buttons stay pressed
-    if (range || wasInside) notify();
-    wasInside = !!range;
+    const inside = !!range || root!.contains(getSelection()!.anchorNode);
+    if (inside || wasInside) notify();
+    wasInside = inside;
   };
 
   const resetDocumentState = (editable: EditableDocument): void => {
@@ -253,7 +254,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       if (removed) selections = undefined;
       updateDocument(true);
     };
-    for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks, schema);
+    for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks, schema, notify);
     previous?.sync(editor, schema, canEdit, flushTyping, typingMarks.composing, insertInline, publish, history);
   };
 
@@ -331,7 +332,8 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     },
 
     isActive(commandOrName, value) {
-      return !!currentRange() && !!lookup(options.extensions, commandOrName)?.isActive?.(editor, commandOrName, value);
+      const extension = root && lookup(options.extensions, commandOrName);
+      return !!(extension?.ownSelection || currentRange()) && !!extension?.isActive?.(editor, commandOrName, value);
     },
 
     get isEditable() {
@@ -372,7 +374,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     getCharacterCount: () => content?.count(schema) ?? 0,
     getWordCount: () => content?.count(schema, true) ?? 0,
     isEmpty: () => !root || (!document.createTreeWalker(root, NodeFilter.SHOW_TEXT).nextNode() &&
-      !root.querySelector('img')),
+      !root.querySelector('img,table,input')),
     clearContent() {
       if (canEdit()) replace('');
     },
@@ -414,13 +416,14 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       return spec && typingMarks.isActive(root, range, spec);
     }),
 
+    selectedBlocks: () => withRange(selectedTargets) ?? [],
     setBlock: tag => edit(setBlock, tag),
     toggleBlock: tag => edit(setBlock, tag, 'toggle'),
     isBlockActive: tag => !!withRange(isBlockActive, tag),
     toggleList: tag => edit(setBlock, tag, 'list'),
     isListActive: tag => !!withRange(isBlockActive, tag, true),
     setBlockStyle: (property, value) => edit(setBlockStyle, property, value),
-    getBlockStyle: property => withRange(getBlockStyle, property) ?? null,
+    getBlockStyle: property => editor.selectedBlocks()[0]?.style.getPropertyValue(property) || null,
   };
 
   return Object.assign(editor, initialOptions.markdown?.createMarkdownMethods?.({

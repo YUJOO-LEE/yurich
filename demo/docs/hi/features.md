@@ -26,6 +26,9 @@
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | क्रमांक वाली सूची |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | बुलेट वाली सूची |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | उद्धरण |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | चेकलिस्ट |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | तालिका |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | सिंटैक्स हाइलाइटिंग |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | पहले से फ़ॉर्मैट किया गया ब्लॉक |
 
 ब्लॉक कमांड चुने हुए ब्लॉक पर लागू होते हैं। सूची कमांड चुने हुए आइटम बदलते हैं और ज़रूरत पड़ने पर आसपास की सूची बाँटते हैं। आइटम को शीर्षक, उद्धरण या कोड ब्लॉक बनाने पर वह सूची से बाहर हो जाता है।

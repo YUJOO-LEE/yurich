@@ -23,7 +23,7 @@ Le remontage avec la même instance conserve le contenu et l’historique. Enreg
 
 {{example:editor-content}}
 
-`placeholder` définit `aria-placeholder` sur le champ. Un champ sans texte ni image reçoit aussi `data-empty`. Affichez l’indication avec CSS.
+`placeholder` définit `aria-placeholder` sur le champ. Un champ sans texte, image, tableau ni tâche reçoit aussi `data-empty`. Affichez l’indication avec CSS.
 
 ```css
 .body[data-empty]:not(:focus)::before {

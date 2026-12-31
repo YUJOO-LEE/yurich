@@ -73,6 +73,8 @@
 
 切换有序列表 `ol` 或无序列表 `ul`。 同时选中父项和子项后切换列表类型，只有父项会改变。子列表保留原来的类型和缩进。
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

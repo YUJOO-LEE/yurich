@@ -33,6 +33,9 @@ export const apiTopics = {
   extensions: { glyph: Puzzle, intro: 'Extension, mark, block, Bold, Link, Heading, TextAlign' },
   image: { glyph: Image, intro: 'Image.configure, pickImage, insertImage, uploadImage, updateImage, removeImage, Image.uploadPending' },
   suggestion: { glyph: Keyboard, intro: 'Mention.configure, insertMention, SlashCommands, Suggestion, SuggestionList, useSuggestion' },
+  'task-list': { glyph: Check, intro: 'TaskList, toggleTaskList, toggleTaskChecked' },
+  table: { glyph: LayoutGrid, intro: 'Table, insertTable, addRowAfter, addColumnAfter, mergeCells, splitCell' },
+  'code-highlight': { glyph: SquareCode, intro: 'CodeHighlight, toggleCodeBlock, setCodeLanguage' },
   serializers: { glyph: Braces, intro: 'toHTML, toJSON, DocumentJSON, NodeJSON, MarkJSON' },
 };
 export type ApiTopic = keyof typeof apiTopics;

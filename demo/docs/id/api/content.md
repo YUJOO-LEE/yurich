@@ -44,7 +44,7 @@ Menghitung segmen kata dari `Intl.Segmenter` yang berisi huruf atau angka.
 
 {{member:is-empty}}
 
-Bernilai `true` jika tidak ada teks maupun gambar. Baris kosong tidak dihitung, tetapi spasi dihitung.
+Bernilai `true` jika tidak ada teks, gambar, tabel, atau tugas. Baris kosong tidak dihitung, tetapi spasi dihitung.
 
 {{example:is-empty}}
 

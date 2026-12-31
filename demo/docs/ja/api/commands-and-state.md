@@ -73,6 +73,8 @@
 
 番号付きリスト `ol` または箇条書き `ul` を切り替えます。 親項目と子項目をまとめて選択してリストの種類を変更すると、親項目だけが変わります。子リストの種類とインデントはそのままです。
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

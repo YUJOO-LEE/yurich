@@ -25,9 +25,11 @@ export function serializeMarkdown(root: HTMLElement | null, schema: Schema): str
     const loose = items.some(item => Array.from(item.children).some(child => blockTag(child) === 'p'));
     return items
       .map((item, index) => {
+        const checked = item.getAttribute('data-checked');
+        const task = checked === null ? '' : (checked === 'true' ? '[x] ' : '[ ] ');
         const marker = ordered ? `${index + 1}.` : '-';
         const indent = ' '.repeat(marker.length + 1);
-        const [first, ...rest] = flow(item, true).split('\n');
+        const [first, ...rest] = (task + flow(item, true)).split('\n');
         return [first ? `${marker} ${first}` : marker, ...rest.map(line => line ? indent + line : '')].join('\n');
       }).join(loose ? '\n\n' : '\n');
   }
@@ -37,10 +39,31 @@ export function serializeMarkdown(root: HTMLElement | null, schema: Schema): str
       case 'ul': return list(element, false);
       case 'ol': return list(element, true);
       case 'blockquote': return flow(element).split('\n').map(line => line ? `> ${line}` : '>').join('\n');
+      case 'table': {
+        if (!(element instanceof HTMLTableElement)) return '';
+        const value = (cell: HTMLTableCellElement) => flow(cell)
+          .replace(/\\?\n+/g, ' ').replace(/\\[\\|]|\|/g, part => part === '|' ? '\\|' : part);
+        // GFM drops spans. Keep each value under its original column without expanding covered rows.
+        const layout = element.querySelector('[rowspan],[colspan]') && schema.blocks.get('table')?.table?.grid(element);
+        const rows = layout ? layout.byRow.map(slots => {
+          const row: string[] = [];
+          for (const { cell, left } of slots) row[left] = value(cell);
+          return row;
+        }) : Array.from(element.rows, row => Array.from(row.cells, value));
+        const width = layout ? layout.width : rows.reduce((size, row) => Math.max(size, row.length), 0);
+        if (!width) return '';
+        rows[0].length = width;
+        rows.splice(1, 0, Array(width).fill('---'));
+        return rows.map(row => '| ' + row.join(' | ') + ' |').join('\n');
+      }
       case 'pre': {
-        const value = (element.textContent ?? '').replace(/\n$/, '');
+        // Browsers can insert a break instead of a newline when editing a pre.
+        const code = element.querySelector('br') ? element.cloneNode(true) as Element : element;
+        if (code !== element) code.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+        const value = (code.textContent ?? '').replace(/\n$/, '');
         const fence = codeFence(value, 3);
-        return `${fence}\n${value}\n${fence}`;
+        const language = schema.blocks.get('pre')?.read && element.getAttribute('data-language');
+        return `${fence}${language ?? ''}\n${value}\n${fence}`;
       }
       case 'hr': return '---';
       default: {

@@ -26,6 +26,9 @@
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | 有序列表 |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | 无序列表 |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | 引用块 |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | 任务清单 |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | 表格 |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 语法高亮 |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 预格式化块 |
 
 块命令作用于选中的块。列表命令修改选中的列表项，必要时拆分周围的列表。把列表项设为标题、引用或代码块会将该项移出列表。

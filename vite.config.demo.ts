@@ -12,9 +12,14 @@ export default defineConfig({
   root,
   // The library test server uses Vite's default cache from the same package root.
   cacheDir: '../node_modules/.vite-demo',
+  // The virtual code example imports the highlighter after Vite's initial HTML scan.
+  optimizeDeps: { entries: ['**/index.html', '../src/code-highlight.ts'] },
   plugins: [react(), createExampleModules(root), plugin],
   resolve: {
     alias: {
+      'yurich/task-list': fileURLToPath(new URL('./src/task-list.ts', import.meta.url)),
+      'yurich/table': fileURLToPath(new URL('./src/table.ts', import.meta.url)),
+      'yurich/code-highlight': fileURLToPath(new URL('./src/code-highlight.ts', import.meta.url)),
       'yurich/suggestion': fileURLToPath(new URL('./src/suggestion.ts', import.meta.url)),
       'yurich/image': fileURLToPath(new URL('./src/image.ts', import.meta.url)),
       yurich: fileURLToPath(new URL('./src/index.ts', import.meta.url)),

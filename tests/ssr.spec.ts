@@ -4,6 +4,9 @@ import { renderToString } from 'react-dom/server';
 import {
   useEditor, EditorProvider, EditorContent, useEditorContext, useIsActive, useCanUndo, Bold,
 } from '../src';
+import { CodeHighlight } from '../src/code-highlight';
+import { Table } from '../src/table';
+import { TaskList } from '../src/task-list';
 
 const Button = () => {
   const editor = useEditorContext();
@@ -13,7 +16,9 @@ const Button = () => {
 };
 
 const App = () => {
-  const editor = useEditor({ extensions: [Bold], initialValue: '<p>hi</p>' });
+  const editor = useEditor({ extensions: [Bold, TaskList, Table, CodeHighlight], initialValue: '<p>hi</p>' });
+  expect(editor.isActive('toggleTaskChecked')).toBe(false);
+  expect(editor.isActive('mergeCells')).toBe(false);
   return createElement(EditorProvider, { editor, children: [
     createElement(Button, { key: 'button' }),
     createElement(EditorContent, { key: 'content', className: 'editor' }),

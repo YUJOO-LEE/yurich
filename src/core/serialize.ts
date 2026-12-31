@@ -1,6 +1,6 @@
 import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
-import { createSchema, endsBlock, isBlock } from './schema';
+import { blockSpec, createSchema, endsBlock } from './schema';
 import { readChildren, tagName } from './dom';
 import { readBlockStyles, validatedMarkAttributes, isDroppedTag } from './html-policy';
 import { sanitizeNodes } from './sanitize';
@@ -12,9 +12,11 @@ export const plainText = (
   let afterBlock: boolean | undefined;
   for (let node = parent.firstChild; node; node = node.nextSibling) {
     if (range && !range.intersectsNode(node)) continue;
-    const block = isBlock(node, schema);
+    const block = blockSpec(node, schema);
+    // An empty table row can be fully covered by a cell in the preceding row.
+    if (block?.structure && !node.firstChild) continue;
     if (afterBlock !== undefined && (afterBlock || block)) text += '\n';
-    runs?.push([node, text.length]);
+    if (!block?.structure) runs?.push([node, text.length]);
     if (node instanceof Text) {
       text += range ? node.data.slice(node === range.startContainer ? range.startOffset : 0,
         node === range.endContainer ? range.endOffset : undefined) : node.data;
@@ -22,9 +24,11 @@ export const plainText = (
       // A final break on an empty line is the browser's caret placeholder.
       if (parent instanceof DocumentFragment || !endsBlock(node, schema) ||
           /[^\n\0]\0*$/.test(text)) text += '\n';
+      else runs?.pop();
     } else if (node.nodeName === 'IMG') text += image;
+    else if (!block && !node.firstChild) continue;
     else text = plainText(node, schema, range, runs, image, text);
-    afterBlock = block;
+    afterBlock = !!block;
   }
   return text;
 };
@@ -57,26 +61,27 @@ const appendNodes = (
       continue;
     }
     const mark = schema.mark(node);
-    const spec = mark ?? schema.blocks.get(tag);
-    if (!spec) {
-      appendNodes(readChildren(node), output, marks, schema);
-      continue;
-    }
-    const entry: NodeJSON = { type: spec.type };
     if (mark) {
+      const entry: MarkJSON = { type: mark.type };
       const attrs = validatedMarkAttributes(node, mark);
       if (attrs.length) entry.attrs = Object.fromEntries(attrs);
       appendNodes(node.childNodes, output, [...marks, entry], schema);
       continue;
     }
-    const attrs: Record<string, unknown> = { ...spec.attrs };
-    for (const [property, value] of readBlockStyles(node.getAttribute('style'), schema.blockStyles)) {
-      if (value) attrs[camelCase(property)] = value;
+    const spec = schema.blocks.get(tag);
+    if (!spec) {
+      appendNodes(readChildren(node), output, marks, schema);
+      continue;
     }
-    if (Object.keys(attrs).length) entry.attrs = attrs;
+    const entry: NodeJSON = { type: spec.type };
+    if (spec.attrs && Object.keys(spec.attrs).length) entry.attrs = { ...spec.attrs };
+    for (const [property, value] of readBlockStyles(node, schema.blockStyles)) {
+      if (value) (entry.attrs ??= {})[camelCase(property)] = value;
+    }
     const content: NodeJSON[] = [];
     appendNodes(node.childNodes, content, marks, schema);
     if (content.length) entry.content = content;
+    spec.read?.(node, entry, schema);
     output.push(entry);
   }
 };

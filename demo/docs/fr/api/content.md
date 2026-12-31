@@ -44,7 +44,7 @@ Compte les segments de mots de `Intl.Segmenter` contenant une lettre ou un chiff
 
 {{member:is-empty}}
 
-Renvoie `true` si le document ne contient ni texte ni image. Les lignes vides ne comptent pas, les espaces comptent.
+Renvoie `true` si le document ne contient ni texte, ni image, ni tableau, ni tâche. Les lignes vides ne comptent pas, les espaces comptent.
 
 {{example:is-empty}}
 

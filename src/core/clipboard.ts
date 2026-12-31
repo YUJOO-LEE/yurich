@@ -15,6 +15,7 @@ const canJoin = (left: HTMLElement, right: HTMLElement, schema: Schema): boolean
 const hasContent = (node: Element | DocumentFragment) => node.querySelector('img') || node.textContent.trim();
 
 export const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema, focus = true): void => {
+  schema.blocks.get('table')?.table?.prepareCells(range)?.clear();
   const parent = range.commonAncestorContainer;
   const last = fragment.lastChild;
   // Deleting across sibling blocks leaves the range between the two surviving halves.
@@ -73,7 +74,8 @@ const textFragment = (root: HTMLElement, range: Range, text: string): DocumentFr
 };
 
 const pasteLength = (
-  range: Range, schema: Schema, text: string, available: number, first?: Node | null, last?: Node | null,
+  range: Range, schema: Schema, text: string, available: number, first: Node | null, last: Node | null,
+  acrossCells: boolean,
 ): number => {
   const { startContainer, endContainer } = range;
   const remaining = (block: Node | null, before = false) => {
@@ -85,13 +87,13 @@ const pasteLength = (
     return plainText(block, schema, side);
   };
   // Each surviving half is separated from the pasted blocks by a newline.
-  if (first && last) {
+  if (first) {
     if (remaining(first, true).trim()) available--;
-    if (remaining(last).trim()) available--;
+    if (!acrossCells && remaining(last).trim()) available--;
     return available < 0 ? available : measureCharacters(text, available);
   }
   const left = innermostBlock(startContainer, document, schema);
-  let right = range.collapsed ? left : innermostBlock(endContainer, document, schema);
+  let right = acrossCells ? null : innermostBlock(endContainer, document, schema);
   if (left && right && left !== right && !canJoin(left, right, schema)) {
     available--;
     right = null;
@@ -122,7 +124,9 @@ const trimFragment = (
   else tail.setStart(node, end - start);
   tail.setEnd(fragment, fragment.childNodes.length);
   tail.deleteContents();
-  if (node instanceof Text && !node.length) node.replaceWith(document.createElement('p'));
+  if (start === end && (node instanceof Text || node.parentNode instanceof HTMLTableCellElement)) {
+    node.replaceWith(document.createElement('p'));
+  }
   return node;
 };
 
@@ -134,9 +138,13 @@ export const pasteContent = (
   const fragment = html ? sanitizeFragment(html, schema, context) :
     link && text.includes(':') ? textFragment(root, range, text) : null;
   if (context?.fallback?.()) return;
-  if (fragment && /<img\b/i.test(html) && !hasContent(fragment)) return;
+  if (fragment && (!fragment.firstChild || (/<img\b/i.test(html) && !hasContent(fragment)))) return;
+  const table = schema.blocks.get('table')?.table;
+  const cells = table?.prepareCells(range);
+  if (cells && available != null) available -= cells.separators;
   let blocks = false;
   if (fragment?.querySelector(schema.blockSelector)) {
+    root = cells?.first ?? enclosingFormat(range.commonAncestorContainer, root, ['td', 'th']) ?? root;
     wrapLooseContent(fragment, schema);
     // Decide whether the paste splits the current line before clipping any later paragraphs.
     const only = fragment.firstChild;
@@ -145,17 +153,17 @@ export const pasteContent = (
   }
 
   const first = blocks ? topLevelChild(root, range.startContainer) : null;
-  let last = blocks ? topLevelChild(root, range.endContainer) : null;
+  let last = blocks && !cells ? topLevelChild(root, range.endContainer) : first;
   const runs: [ChildNode, number][] = [];
   if (fragment && (available != null || link)) text = plainText(fragment, schema, undefined, runs);
-  const cut = available == null ? text.length : pasteLength(range, schema, text, available, first, last);
+  const cut = available == null ? text.length : pasteLength(range, schema, text, available, first, last, !!cells);
   if (cut < 0 || (!cut && text)) return;
+  cells?.clear();
   if (!fragment) {
     const prefix = text.slice(0, cut);
     insertText(root, range, schema, prefix);
     return prefix;
   }
-  if (!fragment.firstChild) return;
   if (cut < text.length) {
     const clipped = trimFragment(fragment, runs, cut);
     if (blocks && clipped.nodeName === 'BR') clipped.after(clipped.cloneNode());
@@ -173,10 +181,13 @@ export const pasteContent = (
     range.setEnd(first, first.childNodes.length);
     last = first.cloneNode(false);
     last.appendChild(range.extractContents());
+    const item = last.firstChild;
+    if (item instanceof HTMLLIElement && !hasContent(item)) item.remove();
     first.after(fragment, last);
   } else range.insertNode(fragment);
   for (const part of [first, last]) {
     if (part instanceof Element && !hasContent(part)) part.remove();
   }
-  collapseToEnd(end);
+  if (table) table.focusEnd(end, collapseToEnd);
+  else collapseToEnd(end);
 };

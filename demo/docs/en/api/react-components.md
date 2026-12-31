@@ -46,7 +46,7 @@ Remounting the field with the same instance preserves content and history. Regis
 />
 ```
 
-Use `placeholder` for a hint. The field exposes `aria-placeholder` and sets `data-empty` when it contains neither text nor images. Show the hint with CSS.
+Use `placeholder` for a hint. The field exposes `aria-placeholder` and sets `data-empty` when it contains no text, images, tables or tasks. Show the hint with CSS.
 
 ```css
 .body[data-empty]:not(:focus)::before {

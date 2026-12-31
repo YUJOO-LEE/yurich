@@ -10,6 +10,9 @@ import type { NodeJSON } from './types';
 type Counts = { characters?: number; words?: number };
 type BlockCache = Counts & { raw?: string; html?: string; json?: NodeJSON[]; text?: string };
 
+// The HTML parser consumes the first newline after an opening pre tag.
+export const historyHTML = (blocks: string[]) => blocks.join('').replace(/<pre\b[^>]*>\n/g, '$&\n');
+
 export const createEditableDocument = (root: HTMLElement, onMutation: () => void) => {
   let cache = new WeakMap<Node, BlockCache>();
   // null records a text-only edit that needs a history entry but no DOM repair.
@@ -85,8 +88,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     },
     blocks(): string[] {
       const blocks: string[] = [];
-      // The HTML parser consumes the first newline after an opening pre tag.
-      eachBlock((child, entry) => blocks.push(entry.raw ??= child.outerHTML.replace(/<pre\b[^>]*>\n/g, '$&\n')));
+      eachBlock((child, entry) => blocks.push(entry.raw ??= child.outerHTML));
       return blocks;
     },
     getText(schema: Schema): string {
@@ -142,7 +144,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
         }
       }
 
-      const body = parseHTMLDocument(next.slice(start, newEnd).join('')).body;
+      const body = parseHTMLDocument(historyHTML(next.slice(start, newEnd))).body;
       const fragment = historyFragment(body, schema, selector);
       // Unwrapping a disabled mark can leave adjacent text nodes that serialize as one.
       fragment.normalize();

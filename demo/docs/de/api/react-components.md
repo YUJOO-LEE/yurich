@@ -23,7 +23,7 @@ Erneutes Einhängen mit derselben Instanz erhält Inhalt und Verlauf. Mit `Image
 
 {{example:editor-content}}
 
-`placeholder` setzt `aria-placeholder` am Feld. Wenn weder Text noch Bilder vorhanden sind, kommt `data-empty` hinzu. Zeige den Hinweis mit CSS an.
+`placeholder` setzt `aria-placeholder` am Feld. Wenn weder Text noch Bilder, Tabellen oder Aufgaben vorhanden sind, kommt `data-empty` hinzu. Zeige den Hinweis mit CSS an.
 
 ```css
 .body[data-empty]:not(:focus)::before {

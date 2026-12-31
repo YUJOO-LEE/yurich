@@ -26,6 +26,9 @@
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Нумерованный список |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Маркированный список |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Цитата |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | Список задач |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | Таблица |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Подсветка кода |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Блок с сохранением пробелов |
 
 Команды блоков применяются к выбранным блокам. Команды списков изменяют выбранные элементы и при необходимости разделяют список. При преобразовании элемента в заголовок, цитату или блок кода он выходит из списка.

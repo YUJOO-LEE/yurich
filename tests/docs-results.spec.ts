@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, test, type Locator } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { localeIds } from '../demo/locales';
-import { pasteInto } from './helpers';
+import { pasteInto, settle } from './helpers';
 
 let docs: ViteDevServer | undefined;
 let docsUrl: string;
@@ -271,7 +271,7 @@ test('the API reference links to separate topics and publishes each topic in eve
   await expect(article.locator('pre')).toHaveCount(0);
   const topics = [
     'editor-instance', 'selection', 'content', 'commands-and-state', 'history', 'events',
-    'use-editor', 'react-components', 'extensions', 'image', 'suggestion', 'serializers',
+    'use-editor', 'react-components', 'extensions', 'image', 'suggestion', 'task-list', 'table', 'code-highlight', 'serializers',
   ];
   await expect(article.locator('.api-directory li')).toHaveCount(topics.length);
   expect(await article.locator('.api-directory li').evaluateAll(items => items.map(item => item.id))).toEqual(topics);
@@ -327,7 +327,9 @@ test('public exports and editor members appear in every localized API reference'
     for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(file)!)) {
       names.add(symbol.name);
       if (symbol.name === 'EditorInstance' || symbol.name === 'EditorHistory') {
-        for (const field of checker.getDeclaredTypeOfSymbol(symbol).getProperties()) names.add(field.name);
+        for (const field of checker.getDeclaredTypeOfSymbol(symbol).getProperties()) {
+          if (!field.getJsDocTags(checker).some(tag => tag.name === 'internal')) names.add(field.name);
+        }
       }
     }
   }
@@ -751,6 +753,65 @@ test('long content scrolls inside the live demo and the documentation examples',
   }
 });
 
+async function expectCodeBlockSurface(editor: Locator, result: Locator) {
+  const block = editor.locator('pre');
+  const { fill, text, padding } = await block.evaluate(el => {
+    const style = getComputedStyle(el);
+    return { fill: style.backgroundColor, text: style.color, padding: parseFloat(style.paddingLeft) };
+  });
+  expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+  expect(contrastRatio(fill, await editor.evaluate(el => getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(fill, text)).toBeGreaterThanOrEqual(4.5);
+  expect(padding).toBeGreaterThan(0);
+  await expect(result.locator('pre')).toHaveCSS('background-color', fill);
+}
+
+test('checklist, table and syntax examples show the effects of their controls', async ({ page }) => {
+  const editor = page.getByRole('textbox', { name: '편집기' });
+  const result = page.getByRole('region', { name: '적용 결과' }).locator('.rendered-document');
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await page.goto(docsUrl + 'ko/features/task-list/');
+  await editor.getByRole('checkbox').first().click();
+  await expect(result.getByRole('checkbox').first()).toBeChecked();
+  await expect(result.getByRole('checkbox').last()).not.toBeChecked();
+  await result.getByRole('checkbox').first().press('Space');
+  await expect(result.getByRole('checkbox').first()).toBeChecked();
+
+  await page.goto(docsUrl + 'ko/features/table/');
+  await editor.locator('td').first().click();
+  const merge = page.getByRole('button', { name: '셀 병합' });
+  const split = page.getByRole('button', { name: '셀 분할' });
+  await expect(merge).toBeDisabled();
+  await expect(split).toBeDisabled();
+  await editor.evaluate(el => {
+    const [left, right] = el.querySelectorAll('td p');
+    getSelection()!.setBaseAndExtent(right, 1, left, 0);
+  });
+  await merge.click();
+  await expect(merge).toBeDisabled();
+  await expect(result.locator('td[colspan="2"] p')).toHaveText(['사과', '포도']);
+  await split.click();
+  await expect(result.locator('td')).toHaveCount(4);
+  await expect(result.locator('td').first().locator('p')).toHaveText(['사과', '포도']);
+  await click('행 추가');
+  await click('열 추가');
+  await expect(result.locator('td')).toHaveCount(9);
+  await click('표 삭제');
+  await expect(result.locator('table')).toHaveCount(0);
+  await click('표 삽입');
+  await expect(result.locator('td')).toHaveCount(4);
+
+  await page.goto(docsUrl + 'ko/features/code-highlight/');
+  await editor.locator('pre').click();
+  await click('TypeScript');
+  await expect(page.getByRole('button', { name: 'TypeScript', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(result.locator('pre')).toHaveAttribute('data-language', 'ts');
+  await expect(result.locator('pre span')).toHaveCount(0);
+  await expectCodeBlockSurface(editor, result);
+  await click('코드 블록');
+  await expect(result.locator('p')).toContainText('사과');
+});
+
 test('the code block preview uses a distinct background inside a bordered editor', async ({ page }) => {
   await page.goto(docsUrl + 'ko/features/code-block/');
   const editor = page.getByRole('textbox', { name: '편집기' });
@@ -763,10 +824,7 @@ test('the code block preview uses a distinct background inside a bordered editor
   await page.getByRole('button', { name: '코드 블록', exact: true }).click();
   const block = editor.locator('pre');
   await expect(block).toHaveText("editor.execute('toggleBold');");
-  await expect(result.locator('pre')).toHaveCSS('background-color', await block.evaluate(el => getComputedStyle(el).backgroundColor));
-  expect(await block.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(
-    await editor.evaluate(el => getComputedStyle(el).backgroundColor),
-  );
+  await expectCodeBlockSurface(editor, result);
 });
 
 test('the result reflects bold being applied and removed', async ({ page }) => {
@@ -1355,6 +1413,44 @@ test('export output reflects the edit when export is clicked', async ({ page }) 
   const output = result.getByLabel('Output');
   await expect(output).toContainText('"text": "Updated export"');
   expect(JSON.parse(await output.innerText()).html).toBe(expectedHTML);
+});
+
+test('the autocomplete example keeps suggestions visible in arrow-key order', async ({ page }) => {
+  await page.goto(docsUrl + 'ko/features/suggestion/');
+  const editor = page.getByRole('textbox', { name: '편집기' });
+  await editor.focus();
+  await editor.evaluate(element => element.scrollIntoView({ block: 'end' }));
+  await page.keyboard.insertText('@');
+  const options = page.getByRole('option');
+  await expect(options).toHaveText(['유주', 'John Smith']);
+  const gap = await options.evaluateAll(([first, second]) =>
+    second.getBoundingClientRect().top - first.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  await expect(page.getByRole('listbox')).toBeInViewport({ ratio: 1 });
+  const selected = page.getByRole('option', { selected: true });
+  await expect(selected).toHaveText('유주');
+  await page.keyboard.press('ArrowDown');
+  await expect(selected).toHaveText('John Smith');
+  await page.keyboard.press('ArrowUp');
+  await expect(selected).toHaveText('유주');
+  await expect(editor).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('[data-mention-id="42"]')).toHaveText('@유주');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+});
+
+test('resizing the guide does not scroll back to an open suggestion list', async ({ page }) => {
+  await page.setViewportSize({ width: 1220, height: 500 });
+  await page.goto(docsUrl + 'ko/features/suggestion/');
+  await page.getByRole('textbox', { name: '편집기' }).click();
+  await page.keyboard.insertText('@');
+  const menu = page.getByRole('listbox');
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(menu).not.toBeInViewport();
+  await page.setViewportSize({ width: 1150, height: 500 });
+  await settle(page);
+  await expect(menu).not.toBeInViewport();
 });
 
 test('the autocomplete example offers the full name used in the search guide', async ({ page }) => {

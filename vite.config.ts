@@ -9,6 +9,9 @@ const entry = {
   index: resolve(import.meta.dirname, 'src/index.ts'),
   image: resolve(import.meta.dirname, 'src/image.ts'),
   suggestion: resolve(import.meta.dirname, 'src/suggestion.ts'),
+  'task-list': resolve(import.meta.dirname, 'src/task-list.ts'),
+  'table': resolve(import.meta.dirname, 'src/table.ts'),
+  'code-highlight': resolve(import.meta.dirname, 'src/code-highlight.ts'),
   markdown: resolve(import.meta.dirname, 'src/markdown.ts'),
 }
 

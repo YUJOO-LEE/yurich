@@ -19,6 +19,20 @@ export type BlockSpec = {
   /** Node type in JSON */
   type: string;
   aliases?: string[];
+  /** @internal Structural nodes are not text formatting targets. */
+  structure?: boolean;
+  /** @internal Interpret only the attributes and structure owned by this block. */
+  read?: (source: Element, output: HTMLElement | NodeJSON, schema: Schema, editing?: boolean) => void;
+  /** @internal Maintain the editable DOM after native edits. */
+  normalize?: (block: Element, schema: Schema) => void;
+  /** @internal The table extension owns cell selection and span layout. */
+  table?: {
+    prepareCells: (range: Range) => { first: HTMLTableCellElement; separators: number; clear: () => void } | undefined;
+    focusEnd: (node: Node, collapse: typeof import('./selection').collapseToEnd) => void;
+    grid: (table: HTMLTableElement) => { byRow: { cell: HTMLTableCellElement; left: number }[][]; width: number } | undefined;
+  };
+  /** @internal Optional task list shortcut. */
+  taskInput?: (editor: EditorInstance, text: Text, end: number) => void;
   /** Fixed attributes added to the JSON node */
   attrs?: Record<string, unknown>;
 };
@@ -55,7 +69,12 @@ export type Extension = {
     read(element: Element): MarkSpec | undefined;
   };
   /** @internal Attach optional editing behavior on mount or extension changes. */
-  bind?: (editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean }, schema: Schema) => void;
+  bind?: (
+    editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean },
+    schema: Schema, notify: () => void,
+  ) => void;
+  /** @internal This extension can resolve native selections outside a single text range. */
+  ownSelection?: boolean;
   /** @internal Image integration supplied by yurich/image. */
   image?: ImageSpec;
   blocks?: BlockSpec[];
@@ -156,11 +175,13 @@ export type EditorInstance = {
   setMark: (tag: string, attrs?: Record<string, string>, text?: string) => void;
   removeMark: (tag: string) => void;
   isMarkActive: (tag: string) => boolean;
+  /** @internal Share block targeting with the optional code highlighter. */
+  selectedBlocks: () => HTMLElement[];
   setBlock: (tag: string) => void;
   toggleBlock: (tag: string) => void;
   isBlockActive: (tag: string) => boolean;
-  toggleList: (tag: 'ol' | 'ul') => void;
-  isListActive: (tag: 'ol' | 'ul') => boolean;
+  toggleList: (tag: 'ol' | 'ul' | 'task') => void;
+  isListActive: (tag: 'ol' | 'ul' | 'task') => boolean;
   setBlockStyle: (property: string, value: string) => void;
   getBlockStyle: (property: string) => string | null;
 };

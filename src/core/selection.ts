@@ -30,9 +30,11 @@ export const keepTextSelection = (mutate: () => void): void => {
   if (!sel) return mutate();
   const { anchorNode, anchorOffset, focusNode, focusOffset } = sel;
   mutate();
+  if (!anchorNode?.isConnected || !focusNode?.isConnected) return;
   // The caret of an empty list item rests on the item itself.
-  const emptyItem = !anchorOffset && !focusOffset && anchorNode === focusNode && anchorNode?.nodeName === 'LI';
-  if ((emptyItem || (anchorNode instanceof Text && focusNode instanceof Text)) && anchorNode.isConnected && focusNode?.isConnected) {
+  if (!anchorOffset && !focusOffset && anchorNode === focusNode && anchorNode.nodeName === 'LI') {
+    sel.collapse(anchorNode, anchorNode.firstChild?.nodeName === 'INPUT' ? 1 : 0);
+  } else if (anchorNode instanceof Text && focusNode instanceof Text) {
     sel.setBaseAndExtent(...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
   }
 };

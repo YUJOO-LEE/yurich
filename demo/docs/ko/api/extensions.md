@@ -23,6 +23,8 @@
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 {{member:mark}}
 
 태그는 소문자로 씁니다. 두 함수 모두 `toggle` 뒤에 `name`의 첫 글자를 대문자로 바꿔 붙인 명령을 만듭니다.

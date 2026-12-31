@@ -73,6 +73,8 @@ Memeriksa apakah semua blok pilihan cocok dengan tag tersebut.
 
 Mengaktifkan atau menonaktifkan daftar bernomor (`ol`) atau berpoin (`ul`). Jika Anda memilih item induk beserta subitemnya lalu mengubah jenis daftar, hanya item induk yang berubah. Jenis dan indentasi subdaftar tetap sama.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

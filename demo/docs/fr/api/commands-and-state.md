@@ -73,6 +73,8 @@ Vérifie si tous les blocs sélectionnés correspondent à la balise.
 
 Active ou désactive une liste numérotée (`ol`) ou à puces (`ul`). Si vous sélectionnez un élément et ses sous-éléments, seul l’élément parent change de type de liste. La sous-liste conserve son type et son retrait.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

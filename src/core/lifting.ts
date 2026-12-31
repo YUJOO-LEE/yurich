@@ -91,6 +91,7 @@ export const liftQuote = (quote: HTMLElement, selected: ReadonlySet<Node>, schem
 };
 
 const unwrapItem = (item: HTMLElement, schema: Schema): HTMLElement[] => {
+  if (item.firstChild?.nodeName === 'INPUT') item.firstChild.remove();
   const parts = partsOf(item, schema);
   if (parts.every(Array.isArray)) return [toParagraph(item)];
   const blocks: HTMLElement[] = [];

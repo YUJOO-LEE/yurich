@@ -122,9 +122,11 @@ const quoted = editor.isBlockActive('blockquote');
 
 ## toggleList() {#toggle-list}
 
-`editor.toggleList(tag: 'ol' | 'ul'): void`
+`editor.toggleList(tag: 'ol' | 'ul' | 'task'): void`
 
 Toggles an ordered (`ol`) or bulleted (`ul`) list. When you select a parent item and its children together, switching the list type changes only the parent. The nested list keeps its type and indentation.
+
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
 
 <!-- example:toggle-list -->
 ```ts
@@ -133,7 +135,7 @@ editor.toggleList('ul');
 
 ## isListActive() {#is-list-active}
 
-`editor.isListActive(tag: 'ol' | 'ul'): boolean`
+`editor.isListActive(tag: 'ol' | 'ul' | 'task'): boolean`
 
 Checks whether all selected blocks are items in the specified list type. When parent and child are selected together, only the parent determines the list type.
 

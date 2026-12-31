@@ -1,0 +1,32 @@
+# तालिका {#table}
+
+`yurich/table` (v0.7+) · [गाइड](/yurich/features/table/)
+
+`import { Table } from 'yurich/table';`
+
+{{member:insert-table}}
+
+डिफ़ॉल्ट तालिका में दो पंक्तियाँ और दो कॉलम हैं। आकार बदलने के लिए धनात्मक पूर्णांक दें।
+
+{{example:grid}}
+
+{{member:merge-cells}}
+
+आयताकार चयन के सेल मिलाएँ या मौजूदा सेल से शुरू होने वाले क्षेत्र का आकार दें।
+सबसे ऊपर बाएँ सेल से शुरू करके सामग्री पंक्ति के क्रम में जुड़ती है। हर भरे हुए सेल की सामग्री नई लाइन पर आती है। फ़ॉर्मैट और चित्र बने रहते हैं। खाली सेल से कोई नई लाइन नहीं जुड़ती।
+
+आकार न देने पर कम से कम दो सेल चुनें। `isActive('mergeCells')` से जाँचें कि चुने गए सेल मिल सकते हैं या नहीं। `isActive('splitCell')` से जाँचें कि मौजूदा सेल बाँटा जा सकता है या नहीं।
+
+| क्रिया | परिणाम |
+| --- | --- |
+| `addRowBefore` / `addRowAfter` | मौजूदा सेल के ऊपर या नीचे पंक्ति जोड़ें। |
+| `addColumnBefore` / `addColumnAfter` | बाईं या दाईं ओर कॉलम जोड़ें। |
+| `deleteRow` / `deleteColumn` / `deleteTable` | मौजूदा पंक्ति, कॉलम या पूरी तालिका हटाएँ। |
+| `splitCell` | सेल बाँटें। सामग्री ऊपर बाएँ सेल में रहती है। |
+| `Tab` / `Shift+Tab` | Tab अगले सेल पर और Shift+Tab पिछले सेल पर जाता है। अंतिम सेल में Tab से नई पंक्ति जुड़ती है। |
+
+| फ़ॉर्मैट | परिणाम |
+| --- | --- |
+| HTML | `rowspan` / `colspan` |
+| JSON | `getJSON().content[0]` → `table` → `tableHead` / `tableBody` / `tableFoot` → `tableRow` → `tableHeader` / `tableCell` (`attrs.rowSpan`, `attrs.colSpan`) |
+| Markdown | मिले हुए सेल बनाए रखने के लिए HTML सहेजें। Markdown पहली पंक्ति को हेडर मानता है और सेल का विलय नहीं रखता। |

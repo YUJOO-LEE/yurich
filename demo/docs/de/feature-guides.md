@@ -136,6 +136,48 @@ Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedLis
 | Listentyp ändern | Ist auch `OrderedList` aktiviert, kannst du den Listentyp ausgewählter Einträge wechseln. |
 | Unterlisten | Wenn du einen Eintrag und seine Unterpunkte zusammen auswählst, ändert sich nur der Listentyp des übergeordneten Eintrags. Die Unterliste behält ihren Typ und ihre Einrückung. |
 
+# Checkliste {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. **{{copy:buy}}** abhaken. Nur die erste Aufgabe ist erledigt.
+2. Am Ende von **{{copy:wash}}** Enter drücken. Eine neue offene Aufgabe erscheint.
+3. Im leeren Eintrag erneut Enter drücken, um zum Absatz zurückzukehren.
+
+| Aktion | Ergebnis |
+| --- | --- |
+| Tastatur | `Mod+Enter` Den Status der aktuellen Aufgabe per Befehl, Tastatur oder Kontrollkästchen wechseln. |
+| `[ ]` / `[x]` | Am Zeilenanfang erzeugt `[ ]` oder `[x]` mit anschließendem Leerzeichen eine offene oder erledigte Aufgabe. |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# Tabelle {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. Von **{{copy:apple}}** bis **{{copy:grapes}}** ziehen, um beide Zellen auszuwählen. Auf **{{copy:mergeCells}}** klicken. Die Namen stehen jetzt untereinander in einer Zelle.
+2. **{{copy:splitCell}}** wählen. Die erste Zeile enthält wieder zwei Zellen.
+3. **{{copy:addRow}}** und **{{copy:addColumn}}** wählen. Die Tabelle hat drei Zeilen und drei Spalten.
+
+| Aktion | Ergebnis |
+| --- | --- |
+| Tastatur | Tab geht zur nächsten Zelle, Umschalt+Tab zurück. In der letzten Zelle fügt Tab eine Zeile hinzu. |
+| Speichern | HTML erhält verbundene Zellen. Markdown verwendet die erste Zeile als Kopfzeile und speichert keine Zellverbindungen. |
+| HTML | `rowspan` / `colspan` |
+
+# Syntaxhervorhebung {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. Die Farben von `const` und dem Obstnamen vergleichen.
+2. In den Code klicken, **TypeScript** wählen und nach `fruit` den Text `: string` einfügen.
+3. **{{copy:codeBlock}}** wählen. Der Code wird zum Absatz und die Farben verschwinden.
+
+| Aktion | Ergebnis |
+| --- | --- |
+| Sprache | Ohne Angabe gilt JavaScript. Unbekannte Sprachen bleiben ohne Farben. |
+| HTML | Die Farben erscheinen nur im Editor. Das HTML enthält die Sprache ohne zusätzliche Farbtags. |
+| CSS | Ohne CSS Custom Highlight bleibt der Code ohne Farben bearbeitbar. |
+
 # Zitatblock {#blockquote}
 
 Aktiviere `Blockquote` und verknüpfe die Schaltfläche mit `toggleBlockquote`.

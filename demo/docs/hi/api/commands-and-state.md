@@ -73,6 +73,8 @@
 
 क्रमांक वाली (`ol`) या बुलेट वाली (`ul`) सूची चालू या बंद करता है। किसी आइटम और उसके उप-आइटम को एक साथ चुनकर सूची का प्रकार बदलने पर केवल मुख्य आइटम बदलता है। उप-सूची का प्रकार और इंडेंट वही रहते हैं।
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

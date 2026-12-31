@@ -137,6 +137,48 @@ Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The comman
 | Switch list type | You can register `OrderedList` alongside it and convert a selection between the two types. Only the selected items change when converting part of a list. |
 | Nested lists | When you select a parent item and its children together, switching the list type changes only the parent. The nested list keeps its type and indentation. |
 
+# Checklist {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. Check **{{copy:buy}}**. Only the first item is marked complete.
+2. Put the caret after **{{copy:wash}}** and press Enter. A new unchecked item appears.
+3. Press Enter again on the empty item to return to a paragraph.
+
+| Action | Result |
+| --- | --- |
+| Keyboard | `Mod+Enter` Toggle completion on the current item. This works with the keyboard or a checkbox. |
+| `[ ]` / `[x]` | Enter `[ ]` or `[x]` followed by a space to start an unfinished or completed task. |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# Table {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. Drag from **{{copy:apple}}** to **{{copy:grapes}}** to select both cells. Click **{{copy:mergeCells}}**. Both names now appear on separate lines in one cell.
+2. Click **{{copy:splitCell}}**. The row has two cells again.
+3. Click **{{copy:addRow}}**, then **{{copy:addColumn}}**. The table now has three rows and three columns.
+
+| Action | Result |
+| --- | --- |
+| Keyboard | Tab moves to the next cell. Shift+Tab goes back. Tab in the last cell adds a row. |
+| Save | Save HTML to retain merged cells. Markdown treats the first row as the header and cannot store spans. |
+| HTML | `rowspan` / `colspan` |
+
+# Syntax highlighting {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. Observe the different colors of `const` and the fruit name.
+2. Place the caret in the example and press **TypeScript**. Add `: string` after `fruit`.
+3. Press **{{copy:codeBlock}}**. The code becomes a paragraph and the colors disappear.
+
+| Action | Result |
+| --- | --- |
+| Language | With no language set, colors follow JavaScript. Unknown languages stay plain. |
+| HTML | Syntax colors are editor decorations. The saved HTML keeps the language without color spans. |
+| CSS | Only browsers supporting CSS Custom Highlight display the colors. Other browsers keep editable code. |
+
 # Blockquote {#blockquote}
 
 Enable `Blockquote` and call `toggleBlockquote` to style one or more blocks as a quotation.

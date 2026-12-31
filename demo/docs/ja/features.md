@@ -26,6 +26,9 @@
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | 番号付きリスト |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | 箇条書き |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | 引用 |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | チェックリスト |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | 表 |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 構文ハイライト |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 整形済みブロック |
 
 ブロックのコマンドは選択中のブロックに適用されます。リストのコマンドは選択中の項目を変更し、必要に応じて前後のリストを分割します。項目を見出し、引用、コードブロックにすると、その項目がリストから外れます。

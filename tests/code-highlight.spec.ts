@@ -1,0 +1,184 @@
+import { expect, test, type Page } from '@playwright/test';
+import { caret, execute, getHTML, getJSON, openHarness, select, settle } from './helpers';
+
+async function open(page: Page, html: string) {
+  await openHarness(page);
+  await page.evaluate(source => {
+    const { editors: { a }, CodeHighlight } = window.harness;
+    a.setOptions({ extensions: [CodeHighlight] });
+    a.setHTML(source, { history: false });
+    a.focus();
+  }, html);
+  await settle(page);
+}
+
+async function requireHighlights(page: Page) {
+  test.skip(!await page.evaluate(() =>
+    !!CSS.highlights && typeof Highlight !== 'undefined' && typeof StaticRange !== 'undefined'));
+}
+
+const active = (page: Page, language: string) =>
+  page.evaluate(value => window.harness.editors.a.isActive('setCodeLanguage', value), language);
+
+test('language aliases agree with the toolbar while saved labels keep their spelling', async ({ page }) => {
+  await open(page, '<pre>let price</pre><pre class="language-py">fruit</pre>' +
+    '<pre class="language-json"><code class="hljs language-TS">const pears</code></pre>');
+  await caret(page, 'let');
+  expect(await active(page, 'js')).toBe(true);
+  expect(await active(page, 'ts')).toBe(false);
+  await caret(page, 'fruit');
+  expect(await active(page, 'python')).toBe(true);
+  await caret(page, 'const');
+  expect(await active(page, 'TypeScript')).toBe(true);
+  expect(await active(page, 'javascript')).toBe(false);
+  expect(await getHTML(page)).toBe('<pre>let price</pre><pre data-language="py">fruit</pre>' +
+    '<pre data-language="ts">const pears</pre>');
+  expect((await getJSON(page)).content.map(block => block.attrs?.language)).toEqual([undefined, 'py', 'ts']);
+});
+
+test('language import only reads code labels and works in either order with CodeBlock', async ({ page }) => {
+  await openHarness(page);
+  const values = await page.evaluate(() => {
+    const h = window.harness;
+    const a = h.editors.a;
+    const blocks = h.extensions.filter(ext => ext.name === 'codeBlock');
+    return [[...blocks, h.CodeHighlight], [h.CodeHighlight, ...blocks]].map(extensions => {
+      a.setOptions({ extensions });
+      a.setHTML('<pre data-language="json"><code class="language-html">5</code></pre>' +
+        '<pre class="language-xml"><span class="language-py">fruit</span></pre>' +
+        '<pre data-language="invalid label"><code class="language-css">body</code></pre>');
+      return a.getHTML();
+    });
+  });
+  const expected = '<pre data-language="json">5</pre><pre data-language="xml">fruit</pre><pre data-language="css">body</pre>';
+  expect(values).toEqual([expected, expected]);
+});
+
+test('the whole block selection gets one language and one undo step in either direction', async ({ page }) => {
+  const before = '<pre data-language="ts">first</pre><p>second</p><p>last</p>';
+  await open(page, before);
+  for (const reverse of [false, true]) {
+    if (reverse) await select(page, { text: 'second', at: 'end' }, { text: 'first', at: 2 });
+    else await select(page, { text: 'first', at: 2 }, { text: 'last', at: 0 });
+    expect(await active(page, 'ts')).toBe(false);
+    await execute(page, 'setCodeLanguage', 'py');
+    const after = '<pre data-language="py">first</pre><pre data-language="py">second</pre><p>last</p>';
+    expect(await getHTML(page)).toBe(after);
+    expect(await active(page, 'python')).toBe(true);
+    expect(await page.evaluate(() => getSelection()?.anchorOffset)).toBe(reverse ? 6 : 2);
+    await page.evaluate(() => window.harness.editors.a.history.undo());
+    expect(await getHTML(page)).toBe(before);
+    await page.evaluate(() => window.harness.editors.a.history.redo());
+    expect(await getHTML(page)).toBe(after);
+    await page.evaluate(() => window.harness.editors.a.history.undo());
+  }
+});
+
+test('without CSS highlights, code still edits and deactivating the extension clears only its metadata', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(CSS, 'highlights', { value: undefined }));
+  await open(page, '<p>count</p>');
+  await caret(page, 'count');
+  await execute(page, 'setCodeLanguage', 'TS');
+  await page.keyboard.insertText(' = 3');
+  const saved = '<pre data-language="ts">count = 3</pre>';
+  expect(await getHTML(page)).toBe(saved);
+  await execute(page, 'setCodeLanguage', 'invalid label');
+  expect(await getHTML(page)).toBe(saved);
+  await page.evaluate(() => {
+    const h = window.harness;
+    h.editors.a.setOptions({ extensions: h.extensions });
+  });
+  await expect(page.locator('.editor-a pre')).not.toHaveAttribute('data-language');
+  expect(await getHTML(page)).toBe('<pre>count = 3</pre>');
+  await page.evaluate(() => {
+    const h = window.harness;
+    h.editors.a.setOptions({ extensions: [h.CodeHighlight] });
+  });
+  expect((await getJSON(page)).content[0].attrs).toBeUndefined();
+});
+
+test('only edited code repaints, and unmounting leaves other editors and highlights intact', async ({ page }) => {
+  await open(page, '<pre>const a = 1;</pre><pre>let b = 2;</pre>');
+  await requireHighlights(page);
+  const result = await page.evaluate(async () => {
+    const h = window.harness;
+    const { a, b } = h.editors;
+    const tick = async () => {
+      await Promise.resolve();
+      await new Promise(requestAnimationFrame);
+    };
+    const keywords = () => Array.from(CSS.highlights)
+      .flatMap(([key, group]) => key.endsWith('-keyword') ? Array.from(group) : []);
+    const foreign = new Highlight();
+    CSS.highlights.set('other-editor', foreign);
+    b.setOptions({ extensions: [h.CodeHighlight] });
+    b.setHTML('<pre>var c = 3;</pre>');
+    await tick();
+    const [first, second, third] = keywords();
+    const host = a.el!.parentElement!;
+    getSelection()!.collapse(first.startContainer, 0);
+    a.execute('setCodeLanguage', 'ts');
+    await tick();
+    const same = keywords().includes(first);
+    const changes = new MutationObserver(() => {});
+    changes.observe(a.el!, { subtree: true, attributes: true });
+    a.execute('setCodeLanguage', 'ts');
+    const writes = changes.takeRecords().length;
+    changes.disconnect();
+    a.execute('setCodeLanguage', 'unknown');
+    await tick();
+    const otherBlocks = keywords().length === 2 && keywords().includes(second) && keywords().includes(third);
+    a.unmount();
+    await tick();
+    const otherEditor = keywords().length === 1 && keywords().includes(third);
+    a.mount(host);
+    await tick();
+    const remounted = keywords().length;
+    a.setOptions({ extensions: [] });
+    b.setOptions({ extensions: [] });
+    await tick();
+    return { writes, same, otherBlocks, otherEditor, remounted, keys: Array.from(CSS.highlights.keys()) };
+  });
+  expect(result).toEqual({ writes: 0, same: true, otherBlocks: true, otherEditor: true, remounted: 2, keys: ['other-editor'] });
+});
+
+test('token offsets survive escaped markup, Korean text, line breaks and edits in the same text node', async ({ page }) => {
+  await open(page, '<pre>// &lt;&amp;&gt; 👋 한글<br>const name = "가&amp;나";</pre>');
+  await requireHighlights(page);
+  const tokens = () => page.evaluate(() => Array.from(CSS.highlights).flatMap(([key, ranges]) =>
+    Array.from(ranges, range => [key.split('-').pop(), range.startContainer.textContent?.slice(range.startOffset, range.endOffset)])));
+  const before = [['keyword', 'const'], ['string', '"가&나"'], ['comment', '// <&> 👋 한글']];
+  expect(await tokens()).toEqual(before);
+  await select(page, 'const');
+  await page.keyboard.insertText('let');
+  await settle(page);
+  expect(await tokens()).toEqual([['keyword', 'let'], ...before.slice(1)]);
+  await page.evaluate(() => window.harness.editors.a.history.undo());
+  await settle(page);
+  expect(await tokens()).toEqual(before);
+});
+
+test('pending Korean input postpones highlighting until composition finishes or editing is disabled', async ({ page }) => {
+  await open(page, '<pre>const name = 3</pre>');
+  await requireHighlights(page);
+  const keywordCount = () => page.evaluate(() => Array.from(CSS.highlights).find(([key]) => key.endsWith('-keyword'))?.[1].size);
+  const root = page.locator('.editor-a');
+  await root.evaluate(el => {
+    el.dispatchEvent(new CompositionEvent('compositionstart'));
+    el.querySelector('pre')!.textContent = '가격 = 3';
+  });
+  await settle(page);
+  expect(await keywordCount()).toBe(1);
+  await root.evaluate(el => el.dispatchEvent(new CompositionEvent('compositionend', { data: '가격' })));
+  await settle(page);
+  expect(await keywordCount()).toBe(0);
+  await root.evaluate(el => {
+    el.dispatchEvent(new CompositionEvent('compositionstart'));
+    el.querySelector('pre')!.textContent = 'let 가격 = 3';
+  });
+  await settle(page);
+  expect(await keywordCount()).toBe(0);
+  await page.evaluate(() => window.harness.editors.a.setEditable(false));
+  await settle(page);
+  expect(await keywordCount()).toBe(1);
+});

@@ -1,7 +1,9 @@
 import { gzipSync } from 'node:zlib';
 import type { Plugin } from 'vite';
 
-const coreBudget = 14_000;
+const coreBudget = 14_500;
+const optionalExtension = /[/\\]src[/\\](?:image|suggestion|task-list|table|code-highlight)(?:\.ts$|[/\\])/;
+const highlighter = /[/\\]node_modules[/\\]highlight\.js[/\\]/;
 const markdownModule = /[/\\](?:node_modules[/\\]marked(?:[/\\]|$)|src[/\\]markdown(?:\.ts$|[/\\]))/;
 
 export const bundleBudget = (): Plugin => ({
@@ -14,6 +16,9 @@ export const bundleBudget = (): Plugin => ({
     const visited = new Set<string>();
     let gzipBytes = 0;
     const visit = (fileName: string): void => {
+      if (fileName === 'highlight.js' || fileName.startsWith('highlight.js/')) {
+        this.error(`Keep the syntax highlighter out of ${entry}.`);
+      }
       if (fileName === 'marked' || fileName.startsWith('marked/')) {
         this.error(`${entry} imports ${fileName}. Keep the Markdown parser in yurich/markdown.`);
       }
@@ -23,7 +28,7 @@ export const bundleBudget = (): Plugin => ({
 
       const markdown = chunk.moduleIds.find(id => markdownModule.test(id));
       if (markdown) this.error(`${entry} includes ${markdown}. Keep Markdown in yurich/markdown.`);
-      if (chunk.moduleIds.some(id => /[/\\]src[/\\](?:image|suggestion)(?:\.ts$|[/\\])/.test(id))) {
+      if (chunk.moduleIds.some(id => optionalExtension.test(id) || highlighter.test(id))) {
         this.error(`Keep optional extensions out of ${entry}.`);
       }
 

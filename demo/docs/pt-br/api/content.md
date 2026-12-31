@@ -44,7 +44,7 @@ Conta os segmentos de palavras de `Intl.Segmenter` que contêm letras ou número
 
 {{member:is-empty}}
 
-Retorna `true` quando não há texto nem imagens. Linhas vazias não contam, mas espaços contam.
+Retorna `true` quando não há texto, imagens, tabelas ou tarefas. Linhas vazias não contam, mas espaços contam.
 
 {{example:is-empty}}
 

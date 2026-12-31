@@ -136,6 +136,48 @@ Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 | Trocar tipo de lista | Com `OrderedList` também ativo, é possível mudar o tipo apenas dos itens selecionados. |
 | Sublistas | Ao selecionar um item junto com seus subitens e mudar o tipo de lista, só o item principal muda. A sublista mantém o tipo e o recuo. |
 
+# Lista de tarefas {#task-list}
+
+`useEditor({ extensions: [TaskList] })`
+
+1. Marque **{{copy:buy}}**. Só a primeira tarefa fica concluída.
+2. Pressione Enter no final de **{{copy:wash}}**. Surge uma tarefa desmarcada.
+3. Pressione Enter de novo no item vazio para voltar a um parágrafo.
+
+| Ação | Resultado |
+| --- | --- |
+| Teclado | `Mod+Enter` Altera o estado da tarefa atual. Também funciona pelo teclado ou pela caixa de seleção. |
+| `[ ]` / `[x]` | No início da linha, digite `[ ]` ou `[x]` e um espaço para criar uma tarefa pendente ou concluída. |
+| Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+
+# Tabela {#table}
+
+`useEditor({ extensions: [Table] })`
+
+1. Arraste de **{{copy:apple}}** até **{{copy:grapes}}** para selecionar as duas células. Clique em **{{copy:mergeCells}}**. Os nomes aparecem em linhas separadas na mesma célula.
+2. Clique em **{{copy:splitCell}}**. A linha volta a ter duas células.
+3. Clique em **{{copy:addRow}}** e em **{{copy:addColumn}}**. A tabela fica com três linhas e três colunas.
+
+| Ação | Resultado |
+| --- | --- |
+| Teclado | Tab avança uma célula e Shift+Tab volta. Na última célula, Tab cria uma linha. |
+| Salvar | Salve o HTML para manter as mesclagens. O Markdown usa a primeira linha como cabeçalho e perde as mesclagens. |
+| HTML | `rowspan` / `colspan` |
+
+# Realce de sintaxe {#code-highlight}
+
+`useEditor({ extensions: [CodeHighlight] })`
+
+1. Compare as cores de `const` e do nome da fruta.
+2. Clique no código, escolha **TypeScript** e adicione `: string` após `fruit`.
+3. Clique em **{{copy:codeBlock}}**. O código volta a ser um parágrafo e o realce desaparece.
+
+| Ação | Resultado |
+| --- | --- |
+| Linguagem | A linguagem padrão é JavaScript. Linguagens desconhecidas aparecem sem realce. |
+| HTML | As cores aparecem só no editor. O HTML salvo mantém a linguagem sem tags de cor. |
+| CSS | Sem suporte a CSS Custom Highlight, o código continua editável sem cores. |
+
 # Citação {#blockquote}
 
 Ative `Blockquote` e ligue o botão a `toggleBlockquote`.

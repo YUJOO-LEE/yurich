@@ -73,6 +73,8 @@ Prüft, ob alle ausgewählten Blöcke dem Tag entsprechen.
 
 Schaltet eine nummerierte Liste (`ol`) oder Aufzählung (`ul`) um. Wenn du einen Eintrag und seine Unterpunkte zusammen auswählst, ändert sich nur der Listentyp des übergeordneten Eintrags. Die Unterliste behält ihren Typ und ihre Einrückung.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

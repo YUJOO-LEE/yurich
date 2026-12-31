@@ -70,8 +70,9 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
   let match: ReturnType<typeof findMatch>;
   let composing = false;
   let editingQuery: InputEvent | undefined;
-  let disposed = false;
   let pressing = false;
+  const listeners = new AbortController();
+  const { signal } = listeners;
   const doc = root.ownerDocument;
   const update = (state: SuggestionState | null) => {
     active = state;
@@ -95,7 +96,7 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     if (!match && active) update(null);
   };
 
-  const current = (next = match && findMatch(editor, root)) => {
+  const validateMatch = (next = match && findMatch(editor, root)) => {
     if (!match) return false;
     if (next && next.node === match.node && next.start === match.start && next.source.trigger === match.source.trigger) {
       if (next.query === match.query) return true;
@@ -106,71 +107,68 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     return false;
   };
 
+  const select = (index: number) => {
+    const item = active?.items[index];
+    if (!match || !item) return;
+    const { node, start, end, source } = match;
+    if (source.accepts && !source.accepts(item, editor)) return close();
+    close();
+    editor.change(() => {
+      node.deleteData(start, end - start);
+      const selection = doc.getSelection()!;
+      if (!node.length && !node.previousSibling && !node.nextSibling) {
+        const parent = node.parentNode!;
+        node.replaceWith(doc.createElement('br'));
+        selection.collapse(parent, 0);
+      } else selection.collapse(node, start);
+      source.onSelect(editor, item);
+    });
+  };
+
   const search = () => {
-    if (composing || disposed) return;
+    if (composing || signal.aborted) return;
     const found = findMatch(editor, root);
     if (!found) return close();
-    if (current(found)) return;
+    if (validateMatch(found)) return;
     close(false);
     match = found;
-    const { node, start, end, source, query } = found;
+    const isCurrent = () => match === found && validateMatch();
+    const { source, query } = found;
     let extensions = editor.extensions;
-    let items: readonly SuggestionItem[] = [];
 
     // React may recreate equivalent inline extensions. Keep the highlighted row only
     // while the same choices remain available, and use the latest selection callback.
-    const refresh = () => {
+    activeSearches.set(editor, () => {
       if (extensions === editor.extensions || match !== found) return;
       extensions = editor.extensions;
       const next = findMatch(editor, root)?.source;
       if (!next || next.trigger !== source.trigger || next.accepts !== source.accepts) return close();
-      if (typeof next.items === 'function') {
-        if (typeof source.items !== 'function') return close();
-      } else {
+      if (typeof next.items !== typeof source.items) return close();
+      if (typeof next.items !== 'function' && active) {
+        const { items } = active;
         const fresh = choices(editor, next, next.items, query);
-        if (typeof source.items === 'function' || fresh.length !== items.length ||
-            fresh.some((item, i) => !sameChoice(item, items[i]))) return close();
-        items = fresh;
+        if (fresh.length !== items.length || fresh.some((item, i) => !sameChoice(item, items[i]))) return close();
+        active = { ...active, items: fresh };
       }
       found.source = next;
-    };
-    activeSearches.set(editor, refresh);
+    });
 
-    const state = {
-      trigger: source.trigger, query, activeIndex: 0, items, loading: false,
+    const state: SuggestionState = {
+      trigger: source.trigger, query, activeIndex: 0, items: [], loading: false,
       close: () => { if (match === found) close(); },
-      select(index: number) {
-        if (match !== found || !current()) return;
-        const item = items[index];
-        if (!item) return;
-        if (found.source.accepts && !found.source.accepts(item, editor)) return close();
-        close();
-        editor.change(() => {
-          node.deleteData(start, end - start);
-          const selection = doc.getSelection()!;
-          selection.collapse(node, start);
-          if (!node.length && !node.previousSibling && !node.nextSibling) {
-            const parent = node.parentNode!;
-            node.replaceWith(doc.createElement('br'));
-            selection.collapse(parent, 0);
-          }
-          found.source.onSelect(editor, item);
-        });
-      },
+      select: index => { if (isCurrent()) select(index); },
     };
     if (typeof source.items !== 'function') {
-      items = choices(editor, source, source.items, query);
-      return update({ ...state, items });
+      return update({ ...state, items: choices(editor, source, source.items, query) });
     }
 
     const finish = (response: readonly SuggestionItem[]) => {
-      if (match !== found || !current()) return;
+      if (!isCurrent()) return;
       pending = undefined;
-      items = choices(editor, source, response);
-      update({ ...state, items });
+      update({ ...state, items: choices(editor, source, response) });
     };
     const fail = (error: unknown) => {
-      if (match !== found || !current()) return;
+      if (!isCurrent()) return;
       pending = undefined;
       update({ ...state, error });
     };
@@ -179,41 +177,45 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
       const response = source.items(query, pending.signal);
       if ('then' in response) {
         response.then(finish).catch(fail);
-        if (match === found && current()) update({ ...state, loading: true });
+        if (isCurrent()) update({ ...state, loading: true });
       } else finish(response);
     } catch (error) {
       fail(error);
     }
   };
 
-  const keydown = (event: KeyboardEvent) => {
-    if (!active || composing || event.isComposing || event.keyCode === 229 || event.defaultPrevented ||
-        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    const { key } = event;
+  const handleKey = (event: KeyboardEvent | InputEvent, key: string) => {
+    if (!active || composing || event.isComposing || event.defaultPrevented) return;
     const count = active.items.length;
     if (!count) {
       if (key === 'Escape') close();
       return;
     }
     if (key !== 'Escape' && key !== 'Enter' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
-    if (!current()) return;
+    if (!validateMatch()) return;
     event.preventDefault();
     event.stopPropagation();
     if (key === 'Escape') return close();
-    if (key === 'Enter') return active.select(active.activeIndex);
+    if (key === 'Enter') return select(active.activeIndex);
+    if (count === 1) return;
     const delta = key === 'ArrowDown' ? 1 : -1;
     update({ ...active, activeIndex: (active.activeIndex + count + delta) % count });
   };
-  const beforeInput = (event: InputEvent) => {
+
+  const capture = { capture: true, signal };
+  doc.addEventListener('mousedown', press, capture);
+  doc.addEventListener('mouseup', release, capture);
+  doc.defaultView?.addEventListener('blur', release, { signal });
+  root.addEventListener('keydown', event => {
+    if (event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    handleKey(event, event.key);
+  }, capture);
+  root.addEventListener('beforeinput', event => {
     editingQuery = match && !event.isComposing &&
       (event.inputType === 'insertText' || event.inputType.endsWith('Backward')) ? event : undefined;
-    if (event.inputType !== 'insertParagraph' || !active?.items.length || composing ||
-        event.isComposing || !event.cancelable || event.defaultPrevented || !current()) return;
-    event.preventDefault();
-    event.stopPropagation();
-    active.select(active.activeIndex);
-  };
-  const input = (event: Event) => {
+    if (event.inputType === 'insertParagraph' && event.cancelable) handleKey(event, 'Enter');
+  }, capture);
+  root.addEventListener('input', event => {
     if (event instanceof InputEvent && !event.isComposing &&
         (event.inputType === 'insertText' || (editingQuery && event.inputType.startsWith('delete')))) {
       queueMicrotask(() => {
@@ -221,43 +223,25 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
         editingQuery = undefined;
       });
     }
-  };
-  const start = () => {
+  }, { signal });
+  root.addEventListener('compositionstart', () => {
     composing = true;
     close();
-  };
-  const end = () => {
+  }, { signal });
+  root.addEventListener('compositionend', () => {
     composing = false;
     queueMicrotask(search);
-  };
-  const blur = () => {
+  }, { signal });
+  root.addEventListener('blur', () => {
     composing = false;
     editingQuery = undefined;
     close();
-  };
-  doc.addEventListener('mousedown', press, true);
-  doc.addEventListener('mouseup', release, true);
-  doc.defaultView?.addEventListener('blur', release);
-  root.addEventListener('keydown', keydown, true);
-  root.addEventListener('beforeinput', beforeInput, true);
-  root.addEventListener('input', input);
-  root.addEventListener('compositionstart', start);
-  root.addEventListener('compositionend', end);
-  root.addEventListener('blur', blur);
-  const unsubscribe = editor.subscribe(current);
+  }, { signal });
+  const unsubscribe = editor.subscribe(validateMatch);
   return () => {
-    disposed = true;
-    doc.removeEventListener('mousedown', press, true);
-    doc.removeEventListener('mouseup', release, true);
-    doc.defaultView?.removeEventListener('blur', release);
-    release();
-    root.removeEventListener('keydown', keydown, true);
-    root.removeEventListener('beforeinput', beforeInput, true);
-    root.removeEventListener('input', input);
-    root.removeEventListener('compositionstart', start);
-    root.removeEventListener('compositionend', end);
-    root.removeEventListener('blur', blur);
+    listeners.abort();
     unsubscribe();
+    release();
     close();
   };
 }

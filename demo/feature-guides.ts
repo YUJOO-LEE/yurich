@@ -151,6 +151,93 @@ export function HeadingEditor() {
   'unordered-list': toggleComponent(
     'UnorderedList', 'toggleUnorderedList', 'unordered', 'unorderedSample',
   ),
+  'task-list': `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { TaskList } from 'yurich/task-list';
+
+export function ChecklistEditor() {
+  const editor = useEditor({
+    extensions: [TaskList],
+    initialValue: {{js:taskSample}},
+  });
+  const active = useIsActive(editor, 'taskList');
+
+  return (
+    <EditorProvider editor={editor}>
+      <button
+        type="button"
+        aria-pressed={active}
+        onMouseDown={e => e.preventDefault()}
+        onClick={() => editor.execute('toggleTaskList')}
+      >
+        {{copy:taskList}}
+      </button>
+      <EditorContent ariaLabel="{{copy:editor}}" />
+    </EditorProvider>
+  );
+}`,
+  table: `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { Table } from 'yurich/table';
+
+export function TableEditor() {
+  const editor = useEditor({
+    extensions: [Table],
+    initialValue: {{js:tableSample}},
+  });
+  const inTable = useIsActive(editor, 'table');
+  const canMerge = useIsActive(editor, 'mergeCells');
+  const canSplit = useIsActive(editor, 'splitCell');
+
+  return (
+    <EditorProvider editor={editor}>
+      <div role="group" aria-label="{{copy:table}}" onMouseDown={e => e.preventDefault()}>
+        <button type="button" disabled={inTable} onClick={() => editor.execute('insertTable')}>
+          {{copy:insertTable}}
+        </button>
+        <button type="button" disabled={!inTable} onClick={() => editor.execute('addRowAfter')}>
+          {{copy:addRow}}
+        </button>
+        <button type="button" disabled={!inTable} onClick={() => editor.execute('addColumnAfter')}>
+          {{copy:addColumn}}
+        </button>
+        <button type="button" disabled={!canMerge} onClick={() => editor.execute('mergeCells')}>
+          {{copy:mergeCells}}
+        </button>
+        <button type="button" disabled={!canSplit} onClick={() => editor.execute('splitCell')}>
+          {{copy:splitCell}}
+        </button>
+        <button type="button" disabled={!inTable} onClick={() => editor.execute('deleteTable')}>
+          {{copy:deleteTable}}
+        </button>
+      </div>
+      <EditorContent ariaLabel="{{copy:editor}}" />
+    </EditorProvider>
+  );
+}`,
+  'code-highlight': `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { CodeHighlight } from 'yurich/code-highlight';
+
+export function CodeEditor() {
+  const editor = useEditor({
+    extensions: [CodeHighlight],
+    initialValue: {{js:syntaxSample}},
+  });
+  const inCode = useIsActive(editor, 'toggleCodeBlock');
+  const typescript = useIsActive(editor, 'setCodeLanguage', 'ts');
+
+  return (
+    <EditorProvider editor={editor}>
+      <div role="group" aria-label="{{copy:syntax}}" onMouseDown={e => e.preventDefault()}>
+        <button type="button" aria-pressed={inCode} onClick={() => editor.execute('toggleCodeBlock')}>
+          {{copy:codeBlock}}
+        </button>
+        <button type="button" aria-pressed={typescript} onClick={() => editor.execute('setCodeLanguage', 'ts')}>
+          TypeScript
+        </button>
+      </div>
+      <EditorContent ariaLabel="{{copy:editor}}" />
+    </EditorProvider>
+  );
+}`,
   blockquote: toggleComponent(
     'Blockquote', 'toggleBlockquote', 'quote', 'quoteSample',
   ),

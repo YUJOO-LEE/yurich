@@ -23,6 +23,8 @@ Enregistrez les extensions dans `useEditor({ extensions })` avant d’appeler le
 
 [Image](/yurich/api/image/) · [Mention, SlashCommands, Suggestion](/yurich/api/suggestion/)
 
+[TaskList](/yurich/api/task-list/) · [Table](/yurich/api/table/) · [CodeHighlight](/yurich/api/code-highlight/) (v0.7+)
+
 {{member:mark}}
 
 Utilisez une balise en minuscules. Les deux fonctions créent une commande avec `toggle` suivi du nom dont la première lettre est en majuscule.

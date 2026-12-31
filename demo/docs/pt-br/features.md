@@ -26,6 +26,9 @@ Passe `{ href: 'https://example.com' }` a `editor.execute('setLink', value)`. Co
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Lista numerada |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Lista com marcadores |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Citação |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | Lista de tarefas |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | Tabela |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Realce de sintaxe |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Bloco pré-formatado |
 
 Os comandos de bloco afetam os blocos selecionados. Os de lista afetam os itens selecionados e dividem a lista se necessário. Aplicar um título, uma citação ou um bloco de código a um item o retira da lista.

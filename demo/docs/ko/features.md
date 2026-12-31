@@ -26,6 +26,9 @@
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | 번호 목록 |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | 글머리 목록 |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | 인용 블록 |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | 체크리스트 |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | 표 |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 코드 구문 강조 |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 공백을 유지하는 코드 블록 |
 
 블록 명령은 선택한 블록에 적용됩니다. 목록 명령은 선택한 항목을 바꾸고, 필요한 경우 주변 목록을 나눕니다. 목록 항목에 제목, 인용 또는 코드 블록을 적용하면 해당 항목이 목록에서 빠집니다.

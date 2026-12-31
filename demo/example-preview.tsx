@@ -33,6 +33,14 @@ export async function mountExamples(article: HTMLElement, signal: AbortSignal) {
       const preview = await loadPreview(mount);
       if (disposed) return;
 
+      if (mount.dataset.example === 'suggestion') {
+        const observer = new MutationObserver(() => {
+          mount.querySelector('[role="listbox"]')?.scrollIntoView({ block: 'nearest' });
+        });
+        observer.observe(mount, { childList: true });
+        unmounts.push(() => observer.disconnect());
+      }
+
       const root = createRoot(mount);
       await new Promise<void>(onReady => {
         unmounts.push(() => {

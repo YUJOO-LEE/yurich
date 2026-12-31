@@ -94,6 +94,9 @@ function MyEditor() {
 | [`Image`](#inline-images) from `yurich/image` | `pickImage`, `insertImage`, `uploadImage`, `updateImage`, `removeImage` | — |
 | [`Mention`](#autocomplete-and-mentions) from `yurich/suggestion` | `insertMention` | `@` with a list |
 | [`SlashCommands`, `Suggestion`](#autocomplete-and-mentions) from `yurich/suggestion` | Run registered commands or an app callback | `/` or a custom trigger |
+| [`TaskList`](#checklists) from `yurich/task-list` | `toggleTaskList`, `toggleTaskChecked` | `Mod+Enter` |
+| [`Table`](#tables) from `yurich/table` | `insertTable`, row and column commands, `mergeCells`, `splitCell`, `deleteTable` | `Tab`, `Shift+Tab` |
+| [`CodeHighlight`](#syntax-highlighting) from `yurich/code-highlight` | `toggleCodeBlock`, `setCodeLanguage` | — |
 | `Heading` | `setHeading`, `removeHeading` | — |
 | `OrderedList` | `toggleOrderedList` | — |
 | `UnorderedList` | `toggleUnorderedList` | — |
@@ -114,6 +117,7 @@ Type the following markers with the corresponding extensions enabled. For block 
 | `Heading` | `#` or `##` + Space | Level 1 or 2 heading |
 | `UnorderedList` | `-` + Space | Bulleted list |
 | `OrderedList` | `1.` + Space | Numbered list |
+| `TaskList` | `[ ]` or `[x]` + Space | Unchecked or checked task |
 | `Blockquote` | `>` + Space | Quotation |
 | `Bold` | `**Yurich**` | `<strong>Yurich</strong>` |
 
@@ -147,6 +151,56 @@ editor.execute('setLink', { href: 'https://example.com' });
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
 - List commands apply to the selected items. Changing or removing the list type of a middle item splits the surrounding list. When you select a parent and its children together, switching list types changes only the parent. The nested list keeps its type and indentation.
 - A heading, blockquote or code block applied inside a list takes the item out of the list.
+
+### Checklists
+
+```tsx
+import { TaskList } from 'yurich/task-list';
+
+const editor = useEditor({ extensions: [TaskList], initialValue: '<p>Buy apples</p>' });
+```
+
+Put the caret in the paragraph and run `editor.execute('toggleTaskList')`. Click the checkbox, press `Mod+Enter`, or run `editor.execute('toggleTaskChecked')`. Read the current item's state with `editor.isActive('toggleTaskChecked')`. Enter starts an unchecked item. Press Enter again on the empty item to leave the list.
+
+HTML stores the state on `<li data-checked="true">`. Use `li[data-checked] { list-style: none }` to hide the bullet. In this example `editor.getJSON().content[0].content[0]` is a `taskItem` whose `attrs.checked` is a boolean.
+
+### Tables
+
+```tsx
+import { Table, type TableSize } from 'yurich/table';
+
+const editor = useEditor({ extensions: [Table] });
+const size: TableSize = { rows: 2, columns: 3 };
+const insert = () => editor.execute('insertTable', size);
+```
+
+Omit the size for a 2 × 2 table. The caret starts in the first cell. Use `editor.isActive('table')` to enable table controls. Tab and Shift+Tab move between cells. Tab in the last cell adds a row and moves to its first cell.
+
+| Action | Command |
+| --- | --- |
+| Insert beside the current cell | `addRowBefore`, `addRowAfter`, `addColumnBefore`, `addColumnAfter` |
+| Remove a row, column or table | `deleteRow`, `deleteColumn`, `deleteTable` |
+| Merge a rectangular selection | `editor.execute('mergeCells')` |
+| Merge the current cell with the next cell | `editor.execute('mergeCells', { rows: 1, columns: 2 })` |
+| Restore separate cells and keep the content at the top left | `editor.execute('splitCell')` |
+
+Use `useIsActive(editor, 'mergeCells')` to enable a merge button only when two or more selected cells form a rectangle. A caret alone cannot merge cells unless you pass a size. Use `useIsActive(editor, 'splitCell')` for a single merged cell.
+
+Merging keeps each populated cell on a separate line, reading left to right and then top to bottom. Formatting and images move with the text. Empty cells add no blank lines. Undo restores the original cells.
+
+Save HTML to preserve `rowspan` and `colspan`. A table at the start of the document appears at `editor.getJSON().content[0]`. Its sections (`tableHead`, `tableBody`, `tableFoot`) contain `tableRow` nodes. Each `tableCell` or `tableHeader` stores spans greater than one in `attrs.rowSpan` and `attrs.colSpan`.
+
+### Syntax highlighting
+
+```tsx
+import { CodeHighlight } from 'yurich/code-highlight';
+
+const editor = useEditor({ extensions: [CodeHighlight], initialValue: '<pre>const price = 5</pre>' });
+```
+
+With the caret in the code, run `editor.execute('setCodeLanguage', 'ts')`. The command converts all selected paragraphs to code blocks. `editor.isActive('setCodeLanguage', 'ts')` checks the entire selection and recognizes `typescript` as the same language as `ts`. `toggleCodeBlock` works with this extension alone. An unlabeled block uses JavaScript. TypeScript, JSON, HTML, XML, CSS and Python are also supported. Unknown languages remain editable without colors.
+
+The optional module bundles the highlighter. Browsers with CSS Custom Highlight show colors without extra markup. Override the `--yurich-keyword`, `--yurich-name`, `--yurich-type`, `--yurich-attr`, `--yurich-number`, `--yurich-string` and `--yurich-comment` colors on the editor. The example saves `<pre data-language="ts">` in HTML and `'ts'` at `editor.getJSON().content[0].attrs.language`.
 
 ### Autocomplete and mentions
 
@@ -376,7 +430,7 @@ Creates an editor instance that lives as long as the component.
 | `getText` | `() => string` | Plain text with newlines between blocks and at soft breaks |
 | `getCharacterCount` | `() => number` | Grapheme count including spaces and line breaks |
 | `getWordCount` | `() => number` | Word segments containing letters or numbers |
-| `isEmpty` | `() => boolean` | Whether the document has neither text nor images. A blank line is empty. Spaces count as text. |
+| `isEmpty` | `() => boolean` | Whether the document is free of text, images, tables and tasks. A blank line is empty. Spaces count as text. |
 | `clearContent` | `() => void` | Clear the document in one undo step |
 | `isEditable` / `setEditable` | `boolean` / `(editable: boolean) => void` | Read or switch editing mode without losing history |
 | `getHTML` | `() => string` | The content as sanitized HTML |
@@ -543,7 +597,7 @@ editor.getJSON();
 }
 ```
 
-**Node types:** `paragraph`, `heading` (`attrs.level`), `blockquote`, `codeBlock`, `orderedList`, `unorderedList`, `listItem`, `text`, and `image` with the [image extension](#inline-images). A block with a text alignment carries `attrs.textAlign`.
+**Node types:** `paragraph`, `heading` (`attrs.level`), `blockquote`, `codeBlock`, `orderedList`, `unorderedList`, `listItem`, `text`, plus [`image`](#inline-images), [`taskItem`](#checklists) and [table nodes](#tables) with the corresponding extensions. A block with a text alignment carries `attrs.textAlign`.
 
 **Mark types:** `bold`, `italic`, `underline`, `strikethrough`, `code`, `link` (`attrs.href`, plus `attrs.target` and `attrs.rel` when the link opens in a new tab), [`mention`](#autocomplete-and-mentions) (`attrs['data-mention-id']`), and the types of custom marks.
 
@@ -572,7 +626,7 @@ Call `loadNotes()` from a button after mounting `EditorContent`. Then `editor.ge
 
 `setMarkdown()` replaces the document through Yurich’s schema and adds one undo step by default. In the browser, calling it before `EditorContent` mounts sets the initial document. `getMarkdown()` writes Markdown directly from the editable DOM and returns an empty string before the first mount. The Markdown lexer ships in the optional entry.
 
-Supported formatting includes headings, bold, italics, strikethrough, links, inline and fenced code, line breaks, blockquotes, and nested lists. With `Image`, Markdown preserves image URLs and alt text outside inline code and code blocks. Save HTML to keep dimensions or images inside code. When `Image` is disabled or a URL is blocked, Markdown import keeps only the alt text. Raw HTML, tables and task indicators import as text. Export normalizes the Markdown syntax. List start numbers, fenced-code language labels, alignment, underline, and custom formats can lose their formatting during conversion. Store HTML when you need to preserve editor-specific formatting.
+Supported formatting includes headings, bold, italics, strikethrough, links, inline and fenced code, line breaks, blockquotes, and nested lists. With `Image`, Markdown preserves image URLs and alt text outside inline code and code blocks. Save HTML to keep dimensions or images inside code. When `Image` is disabled or a URL is blocked, Markdown import keeps only the alt text. Raw HTML imports as text. Register `TaskList` for task markers, `Table` for pipe tables and `CodeHighlight` for fenced-code languages. Without these extensions, table syntax and task markers stay as text and fence labels are discarded. Markdown uses the first row as a header, flattens cell paragraphs and drops merged-cell spans. Export normalizes the Markdown syntax. List start numbers, alignment, underline, and custom formats can lose their formatting during conversion. Store HTML when you need to preserve editor-specific formatting.
 
 ## Custom Extensions
 
@@ -638,7 +692,7 @@ Tags are lowercase. An attribute is kept only when the mark declares a rule for 
 | `isMarkActive(tag)` | Whether all of the selected text has the mark |
 | `setBlock(tag)` / `toggleBlock(tag)` | Change the selected blocks to `tag` / toggle between `tag` and paragraph |
 | `isBlockActive(tag)` | Whether every selected block is a `tag` |
-| `toggleList(tag)` / `isListActive(tag)` | `'ol'` or `'ul'` |
+| `toggleList(tag)` / `isListActive(tag)` | `'ol'`, `'ul'` or `'task'` (with `TaskList`) |
 | `setBlockStyle(property, value)` / `getBlockStyle(property)` | A style declared in `blockStyles` |
 | `change(edit)` | Run your own DOM edit on `editor.el`. The document is normalized, recorded in history and reported afterwards. |
 
@@ -708,7 +762,7 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 
 The first test run needs the browsers: `pnpm exec playwright install`.
 
-The package build limits each core entry (ESM and CommonJS) to 14,000 bytes gzip, including any reachable chunks. It also checks that the image and suggestion extensions, Markdown adapter and lexer stay outside the core bundle.
+The package build limits each core entry (ESM and CommonJS) to 14,500 bytes gzip, including any reachable chunks. It also checks that optional extensions, the Markdown parser and the syntax highlighter stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.

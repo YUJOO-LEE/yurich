@@ -26,6 +26,9 @@ Pass `{ href: 'https://example.com' }` to `editor.execute('setLink', value)`. Wi
 | [`OrderedList`](/yurich/features/ordered-list/) | `toggleOrderedList` | Numbered list |
 | [`UnorderedList`](/yurich/features/unordered-list/) | `toggleUnorderedList` | Bulleted list |
 | [`Blockquote`](/yurich/features/blockquote/) | `toggleBlockquote` | Quote |
+| [`TaskList`](/yurich/features/task-list/) | `toggleTaskList`, `toggleTaskChecked` | Checklist |
+| [`Table`](/yurich/features/table/) | `insertTable`, `mergeCells`, `splitCell` | Table |
+| [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Syntax highlighting |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Preformatted block |
 
 Block commands act on the selected blocks. List commands act on the selected items, splitting the surrounding list when necessary. Applying a heading, quote, or code block to a list item takes the item out of the list.

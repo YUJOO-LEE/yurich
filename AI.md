@@ -4,13 +4,16 @@ Yurich is a headless React 18+ rich text editor built on native `contentEditable
 
 ## Start with the installed version
 
-Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Use `yurich` for core imports. Check the matching declarations in `dist/image.d.ts`, `dist/markdown.d.ts` and `dist/suggestion.d.ts` for optional entry points. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
+Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Use `yurich` for core imports. Check the matching declarations in `dist/image.d.ts`, `dist/markdown.d.ts`, `dist/suggestion.d.ts`, `dist/task-list.d.ts`, `dist/table.d.ts` and `dist/code-highlight.d.ts` for optional entry points. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
 
 ## Set up the editor
 
 - Call `useEditor({ extensions, initialValue })`, pass the returned instance to `<EditorProvider editor={editor}>`, and render `<EditorContent ariaLabel="Article body" />` inside it. Provide the editable field and toolbar styles in the app.
 - Register each extension before calling its commands or loading content that needs its markup. For example, use `[Bold, Link]` with `editor.execute('toggleBold')` and `editor.execute('setLink', { href })`. Unknown command names throw at runtime. Only registered formatting is preserved by the document schema.
-- Typing shortcuts work automatically with `Heading`, `OrderedList`, `UnorderedList`, `Blockquote`, and `Bold`. Pass `inputRules: false` to `useEditor` to keep literal markers while retaining manual commands. These shortcuts do not require `yurich/markdown`.
+- Typing shortcuts work automatically with `Heading`, `OrderedList`, `UnorderedList`, `TaskList`, `Blockquote`, and `Bold`. Pass `inputRules: false` to `useEditor` to keep literal markers while retaining manual commands. These shortcuts do not require `yurich/markdown`.
+- In Yurich 0.7 or later, register `TaskList` from `yurich/task-list` for checkboxes. Use `toggleTaskList` to convert the selection and `toggleTaskChecked` to check the current task. Enter starts a new task and a second Enter leaves the empty item.
+- Register `Table` from `yurich/table` and call `editor.execute('insertTable', { rows: 2, columns: 3 })`. With a cell selected, call `addRowBefore`, `addRowAfter`, `addColumnBefore`, `addColumnAfter`, `deleteRow`, `deleteColumn` or `deleteTable`. For a toolbar, bind `useIsActive(editor, 'mergeCells')` to the merge button and call `editor.execute('mergeCells')` for the selected rectangle. A caret alone does nothing. Pass a `TableSize` only for an explicit area starting at the current cell. Use `useIsActive(editor, 'splitCell')` to enable splitting. Each populated cell starts on its own line in row order. `splitCell` keeps content at the top left.
+- Register `CodeHighlight` from `yurich/code-highlight` to use `toggleCodeBlock` and `editor.execute('setCodeLanguage', 'ts')`. Language changes apply to all selected blocks. The optional module colors code with CSS Custom Highlight where available. HTML and JSON keep the language, with no token spans.
 - Register `Link` for automatic URLs on Space, Enter and paste. Use `autoLink: false` to keep manual links only. The built-in `editor.execute('clearFormatting')` clears inline formatting on a selection unless the app overrides that command.
 - Import `Mention`, `SlashCommands`, `Suggestion`, `SuggestionList` and `useSuggestion` from `yurich/suggestion` in Yurich 0.6 or later. Register `Mention.configure({ items: [{ id: '42', label: 'June' }] })` for @ search. Render one `<SuggestionList editor={editor} ariaLabel="Suggestions" />` beside `EditorContent`, or use `useSuggestion(editor)` for custom rendering. Spread `listProps` and `getItemProps(index)` on the list and options.
 - Search for `John Smith` with `@John`. The first whitespace ends a query. Inline `items(query, signal)` functions work across React renders. Forward `signal` to `fetch` to cancel when the query changes or the menu closes. A replacement function applies to the next query. To discard an active search, keep `useEditor` in the parent and change only the menu component's React `key`.
@@ -27,15 +30,15 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 ## Save and load content
 
 - For a dialog, keep the original object from `editor.getSelection()`. Only apply the edit if `editor.restoreSelection(saved)` returns true. Edits and document replacements invalidate saved selections. Use `insertText` or `insertHTML` at a caret or over selected text. Use `replaceSelection` to require a nonempty range.
-- Use `editor.getText()` to read plain text and `editor.isEmpty()` to check whether the document has neither text nor images. Images and alt text add no characters. Count text on either side of an image separately. `editor.clearContent()` is undoable.
+- Use `editor.getText()` to read plain text and `editor.isEmpty()` to check whether the document is free of text, images, tasks and tables. Images and alt text add no characters. Count text on either side of an image separately. `editor.clearContent()` is undoable.
 - Use `useEditorState(editor, e => e.getCharacterCount())` for the displayed count. `maxLength` uses the same grapheme boundaries and truncates pasted content to fit. Use `getWordCount()` for words. These features require `Intl.Segmenter` for full Unicode support.
 - Use `readOnly` in `useEditor` for React state or call `editor.setEditable(false)` to block edits while allowing document loading. A direct mode change persists across renders until the `readOnly` value changes.
 - `<EditorContent placeholder="Write here" />` exposes `aria-placeholder` and `data-empty`. Provide CSS for the hint and a separate accessible name.
 
 - `initialValue` is read when the editor is created. On form submission, call `editor.getHTML()`. To restore a saved draft or switch documents, call `editor.setHTML(html, { history: false })` to start a fresh undo history.
 - Use `onChange(html)` for a preview or deferred persistence outside the editor. Keep that state outside `EditorContent` and avoid calling `setHTML` in the change callback. Replacing the document on each input can interrupt typing and IME composition.
-- For Markdown, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor`. Call `editor.setMarkdown(source)` and `editor.getMarkdown()`. Save HTML to retain mention IDs, image dimensions and custom marks.
-- Use `getJSON()` for structured consumers such as rendering and indexing. Store HTML to preserve editor-specific formatting when reopening a document. To enable `editor.setMarkdown()` and `editor.getMarkdown()`, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor()`. Call `setMarkdown()` in the browser. Check the supported formatting in the README before choosing Markdown as the storage format.
+- For Markdown, import `Markdown` from `yurich/markdown` and pass `markdown: Markdown` to `useEditor`. Call `editor.setMarkdown(source)` and `editor.getMarkdown()`. Register the matching extensions to read and write task markers, pipe tables and code languages. Save HTML to retain merged cells, mention IDs, image dimensions and custom marks.
+- Use `getJSON()` for structured consumers such as rendering and indexing.
 
 ## Verify the flow
 
@@ -49,4 +52,7 @@ Select a word and click the formatting button. Submit and check the exact HTML, 
 - [Extension factories and commands](https://leeyujoo.com/yurich/api/extensions.md)
 - [Image commands and uploads](https://leeyujoo.com/yurich/api/image.md)
 - [Autocomplete, mentions and slash commands](https://leeyujoo.com/yurich/api/suggestion.md)
+- [Checklist commands](https://leeyujoo.com/yurich/api/task-list.md)
+- [Table commands](https://leeyujoo.com/yurich/api/table.md)
+- [Syntax highlighting](https://leeyujoo.com/yurich/api/code-highlight.md)
 - [Extension field reference](https://leeyujoo.com/yurich/extensions/reference.md)

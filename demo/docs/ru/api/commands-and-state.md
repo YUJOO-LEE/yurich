@@ -73,6 +73,8 @@
 
 Включает или выключает нумерованный (`ol`) или маркированный (`ul`) список. Если выделить пункт вместе с подпунктами и сменить тип списка, изменится только родительский пункт. Вложенный список сохранит тип и отступ.
 
+[`TaskList`](/yurich/api/task-list/) · `editor.toggleList('task')` · `editor.isListActive('task')`
+
 {{example:toggle-list}}
 
 {{member:is-list-active}}

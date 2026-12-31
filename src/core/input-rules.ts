@@ -34,6 +34,7 @@ export const applyInputRule = (
     return;
   }
 
+  if (node.data[0] === '[') return schema.blocks.get('li')?.taskInput?.(editor, node, end);
   if (node.previousSibling || node.parentElement?.localName !== 'p' || node.parentElement.parentNode !== root) return;
   const rule = blocks[node.data.slice(0, end - 1)];
   if (!rule) return;

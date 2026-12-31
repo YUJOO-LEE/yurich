@@ -69,6 +69,36 @@
         "types": "./dist/markdown.d.cts",
         "default": "./dist/markdown.cjs"
       }
+    },
+    "./task-list": {
+      "import": {
+        "types": "./dist/task-list.d.ts",
+        "default": "./dist/task-list.mjs"
+      },
+      "require": {
+        "types": "./dist/task-list.d.cts",
+        "default": "./dist/task-list.cjs"
+      }
+    },
+    "./table": {
+      "import": {
+        "types": "./dist/table.d.ts",
+        "default": "./dist/table.mjs"
+      },
+      "require": {
+        "types": "./dist/table.d.cts",
+        "default": "./dist/table.cjs"
+      }
+    },
+    "./code-highlight": {
+      "import": {
+        "types": "./dist/code-highlight.d.ts",
+        "default": "./dist/code-highlight.mjs"
+      },
+      "require": {
+        "types": "./dist/code-highlight.d.cts",
+        "default": "./dist/code-highlight.cjs"
+      }
     }
   },
   "files": [

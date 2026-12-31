@@ -19,9 +19,8 @@ export const sanitizedElement = (
   if (mark) {
     for (const [name, value] of validatedMarkAttributes(source, mark)) el.setAttribute(name, value);
   } else {
-    const style = readBlockStyles(source.getAttribute('style'), schema.blockStyles)
-      .map(pair => pair.join(': ')).join('; ');
-    if (style) el.setAttribute('style', style);
+    const styles = readBlockStyles(source, schema.blockStyles);
+    if (styles.length) el.setAttribute('style', styles.map(pair => pair.join(': ')).join('; '));
   }
   return el;
 };
@@ -35,7 +34,7 @@ export type ReadContext = {
 };
 
 const cleanChildren = (
-  parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, context?: ReadContext,
+  parent: Element | DocumentFragment, nodes: Iterable<Node>, schema: Schema, context?: ReadContext, editing?: boolean,
 ): void => {
   const doc = parent.ownerDocument;
   for (const node of nodes) {
@@ -57,25 +56,25 @@ const cleanChildren = (
       continue;
     }
     const mark = schema.mark(node);
-    const spec = mark ?? schema.blocks.get(tag);
-    const name = spec?.tag ?? 'p';
+    const block = mark ? undefined : schema.blocks.get(tag);
+    const name = (mark ?? block)?.tag ?? 'p';
     // Unknown block containers keep a paragraph only around inline content.
-    if (tag === 'form' || (!spec && !node.matches(HTML_BLOCK_SELECTOR)) ||
+    if (tag === 'form' || (!mark && !block && !node.matches(HTML_BLOCK_SELECTOR)) ||
         (name === 'p' && !mark && node.querySelector(HTML_BLOCK_SELECTOR))) {
-      cleanChildren(parent, readChildren(node), schema, context);
+      cleanChildren(parent, readChildren(node), schema, context, editing);
       continue;
     }
 
     // Mapping a history boundary only needs the structure. Don't call attribute rules twice.
     const el = context?.node ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
-    cleanChildren(el, node.childNodes, schema, context);
-    if ((!mark && spec) || el.firstChild) parent.appendChild(el);
+    cleanChildren(el, node.childNodes, schema, context, editing);
+    block?.read?.(node, el, schema, editing);
+    if (block || el.firstChild) parent.appendChild(el);
   }
 };
 
 export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => {
-  const doc = getOutputDocument();
-  const container = doc.createElement('div');
+  const container = getOutputDocument().createElement('div');
   cleanChildren(container, nodes, schema);
   return container.innerHTML;
 };
@@ -84,7 +83,7 @@ export const sanitizeFragment = (source: string | Node, schema: Schema, context?
   const fragment = getOutputDocument().createDocumentFragment();
   if (source) {
     const root = typeof source === 'string' ? parseHTMLDocument(source).body : source;
-    cleanChildren(fragment, root.childNodes, schema, context);
+    cleanChildren(fragment, root.childNodes, schema, context, true);
   }
   return fragment;
 };
