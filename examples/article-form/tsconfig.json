@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["main.tsx"]
+  "include": ["src/main.tsx"]
 }

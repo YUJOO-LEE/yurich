@@ -12,7 +12,7 @@ export async function mountArticle(content: HTMLElement, signal: AbortSignal) {
   signal.throwIfAborted();
   const disposeDemo = demo && live ? live.mountLiveDemo(demo) : undefined;
   try {
-    const previews = content.querySelector('[data-example]') ? await import('../examples/mount') : null;
+    const previews = content.querySelector('[data-example]') ? await import('../examples/preview/mount') : null;
     const disposeExamples = await previews?.mountExamples(content, signal);
     return () => {
       disposeDemo?.();

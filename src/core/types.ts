@@ -1,5 +1,5 @@
-import type { Schema } from './schema';
-import type { ReadContext } from './sanitize';
+import type { Schema } from './document/schema';
+import type { ReadContext } from './html/sanitize';
 
 export type AttributeRule = (value: string | null, el: Element) => string | null;
 
@@ -27,10 +27,10 @@ export type BlockSpec = {
   normalize?: (block: Element, schema: Schema) => void;
   /** @internal The table extension owns cell selection and span layout. */
   table?: {
-    inputRange: (root: Node) => import('./selection').InputRange | null;
+    inputRange: (root: Node) => import('./dom/selection').InputRange | null;
     cellAt: (node: Node) => HTMLElement | null | undefined;
     prepareCells: (range: Range) => { separators: number; clear: () => void } | undefined;
-    focusEnd: (node: Node, collapse: typeof import('./selection').collapseToEnd) => void;
+    focusEnd: (node: Node, collapse: typeof import('./dom/selection').collapseToEnd) => void;
     grid: (table: HTMLTableElement) => { byRow: { cell: HTMLTableCellElement; left: number }[][]; width: number } | undefined;
   };
   /** @internal The task list owns its checkboxes, accessible names and input shortcut. */
@@ -54,14 +54,14 @@ export type ImageHistory = ReadonlyArray<ReadonlyArray<readonly [string[], ...un
 export type ImageSpec = {
   tag: 'img';
   type: 'image';
-  options: import('../image').ImageOptions;
+  options: import('../extensions/image/types').ImageOptions;
   attrs: Record<string, AttributeRule>;
   read: (node: Element, parent: Element | DocumentFragment, schema: Schema, context?: ReadContext) => void;
   json: (node: Element, output: NodeJSON[], marks: MarkJSON[]) => void;
   sync: (
     editor: EditorInstance, schema: Schema, canEdit: () => boolean, beforeRemove: () => void,
     composing: boolean | undefined,
-    insert: typeof import('./clipboard').insertInline, publish: (removed?: boolean) => void, history: ImageHistory,
+    insert: typeof import('./input/clipboard').insertInline, publish: (removed?: boolean) => void, history: ImageHistory,
   ) => void;
   cancel: (editor: EditorInstance, destroy?: boolean) => void;
   paste: (editor: EditorInstance, data: DataTransfer, context: ReadContext | DragEvent) => boolean;

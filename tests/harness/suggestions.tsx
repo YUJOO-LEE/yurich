@@ -1,5 +1,5 @@
 import type { EditorInstance } from '../../src';
-import { SuggestionList, useSuggestion } from '../../src/suggestion';
+import { SuggestionList, useSuggestion } from '../../src/extensions/suggestion';
 
 export function Menu({ editor }: { editor: EditorInstance }) {
   return location.search.includes('custom')

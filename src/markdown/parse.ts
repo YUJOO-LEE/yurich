@@ -1,5 +1,5 @@
 import { Lexer, type MarkedToken, type Token } from 'marked';
-import type { Schema } from '../core/schema';
+import type { Schema } from '../core/document/schema';
 
 const entity = /&(?:#[0-9]+|#x[\da-f]+|[a-z][a-z\d]*);/gi;
 type EntityDecoder = HTMLTextAreaElement & { setHTML?(html: string): void };

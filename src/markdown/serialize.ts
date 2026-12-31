@@ -1,4 +1,4 @@
-import type { Schema } from '../core/schema';
+import type { Schema } from '../core/document/schema';
 import { codeFence, serializeInline, serializeInlineCode } from './inline';
 
 const escapeBlockStart = (text: string): string => text

@@ -1,0 +1,50 @@
+import type { Extension } from '../../core/types';
+import { block, commandName } from '../factories';
+
+export const Blockquote = /* @__PURE__ */ block({ name: 'blockquote', tag: 'blockquote' });
+export const CodeBlock = /* @__PURE__ */ block({ name: 'codeBlock', tag: 'pre' });
+
+const LEVELS = [1, 2, 3, 4, 5, 6];
+
+export const Heading: Extension = {
+  name: 'heading',
+  blocks: /* @__PURE__ */ LEVELS.map(level => ({ tag: `h${level}`, type: 'heading', attrs: { level } })),
+  commands: {
+    setHeading: (editor, value) => {
+      if (LEVELS.includes(value as number)) editor.setBlock(`h${value}`);
+    },
+    removeHeading: editor => editor.setBlock('p'),
+  },
+  isActive: (editor, command, value) => {
+    if (command === 'setHeading') return LEVELS.includes(value as number) && editor.isBlockActive(`h${value}`);
+    if (command === 'removeHeading') return editor.isBlockActive('p');
+    return LEVELS.some(level => editor.isBlockActive(`h${level}`));
+  },
+};
+
+const list = (name: string, tag: 'ol' | 'ul'): Extension => {
+  const command = commandName(name);
+  return {
+    name,
+    blocks: [{ tag, type: name }, { tag: 'li', type: 'listItem' }],
+    commands: { [command]: editor => editor.toggleList(tag) },
+    isActive: editor => editor.isListActive(tag),
+  };
+};
+
+export const OrderedList = /* @__PURE__ */ list('orderedList', 'ol');
+export const UnorderedList = /* @__PURE__ */ list('unorderedList', 'ul');
+
+const ALIGNMENTS = ['left', 'center', 'right', 'justify'];
+
+export const TextAlign: Extension = {
+  name: 'textAlign',
+  blockStyles: { 'text-align': ALIGNMENTS },
+  commands: /* @__PURE__ */ Object.fromEntries(
+    /* @__PURE__ */ ALIGNMENTS.map(value => [
+      commandName(value, 'align'),
+      editor => editor.setBlockStyle('text-align', value),
+    ]),
+  ),
+  isActive: (editor, command) => command === commandName(editor.getBlockStyle('text-align') || 'left', 'align'),
+};

@@ -1,17 +1,17 @@
 import type {
   EditorInstance, EditorOptions, EditorSelection, MarkdownAdapter, MarkdownEditorInstance, MarkdownEditorOptions, ReplaceDocumentOptions,
 } from './types';
-import { canonicalSpec, createSchema, type Schema } from './schema';
-import { getRange, restoreSelection, saveSelection, SHOW_TEXT, textOffset, type SelectionPath } from './selection';
-import { applyMark, clearFormatting, isMarkActive, type MarkAction } from './marks';
-import { isBlockActive, selectedTargets, setBlock, setBlockStyle } from './blocks';
-import { selectedFormats } from './auto-link';
-import { createEditableDocument, type EditableDocument } from './editable-document';
-import { bindEditorEvents, type PendingMarks, type TypingMarks } from './editor-events';
+import { canonicalSpec, createSchema, type Schema } from './document/schema';
+import { getRange, restoreSelection, saveSelection, SHOW_TEXT, textOffset, type SelectionPath } from './dom/selection';
+import { applyMark, clearFormatting, isMarkActive, type MarkAction } from './formatting/marks';
+import { isBlockActive, selectedTargets, setBlock, setBlockStyle } from './formatting/blocks';
+import { selectedFormats } from './input/auto-link';
+import { createEditableDocument, type EditableDocument } from './document/editable-document';
+import { bindEditorEvents, type PendingMarks, type TypingMarks } from './input/events';
 import { lookup } from './commands';
-import { insertInline, pasteContent, insertText } from './clipboard';
-import { preserveNewline } from './sanitize';
-import { selectedText } from './serialize';
+import { insertInline, pasteContent, insertText } from './input/clipboard';
+import { preserveNewline } from './html/sanitize';
+import { selectedText } from './document/serialize';
 
 const sameItems = <T>(a: T[], b: T[]): boolean =>
   a.length === b.length && a.every((item, index) => item === b[index]);

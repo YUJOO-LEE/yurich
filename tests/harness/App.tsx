@@ -28,11 +28,11 @@ import type { EditorInstance, MarkdownEditorOptions, Extension, DocumentJSON } f
 import { Highlight, Callout, Mention } from './extensions';
 import { inlineSuggestions, suggestions } from './suggestion-extensions';
 import { Menu } from './suggestions';
-import { Image } from '../../src/image';
-import { useToolbarButton } from '../../src/toolbar';
-import { Table } from '../../src/table';
-import { TaskList } from '../../src/task-list';
-import { CodeHighlight } from '../../src/code-highlight';
+import { Image } from '../../src/extensions/image';
+import { useToolbarButton } from '../../src/react/toolbar/useToolbarButton';
+import { Table } from '../../src/extensions/table';
+import { TaskList } from '../../src/extensions/task-list';
+import { CodeHighlight } from '../../src/extensions/code-highlight';
 
 type Harness = {
   editors: Record<string, EditorInstance>;

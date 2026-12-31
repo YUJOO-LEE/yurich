@@ -1,11 +1,11 @@
-import { articleLabels, articleSamples, draftLabels } from '../i18n/form-labels.ts';
+import { articleLabels, articleSamples, draftLabels } from '../i18n/editor/form-labels.ts';
 import { localizeExample } from '../examples/localize.ts';
 import { readExamples } from '../examples/catalog.ts';
-import { featureDescriptions } from '../i18n/feature-catalog.ts';
+import { featureDescriptions } from '../i18n/site/feature-catalog.ts';
 import { featureGuides, type FeatureGuide } from '../examples/feature-guides.ts';
 import { locales, type Locale } from '../i18n/locales.ts';
-import { searchTitles } from '../i18n/search-titles.ts';
-import { heading, interpolate } from './markup.ts';
+import { searchTitles } from '../i18n/site/search-titles.ts';
+import { heading, interpolate } from './render/markup.ts';
 import { apiTopicIds, apiTopics, extensionGuideIds, extensionGuides, sections, topicLocation, type ApiTopic, type DocumentationSite, type ExtensionGuide, type Page } from './routes.ts';
 
 export function createDocumentationContent(site: DocumentationSite) {

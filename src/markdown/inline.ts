@@ -1,4 +1,4 @@
-import type { Schema } from '../core/schema';
+import type { Schema } from '../core/document/schema';
 
 type Inline = string | { text: string; opening?: string; closing?: string };
 

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { createDocumentationAssets } from './assets.ts';
 import { createDocumentationContent } from './content.ts';
-import { renderPage } from './page.ts';
+import { renderPage } from './render/page.ts';
 import { createDocumentationSite } from './routes.ts';
 
 export function createDocumentation(root: string, base: string) {

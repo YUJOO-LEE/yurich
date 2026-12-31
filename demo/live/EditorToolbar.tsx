@@ -1,7 +1,7 @@
 import * as glyph from 'lucide-static';
 import { useCanRedo, useCanUndo, useEditorContext, type EditorInstance } from '../../src';
-import { useToolbarButton } from '../../src/toolbar';
-import type { EditorCopy } from '../i18n/editor';
+import { useToolbarButton } from '../../src/react/toolbar/useToolbarButton';
+import type { EditorCopy } from '../i18n/editor/controls';
 
 export function Icon({ svg }: { svg: string }) {
   return <span className="ui-icon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;

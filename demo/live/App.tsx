@@ -18,7 +18,7 @@ import {
   TextAlign,
   mark,
 } from '../../src';
-import { editorCopy } from '../i18n/editor';
+import { editorCopy } from '../i18n/editor/controls';
 import type { Locale } from '../i18n/locales';
 import { EditorToolbar, HistoryButtons, Icon } from './EditorToolbar';
 import './demo.css';

@@ -1,10 +1,14 @@
+import { dirname } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import type { Plugin } from 'vite';
+import { normalizePath, type Plugin } from 'vite';
+import { entries } from './entries.ts';
 
 const coreBudget = 14_600;
-const optionalExtension = /[/\\]src[/\\](?:toolbar|image|suggestion|task-list|table|code-highlight)(?:\.ts$|[/\\])/;
+const optionalDirectories = Object.values(entries)
+  .filter(file => file !== entries.index && file !== entries.markdown)
+  .map(file => normalizePath(dirname(file)) + '/');
 const highlighter = /[/\\]node_modules[/\\]highlight\.js[/\\]/;
-const markdownModule = /[/\\](?:node_modules[/\\]marked(?:[/\\]|$)|src[/\\]markdown(?:\.ts$|[/\\]))/;
+const markdownModule = /[/\\](?:node_modules[/\\]marked(?:[/\\]|$)|src[/\\]markdown[/\\])/;
 
 export const bundleBudget = (): Plugin => ({
   name: 'yurich:bundle-budget',
@@ -28,7 +32,7 @@ export const bundleBudget = (): Plugin => ({
 
       const markdown = chunk.moduleIds.find(id => markdownModule.test(id));
       if (markdown) this.error(`${entry} includes ${markdown}. Keep Markdown in yurich/markdown.`);
-      if (chunk.moduleIds.some(id => optionalExtension.test(id) || highlighter.test(id))) {
+      if (chunk.moduleIds.some(id => highlighter.test(id) || optionalDirectories.some(dir => id.startsWith(dir)))) {
         this.error(`Keep optional extensions out of ${entry}.`);
       }
 

@@ -47,15 +47,15 @@ export function createExampleModules(root: string): Plugin {
 
       const component = /export function (\w+)/.exec(source)?.[1];
       if (!component) throw new Error('Missing preview component: ' + example);
-      let previewSource = source.replaceAll(/from (['"])yurich\1/g, "from '/examples/editor.ts'");
+      let previewSource = source.replaceAll(/from (['"])yurich\1/g, "from '/examples/preview/editor.ts'");
       if (example === 'ime') {
-        previewSource = "import { ExampleHTML } from '/examples/ExamplePreview.tsx';\n" + previewSource.replace(
+        previewSource = "import { ExampleHTML } from '/examples/preview/ExamplePreview.tsx';\n" + previewSource.replace(
           /<pre aria-label="([^"]+)">(.*?)<\/pre>/s,
           '<ExampleHTML label="$1">$2</ExampleHTML>',
         );
       }
       if (example === 'persistence') {
-        previewSource = "import { ExampleReadout } from '/examples/ExamplePreview.tsx';\n" + previewSource.replace(
+        previewSource = "import { ExampleReadout } from '/examples/preview/ExamplePreview.tsx';\n" + previewSource.replace(
           /<SavedHTML\b[^>]+\/>/,
           output => '<ExampleReadout>' + output + '</ExampleReadout>',
         );

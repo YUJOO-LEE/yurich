@@ -791,10 +791,24 @@ The first test run needs the browsers: `pnpm exec playwright install`.
 
 The package build limits each core entry (ESM and CommonJS) to 14,600 bytes gzip, including any reachable chunks. It also checks that optional extensions, the Markdown parser and the syntax highlighter stay outside the core bundle.
 
+### Finding the implementation
+
+| To change | Start in |
+| --- | --- |
+| Editor lifecycle and commands | [`src/core/editor.ts`](src/core/editor.ts) and [`src/core/commands.ts`](src/core/commands.ts) |
+| Typing, paste, selection, or formatting | [`src/core/input/`](src/core/input/), [`dom/`](src/core/dom/), and [`formatting/`](src/core/formatting/) |
+| Document structure and conversion | [`src/core/document/`](src/core/document/), [`html/`](src/core/html/), and [`src/markdown/`](src/markdown/) |
+| Built-in formatting or an optional extension | [`src/extensions/built-in/`](src/extensions/built-in/) or the feature folder under [`src/extensions/`](src/extensions/) |
+| React components, hooks, or toolbar buttons | [`src/react/`](src/react/), [`hooks/`](src/react/hooks/), and [`toolbar/`](src/react/toolbar/) |
+
+Tests follow the same feature groups. For example, run `pnpm test tests/extensions/table` when editing `src/extensions/table/`. [`scripts/entries.ts`](scripts/entries.ts) maps the published entry points to their source files.
+
+### Documentation site
+
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/examples/feature-guides.ts`.
 
-The site renderer lives in `demo/documentation/` and reads HTML fragments from `demo/templates/`. Browser navigation and copy controls live in `demo/client/`. Edit the landing editor in `demo/live/`, runnable examples in `demo/examples/`, and translations for controls in `demo/i18n/`.
+The site renderer in `demo/documentation/render/` reads HTML fragments from `demo/templates/`. Browser navigation and copy controls live in `demo/client/`. Edit the landing editor in `demo/live/`, example code in `demo/examples/`, and the live preview in `demo/examples/preview/`. Translations for editor controls live in `demo/i18n/editor/` and site labels in `demo/i18n/site/`.
 
 The docs build emits `sitemap.xml`, localized `llms.txt` indexes, and Markdown versions of every document. These files use the package homepage for canonical URLs and the package manifest for the documented version.
 

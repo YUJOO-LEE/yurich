@@ -1,8 +1,8 @@
-import { editorCopy } from '../i18n/editor.ts';
-import { exampleCopy } from '../i18n/examples.ts';
+import { editorCopy } from '../i18n/editor/controls.ts';
+import { exampleCopy } from '../i18n/editor/samples.ts';
 import type { Locale } from '../i18n/locales';
-import { measureCharacters } from '../../src/core/count.ts';
-import { articleLabels, articleSamples, draftLabels } from '../i18n/form-labels.ts';
+import { measureCharacters } from '../../src/core/document/count.ts';
+import { articleLabels, articleSamples, draftLabels } from '../i18n/editor/form-labels.ts';
 
 function exampleValues(locale: Locale) {
   const copy = { ...editorCopy[locale], ...exampleCopy[locale] };

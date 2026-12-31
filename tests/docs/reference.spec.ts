@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { localeIds } from '../../demo/i18n/locales';
+import { entries } from '../../scripts/entries';
 import { test } from './fixtures';
 
 test('the sitemap and search metadata use the canonical guide URLs', async ({ docsUrl, page, request }) => {
@@ -164,11 +165,12 @@ test('the API reference links to separate topics and publishes each topic in eve
 test('public exports and editor members appear in every localized API reference', async ({ docsUrl, request }) => {
   const { default: ts } = await import('typescript');
   const manifest = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
-  const entries = Object.keys(manifest.exports).map(key => 'src/' + (key === '.' ? 'index' : key.slice(2)) + '.ts');
-  const program = ts.createProgram(entries, { jsx: ts.JsxEmit.ReactJSX, types: [], noLib: true });
+  const publicEntries = Object.keys(manifest.exports).map(key => key === '.' ? 'index' : key.slice(2));
+  expect(Object.keys(entries).sort()).toEqual(publicEntries.sort());
+  const program = ts.createProgram(Object.values(entries), { jsx: ts.JsxEmit.ReactJSX, types: [], noLib: true });
   const checker = program.getTypeChecker();
   const names = new Set<string>();
-  for (const entry of entries) {
+  for (const entry of Object.values(entries)) {
     const file = program.getSourceFile(entry)!;
     for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(file)!)) {
       names.add(symbol.name);

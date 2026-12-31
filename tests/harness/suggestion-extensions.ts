@@ -1,4 +1,4 @@
-import { Mention, SlashCommands, Suggestion } from '../../src/suggestion';
+import { Mention, SlashCommands, Suggestion } from '../../src/extensions/suggestion';
 
 declare global {
   interface Window {

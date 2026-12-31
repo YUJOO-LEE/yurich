@@ -1,9 +1,9 @@
-import { featureDescriptions } from '../i18n/feature-catalog.ts';
+import { featureDescriptions } from '../i18n/site/feature-catalog.ts';
 import { guideIds } from '../examples/feature-guides.ts';
 import { localeIds, locales, type Locale } from '../i18n/locales.ts';
-import { searchTitles } from '../i18n/search-titles.ts';
+import { searchTitles } from '../i18n/site/search-titles.ts';
 import type { DocumentationContent } from './content.ts';
-import { escapeHtml, interpolate } from './markup.ts';
+import { escapeHtml, interpolate } from './render/markup.ts';
 import { apiTopicIds, extensionGuideIds, sectionIds, sections, topicLocation, type DocumentationSite, type Page } from './routes.ts';
 
 export function createDocumentationAssets(site: DocumentationSite, content: DocumentationContent) {

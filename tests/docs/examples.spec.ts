@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { pasteInto } from '../helpers';
+import { pasteInto } from '../harness/helpers';
 import { contrastRatio, expectPressedToolbarContrast } from './contrast';
 import { test } from './fixtures';
 
