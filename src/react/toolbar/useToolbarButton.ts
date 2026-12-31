@@ -79,9 +79,13 @@ export function useToolbarButton<E extends EditorInstance>(editor: E, ...binding
     onFocus(event: FocusEvent<HTMLButtonElement>) {
       const toolbar = toolbars.get(editor);
       if (!toolbar) return;
-      toolbar.inEditor = false;
+      // Focus can move to a button before the browser dispatches selectionchange.
+      const selection = event.relatedTarget === editor.el ? editor.getSelection() : null;
+      if (selection) toolbar.selection = selection;
+      toolbar.inEditor = !!selection;
       toolbar.focused = event.currentTarget;
       toolbar.listeners.forEach(notify => notify());
+      toolbar.inEditor = false;
     },
     onBlur() {
       const toolbar = toolbars.get(editor);

@@ -89,6 +89,27 @@ test('a custom toolbar action uses the restored link when activated by keyboard'
   await expect(editor.locator('a')).toHaveCount(0);
 });
 
+test('moving to the toolbar before selectionchange keeps the latest link', async ({ docsUrl, page }) => {
+  await page.goto(docsUrl + 'ko/');
+  const demo = page.locator('#live-demo');
+  const link = demo.getByRole('button', { name: '링크', exact: true });
+  const editor = demo.getByRole('textbox');
+  await editor.locator('h2').click();
+  await expect(demo.getByRole('button', { name: '제목 2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await link.evaluate(button => {
+    const anchor = document.querySelector('#live-demo [contenteditable] a')!;
+    const selection = getSelection()!;
+    selection.collapse(anchor.firstChild, 1);
+    button.focus();
+    selection.removeAllRanges();
+    document.dispatchEvent(new Event('selectionchange'));
+  });
+  await expect(link).toHaveAttribute('aria-pressed', 'true');
+  await link.press('Enter');
+  await expect(editor).toBeFocused();
+  await expect(editor.locator('a')).toHaveCount(0);
+});
+
 test('work title requires selected text and can be removed at a caret', async ({ docsUrl, page }) => {
   await page.goto(docsUrl + 'ko/extensions/extension-object/');
   const button = page.getByRole('button', { name: '작품명', exact: true });
