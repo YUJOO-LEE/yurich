@@ -58,7 +58,7 @@ Lihat [Menyimpan dan memulihkan HTML](/yurich/#save-and-restore-html) untuk cont
 
 ## Integrasi React {#react-integration}
 
-[State reaktif di React](/yurich/features/react-state/)
+[State reaktif di React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Buat editor dengan `useEditor`, teruskan ke `EditorProvider`, lalu pasang area penyuntingan melalui `EditorContent`.
 - Di dalam provider, ambil editor dengan `useEditorContext` dan sinkronkan status tombol dengan `useIsActive`. `useEditorState` dapat memantau nilai turunan dari editor.

@@ -97,4 +97,4 @@ Membaca gaya inline blok pertama yang dipilih, atau `null` jika tidak ada.
 
 [Hubungkan status React](/yurich/features/react-state/)
 
-[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)
+[useToolbarButton](/yurich/api/use-editor/#use-toolbar-button) · [useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

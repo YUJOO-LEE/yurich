@@ -1,6 +1,6 @@
 # 加粗 {#bold}
 
-启用 `Bold`，将按钮连接到 `toggleBold`，并用 `useIsActive` 读取状态。
+将 `Bold` 加入 `extensions`，用 `useToolbarButton(editor, 'toggleBold')` 连接按钮。钩子会保留选区并更新按钮的按下状态。
 
 1. 选中 “Yurich” 并点击 **{{copy:bold}}**。输出为 `<strong>Yurich</strong>`。
 2. 再次点击可取消。
@@ -13,7 +13,7 @@
 
 # 斜体 {#italic}
 
-启用 `Italic` 并调用 `toggleItalic`。用 `onMouseDown` 保留选区。
+启用 `Italic`，用 `useToolbarButton(editor, 'toggleItalic')` 连接按钮。
 
 1. 选中 “Yurich” 并点击 **{{copy:italic}}**。输出为 `<em>Yurich</em>`。
 2. 再次点击同一按钮即可取消格式。
@@ -166,14 +166,15 @@
 
 # 语法高亮 {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+要启用语法高亮，只需注册 `CodeHighlight`。它也包含[代码块](/yurich/features/code-block/)功能。
 
-1. 观察 `const` 和水果名称的颜色差异。
-2. 将光标放进代码，点击 **TypeScript**，在 `fruit` 后输入 `: string`。
-3. 点击**{{copy:codeBlock}}**，代码变回普通段落，高亮消失。
+1. 点击 **TypeScript**，普通段落就会变成 TypeScript 代码块。
+2. 编辑器中的 `const`、`string` 和 `"{{copy:apple}}"` 会以不同的颜色显示。
+3. 点击 **{{copy:codeBlock}}**，原文会恢复为普通段落。
 
 | 操作 | 结果 |
 | --- | --- |
+| 设置语言 | `setCodeLanguage` 会将选中的段落变成代码块并设置语言，文本内容保持不变。 |
 | 语言 | 默认按 JavaScript 着色，未知语言不着色。 |
 | HTML | 高亮只显示在编辑器中。保存的 HTML 保留语言，不含着色标签。 |
 | CSS | 不支持 CSS Custom Highlight 的浏览器仍可编辑代码，但不显示颜色。 |
@@ -200,7 +201,7 @@
 
 | 场景 | 行为 |
 | --- | --- |
-| 语法高亮 | 语法高亮可由应用提供。 |
+| 语法高亮 | 要为代码着色并保存语言，只需注册 [`CodeHighlight`](/yurich/features/code-highlight/)。 |
 | 纯文本 | 在块中粘贴纯文本会保留换行。 |
 
 # 文本对齐 {#text-align}

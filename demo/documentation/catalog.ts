@@ -3,9 +3,9 @@ import {
   ListOrdered, Quote, SquareCode, Strikethrough, Underline, Workflow,
 } from 'lucide-static';
 import type { Token } from 'marked';
-import { featureDescriptions, featureGroups } from '../feature-catalog.ts';
-import type { FeatureGuide } from '../feature-guides.ts';
-import type { Locale } from '../locales.ts';
+import { featureDescriptions } from '../i18n/feature-catalog.ts';
+import type { FeatureGuide } from '../examples/feature-guides.ts';
+import type { Locale } from '../i18n/locales.ts';
 import type { DocumentationContent } from './content.ts';
 import { escapeHtml, icon, plainText, renderMarkdown, type subheadings } from './markup.ts';
 import { apiTopicIds, extensionGuideIds, topicLocation } from './routes.ts';
@@ -36,6 +36,15 @@ function renderCatalogList(entries: CatalogEntry[], className = '') {
 export function renderDirectory(entries: (Omit<CatalogEntry, 'summary'> & { intro: string })[], className: string) {
   return renderCatalogList(entries.map(entry => ({ ...entry, summary: plainText(entry.intro) })), className);
 }
+
+const featureGroups = {
+  'inline-formatting': ['bold', 'italic', 'underline', 'strikethrough', 'code', 'link', 'image'],
+  'blocks-and-lists': ['heading', 'ordered-list', 'unordered-list', 'task-list', 'table', 'blockquote', 'code-block', 'code-highlight'],
+  'text-alignment': ['text-align'],
+  'editing-and-history': ['history', 'clipboard', 'ime', 'suggestion'],
+  'html-and-json': ['html-and-json'],
+  'react-integration': ['react-state'],
+} satisfies Record<string, FeatureGuide[]>;
 
 export function readCatalog(
   content: DocumentationContent,

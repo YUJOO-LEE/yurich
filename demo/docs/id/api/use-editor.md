@@ -1,6 +1,6 @@
 # Hook React {#use-editor}
 
-Impor hook dari `yurich` dan panggil pada tingkat teratas komponen React.
+Panggil hook di tingkat teratas komponen React. Impor `useToolbarButton` dari `yurich/toolbar` dan hook lainnya dari `yurich`.
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@ Merender ulang saat nilai pilihan berubah. Objek baru pada setiap panggilan meny
 Memantau status perintah atau format untuk tombol bilah alat.
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+Terapkan properti yang dikembalikan ke `<button>`. Hook mengatur `type="button"` dan menonaktifkan tombol jika editor hanya bisa dibaca atau tidak terpasang. Hook mempertahankan pilihan dan memfokuskan editor sebelum menjalankan perintah.
+
+Nama perintah juga mengatur `aria-pressed`. Untuk tindakan sekali jalan, berikan fungsi yang menerima editor yang sudah mendapat fokus. Untuk mengatur fokus sendiri, panggil `editor.execute()` di penangan peristiwa Anda.
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

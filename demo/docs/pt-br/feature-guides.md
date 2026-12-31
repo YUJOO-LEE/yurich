@@ -1,6 +1,6 @@
 # Negrito {#bold}
 
-Adicione `Bold` a `extensions` e ligue o botão a `toggleBold`.
+Adicione `Bold` a `extensions` e conecte o botão com `useToolbarButton(editor, 'toggleBold')`. O hook mantém a seleção e atualiza o estado do botão.
 
 1. Selecione “Yurich” e clique em **{{copy:bold}}**. O resultado inclui `<strong>Yurich</strong>`.
 2. Clique novamente para remover.
@@ -13,7 +13,7 @@ Adicione `Bold` a `extensions` e ligue o botão a `toggleBold`.
 
 # Itálico {#italic}
 
-Ative `Italic` e ligue `toggleItalic` ao botão. Preserve a seleção com `onMouseDown`.
+Ative `Italic` e conecte o botão com `useToolbarButton(editor, 'toggleItalic')`.
 
 1. Selecione “Yurich” e clique em **{{copy:italic}}** para obter `<em>Yurich</em>`.
 2. Clique no mesmo botão novamente para remover a formatação.
@@ -166,14 +166,15 @@ Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 
 # Realce de sintaxe {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+Para realçar a sintaxe, registre apenas `CodeHighlight`. A extensão também inclui [blocos de código](/yurich/features/code-block/).
 
-1. Compare as cores de `const` e do nome da fruta.
-2. Clique no código, escolha **TypeScript** e adicione `: string` após `fruit`.
-3. Clique em **{{copy:codeBlock}}**. O código volta a ser um parágrafo e o realce desaparece.
+1. Clique em **TypeScript**. O parágrafo se transforma em um bloco de código TypeScript.
+2. No editor, `const`, `string` e `"{{copy:apple}}"` aparecem em cores diferentes.
+3. Clique em **{{copy:codeBlock}}**. O mesmo texto volta a ser um parágrafo comum.
 
 | Ação | Resultado |
 | --- | --- |
+| Escolha da linguagem | `setCodeLanguage` transforma os parágrafos selecionados em blocos de código e define a linguagem sem alterar o texto. |
 | Linguagem | A linguagem padrão é JavaScript. Linguagens desconhecidas aparecem sem realce. |
 | HTML | As cores aparecem só no editor. O HTML salvo mantém a linguagem sem tags de cor. |
 | CSS | Sem suporte a CSS Custom Highlight, o código continua editável sem cores. |
@@ -200,7 +201,7 @@ Ative `CodeBlock` e execute `toggleCodeBlock` para criar um `<pre>`.
 
 | Situação | Comportamento |
 | --- | --- |
-| Realce | Adicione realce de sintaxe na aplicação. |
+| Realce | Para colorir o código e salvar a linguagem, registre apenas [`CodeHighlight`](/yurich/features/code-highlight/). |
 | Texto simples | Colar texto simples mantém quebras de linha no bloco. |
 
 # Alinhamento de texto {#text-align}

@@ -27,51 +27,28 @@ npm install yurich
 
 ## Quick Start
 
-```tsx
-import {
-  useEditor,
-  EditorProvider,
-  EditorContent,
-  Bold,
-  Italic,
-  Underline,
-  useEditorContext,
-  useIsActive,
-} from 'yurich';
+With Yurich 0.7+, use the optional `yurich/toolbar` hook to wire up your own buttons.
 
-function ToolbarButton({ command, label, children }: {
-  command: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  const editor = useEditorContext();
-  const active = useIsActive(editor, command);
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={label}
-      onMouseDown={e => e.preventDefault()}
-      onClick={() => editor.execute(command)}
-    >
-      {children}
-    </button>
-  );
-}
+```tsx
+import { Bold, EditorContent, EditorProvider, Italic, Underline, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 function MyEditor() {
   const editor = useEditor({
     extensions: [Bold, Italic, Underline],
     initialValue: '<p>Hello World!</p>',
-    onChange: (html) => console.log(html),
+    onChange: html => console.log(html),
   });
+  const bold = useToolbarButton(editor, 'toggleBold');
+  const italic = useToolbarButton(editor, 'toggleItalic');
+  const underline = useToolbarButton(editor, 'toggleUnderline');
 
   return (
     <EditorProvider editor={editor}>
-      <div role="toolbar" aria-label="Formatting">
-        <ToolbarButton command="toggleBold" label="Bold">B</ToolbarButton>
-        <ToolbarButton command="toggleItalic" label="Italic">I</ToolbarButton>
-        <ToolbarButton command="toggleUnderline" label="Underline">U</ToolbarButton>
+      <div role="group" aria-label="Formatting">
+        <button {...bold}>Bold</button>
+        <button {...italic}>Italic</button>
+        <button {...underline}>Underline</button>
       </div>
       <EditorContent className="my-editor" ariaLabel="Rich text editor" />
     </EditorProvider>
@@ -79,7 +56,7 @@ function MyEditor() {
 }
 ```
 
-`onMouseDown={e => e.preventDefault()}` keeps the selection in the editor when a toolbar button is clicked.
+Click **Bold** first and type, or select text before clicking to format just the selection. [Customize toolbar behavior](#toolbar-buttons).
 
 ## Extensions
 
@@ -284,25 +261,23 @@ Register `Image` from `yurich/image` to insert a picture at the caret. Serve a l
 
 ```tsx
 import { EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 import { Image } from 'yurich/image';
 
 export function LogoEditor() {
   const editor = useEditor({ extensions: [Image], initialValue: '<p>AB</p>' });
 
-  function insertLogo() {
-    editor.focus();
+  const insertLogo = useToolbarButton(editor, () => {
     editor.execute('insertImage', {
       src: new URL('/logo.png', location.origin).href,
       alt: 'Company logo',
       width: 32,
     });
-  }
+  });
 
   return (
     <EditorProvider editor={editor}>
-      <button type="button" onMouseDown={e => e.preventDefault()} onClick={insertLogo}>
-        Insert logo
-      </button>
+      <button {...insertLogo}>Insert logo</button>
       <EditorContent ariaLabel="Article body" />
     </EditorProvider>
   );
@@ -494,6 +469,26 @@ editor.setHTML(post.html, { history: false }); // clears the undo history: loadi
 
 The HTML goes through the sanitizer and the document rules, and `onChange` is called. Before `EditorContent` first mounts, `setHTML` sets the initial content.
 
+### Toolbar buttons
+
+`useToolbarButton(editor, command, value?)` from `yurich/toolbar` returns native button props. It sets `type="button"`, keeps the selection on mouse down, and focuses the editor before executing the command. It disables the button while the editor is read-only or unmounted.
+
+- Pass a format command such as `'setHeading', 2` to subscribe to its `aria-pressed` state.
+- Pass a callback for a one-time action. The callback receives the focused editor. The hook leaves `aria-pressed` to you.
+- To keep focus elsewhere, use your own handlers and `editor.execute()` directly. For a dialog, [save and restore the selection](#editing-a-selection).
+
+```tsx
+const heading = useToolbarButton(editor, 'setHeading', 2);
+const clear = useToolbarButton(editor, e => e.execute('clearFormatting'));
+
+return (
+  <>
+    <button {...heading}>Heading 2</button>
+    <button {...clear}>Clear formatting</button>
+  </>
+);
+```
+
 ### `useIsActive`, `useCanUndo`, `useCanRedo`
 
 Each hook subscribes the component to one value and re-renders it only when that value changes. Moving the caret re-renders the buttons whose state flipped and nothing else.
@@ -509,7 +504,7 @@ const canRedo = useCanRedo(editor);
 
 ### `useEditorState(editor, selector)`
 
-The hook the three above are built on, for state they do not cover.
+Use a selector to subscribe to other editor state.
 
 ```tsx
 const isEmpty = useEditorState(editor, e => e.isEmpty());
@@ -765,7 +760,9 @@ The first test run needs the browsers: `pnpm exec playwright install`.
 The package build limits each core entry (ESM and CommonJS) to 14,500 bytes gzip, including any reachable chunks. It also checks that optional extensions, the Markdown parser and the syntax highlighter stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
-The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/feature-guides.ts`.
+The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/examples/feature-guides.ts`.
+
+The site renderer lives in `demo/documentation/` and reads HTML fragments from `demo/templates/`. Browser navigation and copy controls live in `demo/client/`. Edit the landing editor in `demo/live/`, runnable examples in `demo/examples/`, and translations for controls in `demo/i18n/`.
 
 The docs build emits `sitemap.xml`, localized `llms.txt` indexes, and Markdown versions of every document. These files use the package homepage for canonical URLs and the package manifest for the documented version.
 

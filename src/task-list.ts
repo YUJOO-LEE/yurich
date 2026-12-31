@@ -43,44 +43,6 @@ function render(item: Element) {
   if (input.checked !== checked) input.checked = checked;
 }
 
-const listItem: BlockSpec = {
-  tag: 'li', type: 'listItem', normalize: render,
-  taskInput(editor, node, end) {
-    const parent = node.parentElement;
-    if (!parent || node.previousSibling || parent.hasAttribute('data-checked')) return;
-    if (parent.localName !== 'li' && (parent.localName !== 'p' || parent.parentNode !== editor.el)) return;
-    const prefix = node.data.slice(0, end - 1);
-    if (!/^\[[ \u00a0xX]?\]$/.test(prefix)) return;
-    editor.change(() => {
-      editor.toggleList('task');
-      const item = node.parentElement!;
-      item.dataset.checked = String(/x/i.test(prefix));
-      node.deleteData(0, end);
-      if (!node.length && !node.nextSibling) node.after(document.createElement('br'));
-      render(item);
-      getSelection()?.collapse(item, 1);
-    });
-  },
-  read(source, target, _, editing = false) {
-    const value = source.getAttribute('data-checked');
-    const first = source.firstElementChild;
-    const input = value === null ? checkbox(first instanceof HTMLParagraphElement ? first : source) : null;
-    if (value !== 'true' && value !== 'false' && !input) return;
-    const checked = value === 'true' || !!input?.checked;
-    if (target instanceof HTMLElement) {
-      // WebKit adds a clipboard-only break before the first non-editable checkbox.
-      if (first?.matches('br.Apple-interchange-newline') && first.nextElementSibling instanceof HTMLInputElement) {
-        target.firstElementChild?.remove();
-      }
-      target.setAttribute('data-checked', String(checked));
-      addCheckbox(target, checked, editing);
-    } else {
-      target.type = 'taskItem';
-      target.attrs = { ...target.attrs, checked };
-    }
-  },
-};
-
 function checkboxItem(target: EventTarget | null) {
   return target instanceof HTMLInputElement && target.parentElement?.matches(selector) ? target.parentElement : null;
 }
@@ -141,6 +103,44 @@ function splitTask(item: HTMLElement, range: Range, selection: Selection) {
   }
 }
 
+const listItem: BlockSpec = {
+  tag: 'li', type: 'listItem', normalize: render,
+  taskInput(editor, node, end) {
+    const parent = node.parentElement;
+    if (!parent || node.previousSibling || parent.hasAttribute('data-checked')) return;
+    if (parent.localName !== 'li' && (parent.localName !== 'p' || parent.parentNode !== editor.el)) return;
+    const prefix = node.data.slice(0, end - 1);
+    if (!/^\[[ \u00a0xX]?\]$/.test(prefix)) return;
+    editor.change(() => {
+      editor.toggleList('task');
+      const item = node.parentElement!;
+      item.dataset.checked = String(/x/i.test(prefix));
+      node.deleteData(0, end);
+      if (!node.length && !node.nextSibling) node.after(document.createElement('br'));
+      render(item);
+      getSelection()?.collapse(item, 1);
+    });
+  },
+  read(source, target, _, editing = false) {
+    const value = source.getAttribute('data-checked');
+    const first = source.firstElementChild;
+    const input = value === null ? checkbox(first instanceof HTMLParagraphElement ? first : source) : null;
+    if (value !== 'true' && value !== 'false' && !input) return;
+    const checked = value === 'true' || !!input?.checked;
+    if (target instanceof HTMLElement) {
+      // WebKit adds a clipboard-only break before the first non-editable checkbox.
+      if (first?.matches('br.Apple-interchange-newline') && first.nextElementSibling instanceof HTMLInputElement) {
+        target.firstElementChild?.remove();
+      }
+      target.setAttribute('data-checked', String(checked));
+      addCheckbox(target, checked, editing);
+    } else {
+      target.type = 'taskItem';
+      target.attrs = { ...target.attrs, checked };
+    }
+  },
+};
+
 const mounted = new WeakSet<HTMLElement>();
 
 export const TaskList: Extension = {
@@ -164,9 +164,15 @@ export const TaskList: Extension = {
     const canEdit = () => enabled() && editor.isEditable && !typing.composing;
 
     root.addEventListener('focusin', event => {
+      const selection = getSelection();
+      // Firefox can place the initial caret outside the list, before its non-editable checkbox.
+      if (event.target === root && selection?.anchorNode === root && !selection.anchorOffset && selection.isCollapsed) {
+        const item = root.firstElementChild?.firstElementChild;
+        if (item && checkbox(item) && canEdit()) selection.collapse(item, 1);
+        return;
+      }
       // A lingering text selection would return focus to the editor during normalization.
       if (!checkboxItem(event.target)) return;
-      const selection = getSelection();
       if (selection && root.contains(selection.anchorNode)) selection.removeAllRanges();
       notify();
     });

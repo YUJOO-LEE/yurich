@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { createDocumentation } from './demo/documentation.ts';
-import { createExampleModules } from './demo/example-modules.ts';
+import { createDocumentation } from './demo/documentation/plugin.ts';
+import { createExampleModules } from './demo/examples/plugin.ts';
 
 const root = fileURLToPath(new URL('./demo/', import.meta.url));
 const base = '/yurich/';
@@ -17,6 +17,7 @@ export default defineConfig({
   plugins: [react(), createExampleModules(root), plugin],
   resolve: {
     alias: {
+      'yurich/toolbar': fileURLToPath(new URL('./src/toolbar.ts', import.meta.url)),
       'yurich/task-list': fileURLToPath(new URL('./src/task-list.ts', import.meta.url)),
       'yurich/table': fileURLToPath(new URL('./src/table.ts', import.meta.url)),
       'yurich/code-highlight': fileURLToPath(new URL('./src/code-highlight.ts', import.meta.url)),

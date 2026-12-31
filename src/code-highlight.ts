@@ -31,22 +31,6 @@ const aliases = new Map([['js', 'javascript'], ['ts', 'typescript'], ['py', 'pyt
 const languageId = (name: string) => aliases.get(name) ?? name;
 const defaultLanguage = 'javascript';
 
-function classLanguage(element: Element) {
-  return languageName(/(?:^|\s)language-([^\s]+)/i.exec(element.className)?.[1]);
-}
-
-const pre: BlockSpec = {
-  tag: 'pre', type: 'codeBlock',
-  read(source, target) {
-    const code = source.firstElementChild;
-    const language = languageName(source.getAttribute('data-language')) ??
-      (code?.localName === 'code' ? classLanguage(code) : undefined) ?? classLanguage(source);
-    if (!language) return;
-    if (target instanceof HTMLElement) target.dataset.language = language;
-    else target.attrs = { ...target.attrs, language };
-  },
-};
-
 // Convert highlighted tokens to offsets without putting generated markup into the editor.
 function tokens(value: string, language: string, visit: (start: number, end: number, color: Color) => void) {
   const html = engine.highlight(value, { language, ignoreIllegals: true }).value;
@@ -173,6 +157,22 @@ function highlight(root: HTMLElement, typing: { composing?: boolean }) {
     },
   };
 }
+
+function classLanguage(element: Element) {
+  return languageName(/(?:^|\s)language-([^\s]+)/i.exec(element.className)?.[1]);
+}
+
+const pre: BlockSpec = {
+  tag: 'pre', type: 'codeBlock',
+  read(source, target) {
+    const code = source.firstElementChild;
+    const language = languageName(source.getAttribute('data-language')) ??
+      (code?.localName === 'code' ? classLanguage(code) : undefined) ?? classLanguage(source);
+    if (!language) return;
+    if (target instanceof HTMLElement) target.dataset.language = language;
+    else target.attrs = { ...target.attrs, language };
+  },
+};
 
 const mounted = new WeakSet<HTMLElement>();
 

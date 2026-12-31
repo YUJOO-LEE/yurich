@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { localeIds, locales } from '../locales.ts';
+import { localeIds, locales } from '../i18n/locales.ts';
 import { escapeHtml } from './markup.ts';
 import type { DocumentationSite, Page } from './routes.ts';
 

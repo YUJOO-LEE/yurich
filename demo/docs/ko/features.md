@@ -58,7 +58,7 @@
 
 ## React 연동 {#react-integration}
 
-[React 상태 구독](/yurich/features/react-state/)
+[React 상태 구독](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor`로 인스턴스를 만들고 `EditorProvider`에 전달한 뒤 `EditorContent`로 편집 영역을 표시합니다.
 - Provider 내부의 컨트롤은 `useEditorContext`로 인스턴스를 읽습니다. `useIsActive`로 버튼이 눌린 상태를, `useEditorState`로 에디터에서 계산한 값을 구독합니다.

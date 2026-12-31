@@ -7,11 +7,18 @@ import { measureCharacters } from './count';
 import { formatTypedText } from './marks';
 import { lookup } from './commands';
 import { applyInputRule } from './input-rules';
-import { parseKeyEvent } from './keymap';
 import { canonicalSpec, type Schema } from './schema';
 import { getRange } from './selection';
 import type { EditorInstance, EditorOptions } from './types';
 import type { TypingMarks } from './typing-marks';
+
+const parseKeyEvent = (e: KeyboardEvent, isMac: boolean): string => {
+  let shortcut = (isMac ? e.metaKey : e.ctrlKey) ? 'Mod+' : '';
+  if (e.shiftKey) shortcut += 'Shift+';
+  if (e.altKey) shortcut += 'Alt+';
+  if (/^(Control|Shift|Alt|Meta)$/.test(e.key)) return shortcut.slice(0, -1);
+  return shortcut + (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+};
 
 export const bindEditorEvents = (
   root: HTMLElement,

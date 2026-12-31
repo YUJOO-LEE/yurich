@@ -58,7 +58,7 @@ Consultez [Enregistrer et restaurer le HTML](/yurich/#save-and-restore-html) pou
 
 ## Intégration avec React {#react-integration}
 
-[État réactif dans React](/yurich/features/react-state/)
+[État réactif dans React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Créez l’éditeur avec `useEditor`, transmettez-le à `EditorProvider` et montez la zone d’édition avec `EditorContent`.
 - Dans le provider, accédez à l’éditeur avec `useEditorContext` et synchronisez l’état des boutons avec `useIsActive`. `useEditorState` permet de suivre une valeur dérivée de l’état de l’éditeur.

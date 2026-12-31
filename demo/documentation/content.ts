@@ -1,25 +1,12 @@
-import { articleLabels, articleSamples, draftLabels } from '../form-labels.ts';
-import { localizeExample } from '../example-copy.ts';
-import { exampleLabels, readExamples } from '../examples.ts';
-import { featureDescriptions } from '../feature-catalog.ts';
-import { featureGuides, type FeatureGuide } from '../feature-guides.ts';
-import { locales, type Locale } from '../locales.ts';
-import { searchTitles } from '../search-titles.ts';
+import { articleLabels, articleSamples, draftLabels } from '../i18n/form-labels.ts';
+import { localizeExample } from '../examples/localize.ts';
+import { readExamples } from '../examples/catalog.ts';
+import { featureDescriptions } from '../i18n/feature-catalog.ts';
+import { featureGuides, type FeatureGuide } from '../examples/feature-guides.ts';
+import { locales, type Locale } from '../i18n/locales.ts';
+import { searchTitles } from '../i18n/search-titles.ts';
 import { heading, interpolate } from './markup.ts';
 import { apiTopicIds, apiTopics, extensionGuideIds, extensionGuides, sections, topicLocation, type ApiTopic, type DocumentationSite, type ExtensionGuide, type Page } from './routes.ts';
-
-const guideHeadings = {
-  en: ['Add it to your editor', 'Try it', 'Behavior to account for'],
-  ko: ['에디터에 추가하기', '직접 확인하기', '동작 알아두기'],
-  hi: ['एडिटर में जोड़ें', 'आज़माएँ', 'ध्यान देने योग्य व्यवहार'],
-  'zh-cn': ['添加到编辑器', '试一试', '行为说明'],
-  'pt-br': ['Adicione ao seu editor', 'Experimente', 'Como o recurso se comporta'],
-  ja: ['エディターに追加する', '試してみる', '動作の補足'],
-  id: ['Tambahkan ke editor', 'Coba sendiri', 'Perilaku yang perlu diperhatikan'],
-  de: ['Zum Editor hinzufügen', 'Ausprobieren', 'Hinweise zum Verhalten'],
-  ru: ['Добавьте в редактор', 'Попробуйте', 'Особенности поведения'],
-  fr: ['Ajoutez la fonctionnalité à l’éditeur', 'Essayez', 'Comportement à connaître'],
-} satisfies Record<Locale, [string, string, string]>;
 
 export function createDocumentationContent(site: DocumentationSite) {
   const { read, base, localePath, publicUrl } = site;
@@ -68,7 +55,7 @@ export function createDocumentationContent(site: DocumentationSite) {
     if (guide) {
       const copy = (guideCopy ?? readGuideCopy(locale)).get(guide);
       if (!copy) throw new Error('Missing guide ' + locale + '/' + guide);
-      const [setup, tryIt, behavior] = guideHeadings[locale];
+      const { setup, tryIt, behavior } = locales[locale];
       const fence = '\x60'.repeat(3);
       const root = publicUrl(localePath(locale, ''));
       const links = ['[' + locales[locale].features + '](' + root + 'features/)'];
@@ -95,8 +82,8 @@ export function createDocumentationContent(site: DocumentationSite) {
         articleExampleUrl: site.sourceUrl + '/tree/master/examples/article-form',
         articleBold: articleLabels[locale].bold,
         articleSubmit: articleLabels[locale].submit,
-        articleSelection: articleSamples[locale][1],
-        articleOutput: exampleLabels[locale][2],
+        articleSelection: articleSamples[locale].selection,
+        articleOutput: locales[locale].output,
         draftSave: draftLabels[locale].save,
         draftRestore: draftLabels[locale].restore,
         draftRemove: draftLabels[locale].remove,

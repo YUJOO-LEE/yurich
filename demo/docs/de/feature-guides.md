@@ -1,6 +1,6 @@
 # Fettdruck {#bold}
 
-Füge `Bold` zu `extensions` hinzu, verbinde die Schaltfläche mit `toggleBold` und lies den Zustand mit `useIsActive`.
+Füge `Bold` zu `extensions` hinzu und verbinde die Schaltfläche mit `useToolbarButton(editor, 'toggleBold')`. Der Hook behält die Auswahl bei und aktualisiert den gedrückten Zustand.
 
 1. Markiere „Yurich“ und klicke auf **{{copy:bold}}**. Das HTML enthält `<strong>Yurich</strong>`.
 2. Ein weiterer Klick entfernt die Formatierung.
@@ -13,7 +13,7 @@ Füge `Bold` zu `extensions` hinzu, verbinde die Schaltfläche mit `toggleBold` 
 
 # Kursivschrift {#italic}
 
-Aktiviere `Italic` und verbinde den Button mit `toggleItalic`. Erhalte die Auswahl über `onMouseDown`.
+Aktiviere `Italic` und verbinde die Schaltfläche mit `useToolbarButton(editor, 'toggleItalic')`.
 
 1. Markiere „Yurich“ und klicke auf **{{copy:italic}}**. Das Ergebnis enthält `<em>Yurich</em>`.
 2. Klicke erneut auf dieselbe Schaltfläche, um die Formatierung zu entfernen.
@@ -166,14 +166,15 @@ Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedLis
 
 # Syntaxhervorhebung {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+Für die Syntaxhervorhebung reicht `CodeHighlight`. Die Erweiterung enthält auch [Codeblöcke](/yurich/features/code-block/).
 
-1. Die Farben von `const` und dem Obstnamen vergleichen.
-2. In den Code klicken, **TypeScript** wählen und nach `fruit` den Text `: string` einfügen.
-3. **{{copy:codeBlock}}** wählen. Der Code wird zum Absatz und die Farben verschwinden.
+1. Klicke auf **TypeScript**. Der Absatz wird zu einem TypeScript-Codeblock.
+2. Im Editor erscheinen `const`, `string` und `"{{copy:apple}}"` in unterschiedlichen Farben.
+3. Klicke auf **{{copy:codeBlock}}**. Derselbe Text erscheint wieder als normaler Absatz.
 
 | Aktion | Ergebnis |
 | --- | --- |
+| Sprachwahl | `setCodeLanguage` macht aus den ausgewählten Absätzen Codeblöcke und legt die Sprache fest. Der Text bleibt unverändert. |
 | Sprache | Ohne Angabe gilt JavaScript. Unbekannte Sprachen bleiben ohne Farben. |
 | HTML | Die Farben erscheinen nur im Editor. Das HTML enthält die Sprache ohne zusätzliche Farbtags. |
 | CSS | Ohne CSS Custom Highlight bleibt der Code ohne Farben bearbeitbar. |
@@ -200,7 +201,7 @@ Aktiviere `CodeBlock` und verwende `toggleCodeBlock` für einen separaten `<pre>
 
 | Situation | Verhalten |
 | --- | --- |
-| Hervorhebung | Syntaxhervorhebung kannst du in der Anwendung ergänzen. |
+| Hervorhebung | Für farbigen Code mit gespeicherter Sprache reicht [`CodeHighlight`](/yurich/features/code-highlight/). |
 | Klartext | Einfügen von Text behält Zeilenumbrüche bei. |
 
 # Textausrichtung {#text-align}

@@ -34,7 +34,7 @@ React 18 以降のアプリで `npm install yurich` を実行します。既に�
 | --- | --- |
 | `<p>こんにちは Yurich</p>` | `<p>こんにちは <strong>Yurich</strong></p>` |
 
-変更と選択範囲は履歴に記録されます。ツールバーは `useIsActive` で選択範囲の太字状態を取得できます。
+変更と選択範囲は履歴に記録されます。ツールバーは `useToolbarButton` で選択範囲の太字状態を取得できます。
 
 ## アプリでの使い方 {#design}
 

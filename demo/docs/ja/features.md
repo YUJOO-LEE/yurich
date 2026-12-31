@@ -58,7 +58,7 @@
 
 ## React との連携 {#react-integration}
 
-[React の状態購読](/yurich/features/react-state/)
+[React の状態購読](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor` のインスタンスを `EditorProvider` に渡し、`EditorContent` で編集領域を表示します。
 - Provider 内のコントロールは `useEditorContext` でインスタンスを取得します。`useIsActive` でボタンの状態を読み、`useEditorState` でエディターから導出した値を購読できます。

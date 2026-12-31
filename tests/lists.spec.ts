@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openHarness, setContent, select, caret, execute, expectHTML } from './helpers';
+import { caret, execute, expectHTML, openHarness, select, setContent, undo } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -53,7 +53,7 @@ test('changing a selected parent and child keeps the child nested for text and i
       return [ordered, unordered, editor.getHTML(), editor.getSelectedText(), editor.isListActive('ul')];
     }, mode);
     expect(result, mode).toEqual([true, false, after, '과일\n사과', true]);
-    await page.evaluate(() => window.harness.editors.a.history.undo());
+    await undo(page);
     await expectHTML(page, before);
   }
 });

@@ -1,11 +1,9 @@
 import { ChevronDown, Code, Play, Save } from 'lucide-static';
-import { localeIds, locales, type Locale } from '../locales.ts';
-import { sidebarLabels } from '../sidebar-labels.ts';
+import { localeIds, locales, type Locale } from '../i18n/locales.ts';
+import { sidebarLabels } from '../i18n/sidebar-labels.ts';
 import { featureIcons, type DocumentationCatalog } from './catalog.ts';
 import { escapeHtml, icon, type subheadings } from './markup.ts';
 import { sectionIds, sections, type DocumentationSite, type Page, type Section } from './routes.ts';
-
-const homeIcons: Record<string, string> = { 'quick-start': Code, 'live-demo': Play, 'save-and-restore-html': Save };
 
 type NavItem = {
   label: string;
@@ -50,6 +48,8 @@ function renderSidebarItem(item: ResolvedNavItem, surface: 'desktop' | 'mobile')
     + content + '</div>';
 }
 
+const homeIcons: Record<string, string> = { 'quick-start': Code, 'live-demo': Play, 'save-and-restore-html': Save };
+
 export function renderDocumentationNavigation(
   site: DocumentationSite,
   page: Page,
@@ -58,7 +58,6 @@ export function renderDocumentationNavigation(
   { groups, extensionLinks, apiLinks }: DocumentationCatalog,
 ) {
   const { locale, pathname } = page;
-  const copy = locales[locale];
   const { localePath, publicUrl } = site;
   const localeRoot = publicUrl(localePath(locale, ''));
   const navLabels = sidebarLabels[locale] ?? {};
@@ -83,7 +82,7 @@ export function renderDocumentationNavigation(
     return {
       ...resolveNavItem({
         href,
-        label: copy[id],
+        label: locales[locale][id],
         glyph: sections[id].icon,
         disclosure: id === 'home' || id === 'overview' ? undefined : id,
         children: navChildren[id],

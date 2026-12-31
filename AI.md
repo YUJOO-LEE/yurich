@@ -4,7 +4,7 @@ Yurich is a headless React 18+ rich text editor built on native `contentEditable
 
 ## Start with the installed version
 
-Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Use `yurich` for core imports. Check the matching declarations in `dist/image.d.ts`, `dist/markdown.d.ts`, `dist/suggestion.d.ts`, `dist/task-list.d.ts`, `dist/table.d.ts` and `dist/code-highlight.d.ts` for optional entry points. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
+Run `npm install yurich` in a React app. In an existing project, check the lockfile and `node_modules/yurich/package.json` for the installed version, then confirm public imports and signatures in `node_modules/yurich/dist/index.d.ts`. Use `yurich` for core imports. Check the matching declarations in `dist/image.d.ts`, `dist/markdown.d.ts`, `dist/suggestion.d.ts`, `dist/task-list.d.ts`, `dist/table.d.ts`, `dist/code-highlight.d.ts`, and `dist/toolbar.d.ts` for optional entry points. In Next.js App Router, put the component that calls `useEditor` in a client module with `'use client'`.
 
 ## Set up the editor
 
@@ -25,7 +25,8 @@ Run `npm install yurich` in a React app. In an existing project, check the lockf
 - Register `Image` alone for local previews from file selection, paste and drop. Call `editor.execute('pickImage')` from a button to choose one or more photos at the original selection. For an existing `File`, `File[]` or `FileList`, call `editor.execute('uploadImage', files)`. Only configure an upload handler when the app needs to send files.
 - Use `Image.configure({ upload })` to upload once per selection, paste, drop or `uploadImage` call. Set `autoUpload: false` to wait until the app calls `Image.uploadPending(editor)`, for example on save or submit. In both modes, send the `File[]` from `upload(files, signal)` in one request and return an array of URLs or `ImageAttributes` in file order, even for one file. Pass the signal to fetch. Validate files on the server.
 - Await `Image.uploadPending(editor)` before saving. Keep the form open if it rejects. Local previews are omitted from HTML, JSON and Markdown. Existing remote images and deleted files are skipped. Removing a remote image does not delete the file from storage.
-- Give formatting buttons `type="button"` inside forms. Preserve the selection on pointer click with `onMouseDown={event => event.preventDefault()}`. Use `useIsActive` to subscribe to formatting state and expose it with `aria-pressed`. At a caret, inline format toggles apply to the text the user types next, including custom formats created with `mark()`.
+- In Yurich 0.7+, import `useToolbarButton` from `yurich/toolbar`. Call `const bold = useToolbarButton(editor, 'toggleBold')` and render `<button {...bold}>Bold</button>`. It supplies the button type, disabled and pressed states, selection handling, focus and command execution. For a one-time action use a callback such as `useToolbarButton(editor, e => e.execute('clearFormatting'))`. For callbacks, supply `aria-pressed` with `useIsActive` if needed. Read `editor.isActive()` inside the callback when the action depends on the restored selection.
+- For custom focus behavior or earlier versions, use your own `type="button"`, `onMouseDown={event => event.preventDefault()}` and `onClick`. Focus the editor when needed before `editor.execute()`. Inline format toggles apply to the next input at a caret.
 
 ## Save and load content
 

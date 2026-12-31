@@ -5,7 +5,6 @@ import {
   EditorContent,
   useEditorContext,
   useEditorState,
-  useIsActive,
   useCanUndo,
   useCanRedo,
   toHTML,
@@ -28,6 +27,7 @@ import { Highlight, Callout, Mention } from './extensions';
 import { inlineSuggestions, suggestions } from './suggestion-extensions';
 import { Menu } from './suggestions';
 import { Image } from '../../src/image';
+import { useToolbarButton } from '../../src/toolbar';
 import { Table } from '../../src/table';
 import { TaskList } from '../../src/task-list';
 import { CodeHighlight } from '../../src/code-highlight';
@@ -82,15 +82,9 @@ const COMMANDS: [string, unknown?][] = [
 
 function CommandButton({ command, value }: { command: string; value?: unknown }) {
   const editor = useEditorContext();
-  const active = useIsActive(editor, command, value);
+  const props = useToolbarButton(editor, command, value);
   return (
-    <button
-      type="button"
-      data-command={value === undefined ? command : `${command}:${value}`}
-      aria-pressed={active}
-      onMouseDown={e => e.preventDefault()}
-      onClick={() => editor.execute(command, value)}
-    >
+    <button {...props} data-command={value === undefined ? command : `${command}:${value}`}>
       {command}
     </button>
   );

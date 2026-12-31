@@ -1,30 +1,30 @@
 import { ArrowRight, Braces, ChevronRight, Code, Keyboard, Package, PanelTop, Play, Puzzle, Workflow } from 'lucide-static';
 import type { Token, Tokens } from 'marked';
-import { landingHighlights } from '../landing-highlights.ts';
-import { locales, type Locale } from '../locales.ts';
+import { landingHighlights } from '../i18n/landing-highlights.ts';
+import { locales, type Locale } from '../i18n/locales.ts';
 import { renderDirectory, renderFeatureDirectory, type DocumentationCatalog } from './catalog.ts';
 import { exampleFrame, renderExampleWorkspaces, workspace } from './example-markup.ts';
 import { escapeHtml, heading, htmlToken, icon, interpolate, markdown, renderMarkdown } from './markup.ts';
 import type { Breadcrumb } from './metadata.ts';
 import { sections, type DocumentationSite, type Page } from './routes.ts';
 
-function renderHighlights(locale: Locale, localeRoot: string, overviewLink: string) {
-  const { title, items } = landingHighlights[locale];
-  const destinations = [
-    [Package, 'overview/#highlights'],
-    [PanelTop, 'api/react-components/'],
-    [Puzzle, 'features/clipboard/'],
-    [Keyboard, 'features/ime/'],
-    [Braces, '#save-and-restore-html'],
-  ] as const;
-  const rows = items.map(([heading, body], index) => {
-    const [glyph, path] = destinations[index];
+function renderHighlights(locale: Locale, localeRoot: string) {
+  const copy = landingHighlights[locale];
+  const rows = [
+    { glyph: Package, path: 'overview/#highlights', text: copy.dependencies },
+    { glyph: PanelTop, path: 'api/react-components/', text: copy.toolbar },
+    { glyph: Puzzle, path: 'features/clipboard/', text: copy.schema },
+    { glyph: Keyboard, path: 'features/ime/', text: copy.input },
+    { glyph: Braces, path: '#save-and-restore-html', text: copy.html },
+  ].map(({ glyph, path, text: [heading, body] }, index) => {
     return '<a class="highlight-item" aria-labelledby="highlight-' + index
       + '" href="' + localeRoot + path + '">' + icon(glyph) + '<div><h3 id="highlight-' + index + '">'
       + escapeHtml(heading) + '</h3><p>' + markdown.parseInline(body, { async: false }) + '</p></div>' + icon(ArrowRight) + '</a>';
   });
   return '<section class="home-highlights" aria-labelledby="highlights">'
-    + '<header><h2 id="highlights">' + escapeHtml(title) + '</h2>' + overviewLink
+    + '<header><h2 id="highlights">' + escapeHtml(copy.title) + '</h2>'
+    + '<a class="highlight-link" href="' + localeRoot + sections.overview.route + '">'
+    + escapeHtml(locales[locale].overview) + icon(ArrowRight) + '</a>'
     + '</header><div class="highlight-list">' + rows.join('') + '</div></section>';
 }
 
@@ -73,19 +73,15 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
   const { groups, extensionLinks, apiLinks } = catalog;
   const copy = locales[locale];
   const localeRoot = publicUrl(localePath(locale, ''));
-  let breadcrumbs: Breadcrumb[] = [];
-  let displayTokens = tokens;
   if (guide) {
-    const starts = ['try-it', 'setup', 'behavior'].map(id => tokens.findIndex(token =>
+    const [tryIt, setup, behavior] = ['try-it', 'setup', 'behavior'].map(id => tokens.findIndex(token =>
       token.type === 'heading' && heading(token.text).id === id));
-    const [tryIt, setup, behavior] = starts;
     const preview = '<div class="workspace-instructions">' + renderMarkdown(tokens.slice(tryIt, setup)) + '</div>'
       + exampleFrame(guide, locale);
     const code = '<div class="workspace-instructions">' + renderMarkdown(tokens.slice(setup, behavior)) + '</div>';
-    const text = workspace(guide, locale, preview, code);
     const category = groups.find(group => group.entries.some(entry => entry.id === guide));
     if (!category) throw new Error('Missing category for feature guide ' + guide);
-    breadcrumbs = [
+    const breadcrumbs = [
       { name: copy.features, pathname: localePath(locale, 'features/') },
       { name: category.label, pathname: localePath(locale, 'features/#' + category.id) },
     ];
@@ -93,28 +89,25 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
       '<a href="' + publicUrl(item.pathname) + '">' + escapeHtml(item.name) + '</a>').join(icon(ChevronRight));
     const intro = '<header class="article-heading"><div class="breadcrumbs">' + breadcrumbLinks
       + '</div>' + renderMarkdown(tokens.slice(0, tryIt)) + '</header>';
-    displayTokens = [htmlToken(intro), htmlToken(text), ...tokens.slice(behavior)];
-  } else {
-    displayTokens = renderExampleWorkspaces(tokens, page.markdown, locale, read);
+    const body = renderMarkdown([htmlToken(intro), htmlToken(workspace(guide, locale, preview, code)), ...tokens.slice(behavior)]);
+    return { breadcrumbs, slots: { body } };
   }
 
+  const displayTokens = renderExampleWorkspaces(tokens, page.markdown, locale, read);
   if (section === 'home') {
-    const liveDemoMarkup = interpolate(read('live-demo.html'), { ...localizedCopy, locale });
-    const overviewLink = '<a class="highlight-link" href="' + localeRoot + sections.overview.route + '">'
-      + escapeHtml(copy.overview) + icon(ArrowRight) + '</a>';
     const install = displayTokens.findIndex(token => token.type === 'code' && token.lang === 'sh');
     const saveSection = displayTokens.findIndex(token => token.type === 'heading' && heading(token.text).id === 'save-and-restore-html');
     if (install === -1 || saveSection <= install) throw new Error('Missing quick start sections for ' + locale);
 
     return {
-      breadcrumbs,
+      breadcrumbs: [],
       slots: {
         body: renderMarkdown(displayTokens.slice(saveSection)),
         quickStartIntro: renderMarkdown(displayTokens.slice(0, install)),
         quickStartCommand: renderMarkdown([displayTokens[install]]),
         quickStart: renderMarkdown(displayTokens.slice(install + 1, saveSection)),
-        liveDemoMarkup,
-        homeHighlights: renderHighlights(locale, localeRoot, overviewLink),
+        liveDemoMarkup: interpolate(read('templates/live-demo.html'), { ...localizedCopy, locale }),
+        homeHighlights: renderHighlights(locale, localeRoot),
         highlightsLabel: escapeHtml(landingHighlights[locale].title),
       },
     };
@@ -124,11 +117,11 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
     const actions = '<div class="home-actions overview-actions">'
       + '<a class="home-primary" href="' + quickStart.url + '">' + escapeHtml(quickStart.label) + icon(ArrowRight) + '</a>'
       + '<a class="home-secondary" href="' + localeRoot + '#live-demo">' + icon(Play) + escapeHtml(copy.demo) + '</a></div>';
-    return { breadcrumbs, slots: { body: renderOverview(displayTokens, actions) } };
+    return { breadcrumbs: [], slots: { body: renderOverview(displayTokens, actions) } };
   }
 
-  if (section === 'features' && !guide) {
-    return { breadcrumbs, slots: { body: renderFeatureDirectory(locale, groups, title, paragraph) } };
+  if (section === 'features') {
+    return { breadcrumbs: [], slots: { body: renderFeatureDirectory(locale, groups, title, paragraph) } };
   }
 
   if ((section === 'extensions' && !extensionGuide) || (section === 'api' && !apiTopic)) {
@@ -136,7 +129,7 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
     const directory = section === 'extensions'
       ? renderDirectory(extensionLinks, 'extension-directory')
       : renderDirectory(apiLinks, 'api-directory');
-    return { breadcrumbs, slots: { body: '<header class="article-heading">' + header + '</header>' + directory } };
+    return { breadcrumbs: [], slots: { body: '<header class="article-heading">' + header + '</header>' + directory } };
   }
 
   if (extensionGuide || apiTopic) {
@@ -150,5 +143,5 @@ export function renderArticle({ site, page, tokens, quickStart, catalog, localiz
     return { breadcrumbs: [parent], slots: { body } };
   }
 
-  return { breadcrumbs, slots: { body: renderMarkdown(displayTokens) } };
+  return { breadcrumbs: [], slots: { body: renderMarkdown(displayTokens) } };
 }

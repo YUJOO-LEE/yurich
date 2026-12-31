@@ -34,7 +34,7 @@ Register `Bold` to enable `toggleBold` and allow `<strong>` in the document.
 | --- | --- |
 | `<p>Hello Yurich</p>` | `<p>Hello <strong>Yurich</strong></p>` |
 
-Yurich records the edit and selection in history. A toolbar button can use `useIsActive` to tell whether the selection is bold.
+Yurich records the edit and selection in history. A toolbar button can use `useToolbarButton` to tell whether the selection is bold.
 
 ## Two ways to use it {#design}
 

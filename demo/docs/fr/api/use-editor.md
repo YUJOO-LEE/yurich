@@ -1,6 +1,6 @@
 # Hooks React {#use-editor}
 
-Importez les hooks depuis `yurich` et appelez-les au niveau supérieur d’un composant React.
+Appelez les hooks au niveau supérieur du composant React. Importez `useToolbarButton` depuis `yurich/toolbar` et les autres hooks depuis `yurich`.
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@ Met à jour le composant lorsque la valeur choisie change. Renvoyer un nouvel ob
 Suit l’état d’une commande ou d’un format pour un bouton de la barre d’outils.
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+Appliquez les propriétés renvoyées à un `<button>`. Le hook définit `type="button"` et désactive le bouton si l’éditeur est en lecture seule ou non monté. Il préserve la sélection et donne le focus à l’éditeur avant d’exécuter la commande.
+
+Avec un nom de commande, le hook met aussi à jour `aria-pressed`. Pour une action ponctuelle, passez une fonction qui reçoit l’éditeur avec le focus. Pour gérer le focus vous-même, appelez `editor.execute()` dans votre gestionnaire d’événements.
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

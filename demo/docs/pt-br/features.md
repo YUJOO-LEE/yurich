@@ -58,7 +58,7 @@ Veja o exemplo completo em [Salvar e restaurar HTML](/yurich/#save-and-restore-h
 
 ## Integração com React {#react-integration}
 
-[Estado reativo no React](/yurich/features/react-state/)
+[Estado reativo no React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Crie o editor com `useEditor`, passe a instância para `EditorProvider` e exiba a área editável com `EditorContent`.
 - Dentro do provider, use `useEditorContext` para acessar o editor e `useIsActive` para sincronizar os botões. `useEditorState` permite acompanhar um valor derivado do editor.

@@ -34,7 +34,7 @@ Daftarkan `Bold` untuk mengaktifkan perintah `toggleBold` dan mengizinkan tag `<
 | --- | --- |
 | `<p>Halo Yurich</p>` | `<p>Halo <strong>Yurich</strong></p>` |
 
-Yurich mencatat perubahan dan pilihan teks dalam riwayat. Toolbar dapat memakai `useIsActive` untuk mengetahui apakah pilihan teks berformat tebal.
+Yurich mencatat perubahan dan pilihan teks dalam riwayat. Toolbar dapat memakai `useToolbarButton` untuk mengetahui apakah pilihan teks berformat tebal.
 
 ## Contoh penggunaan {#design}
 

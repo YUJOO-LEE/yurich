@@ -53,7 +53,6 @@ function configure<T extends MentionItem>({ items }: { items: SuggestionItems<T>
 
 export const Mention: Extension & { configure: typeof configure } = { ...mention, configure };
 
-const bound = new WeakSet<HTMLElement>();
 const selector = 'span[data-mention-id][contenteditable="false"]';
 
 function unlock(token: Element) {
@@ -94,6 +93,8 @@ function alignSelection(root: HTMLElement) {
     sel.setBaseAndExtent(...anchor, ...focus);
   }
 }
+
+const bound = new WeakSet<HTMLElement>();
 
 function bindMention(
   editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean }, schema: Schema,

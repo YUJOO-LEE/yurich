@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Bold, EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { Bold, EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 const draftKey = 'yurich:article-form:draft';
 
@@ -11,7 +12,7 @@ export function ArticleForm() {
     extensions: [Bold],
     initialValue: '<p>Ship the welcome email on Friday.</p>',
   });
-  const bold = useIsActive(editor, 'toggleBold');
+  const bold = useToolbarButton(editor, 'toggleBold');
 
   function saveDraft() {
     const html = editor.getHTML();
@@ -37,14 +38,7 @@ export function ArticleForm() {
       }}>
         <EditorProvider editor={editor}>
           <div role="toolbar" aria-label="Formatting">
-            <button
-              type="button"
-              aria-pressed={bold}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => editor.execute('toggleBold')}
-            >
-              Bold
-            </button>
+            <button {...bold}>Bold</button>
           </div>
           <EditorContent className="editor" ariaLabel="Article body" />
         </EditorProvider>

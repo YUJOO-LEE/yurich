@@ -40,6 +40,16 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./toolbar": {
+      "import": {
+        "types": "./dist/toolbar.d.ts",
+        "default": "./dist/toolbar.mjs"
+      },
+      "require": {
+        "types": "./dist/toolbar.d.cts",
+        "default": "./dist/toolbar.cjs"
+      }
+    },
     "./image": {
       "import": {
         "types": "./dist/image.d.ts",

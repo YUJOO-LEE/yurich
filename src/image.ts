@@ -1,7 +1,7 @@
 import type { EditorInstance, EditorSelection, Extension, ImageHistory, ImageSpec, InsertImages } from './core/types';
 import { createImage, dimension, update } from './image/attributes';
 import { createUploads } from './image/uploads';
-import { clearBlurredSelection, dropRange, selectedImage, selectImage, selection } from './image/selection';
+import { clearBlurredSelection, dropRange, insertAt, selectedImage, selectImage, selection } from './image/selection';
 import { bindResize } from './image/resize';
 
 export type ImageAttributes = {
@@ -82,40 +82,6 @@ function bind(
   return binding;
 }
 
-function insert(editor: EditorInstance, range: Range, fragment: DocumentFragment): void {
-  const root = editor.el!;
-  const doc = root.ownerDocument;
-  const sel = doc.getSelection();
-  clearBlurredSelection(root, sel);
-  const current = selection(root, sel);
-  const focus = current === range || (!!current && current.compareBoundaryPoints(Range.START_TO_START, range) === 0 &&
-    current.compareBoundaryPoints(Range.END_TO_END, range) === 0);
-  const saved = current && !focus && current.cloneRange();
-  const backward = saved && sel?.anchorNode === saved.endContainer && sel.anchorOffset === saved.endOffset;
-  // A block join moves the surviving text out of its old parent, detaching live range boundaries.
-  const trailing = saved && saved.collapsed && range.startContainer !== range.endContainer
-    ? textBoundary(saved.startContainer, saved.startOffset) : null;
-  if (!root.firstChild) range.setStart(root.appendChild(doc.createElement('p')), 0);
-  bindings.get(editor)!.insert(range, fragment, focus);
-  if (!saved || !sel) return;
-  if (trailing && root.contains(trailing.node)) {
-    sel.collapse(trailing.node, Math.max(0, trailing.node.length - trailing.remaining));
-    return;
-  }
-  // WebKit can leave the visible caret in the first half of a split text node.
-  const { startContainer, startOffset, endContainer, endOffset } = saved;
-  if (backward) sel.setBaseAndExtent(endContainer, endOffset, startContainer, startOffset);
-  else sel.setBaseAndExtent(startContainer, startOffset, endContainer, endOffset);
-}
-
-function textBoundary(node: Node, offset: number) {
-  while (offset && node instanceof Element) {
-    node = node.childNodes[offset - 1];
-    offset = node instanceof Text ? node.length : node.childNodes.length;
-  }
-  if (node instanceof Text) return { node, remaining: node.length - offset };
-}
-
 const isImageFile = (value: unknown): value is File => value instanceof File && value.type.startsWith('image/');
 
 function imageFiles(data: DataTransfer) {
@@ -170,7 +136,7 @@ function configure(options: ImageOptions): Extension {
     const previews = files.map(file => binding.uploads.preview(file));
     fragment.append(...previews);
     const replacing = !range.collapsed && selectedImage(editor);
-    insert(editor, range, fragment);
+    insertAt(editor.el!, range, fragment, binding.insert);
     if (replacing) selectImage(previews[previews.length - 1]);
     if (mode === 'auto') binding.uploads.start(previews);
     return true;
@@ -309,7 +275,7 @@ function configure(options: ImageOptions): Extension {
         const root = editor.el!;
         const range = selection(root);
         if (!range) return;
-        const doc = bindings.get(editor)!.doc;
+        const { doc, insert } = bindings.get(editor)!;
         // A live range can move into a new document if allowSource calls setHTML.
         const first = root.firstChild;
         const image = createImage(doc, value, attrs.src);
@@ -317,7 +283,7 @@ function configure(options: ImageOptions): Extension {
         if (first !== root.firstChild || !root.contains(range.commonAncestorContainer)) return;
         const fragment = doc.createDocumentFragment();
         fragment.append(image);
-        insert(editor, range, fragment);
+        insertAt(root, range, fragment, insert);
       },
       uploadImage(editor, file) {
         const files = file instanceof FileList ? Array.from(file) : Array.isArray(file) ? file : [file];

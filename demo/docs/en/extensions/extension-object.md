@@ -6,7 +6,8 @@ Select **{{copy:citationTitle}}** and click **{{copy:citation}}**. The HTML outp
 
 <!-- example:citation -->
 ```tsx
-import { EditorContent, EditorProvider, useEditor, useIsActive, type Extension } from 'yurich';
+import { EditorContent, EditorProvider, useEditor, useEditorState, useIsActive, type Extension } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 export const Citation: Extension = {
   name: 'citation',
@@ -36,14 +37,18 @@ export function CitationEditor() {
     initialValue: {{html:citationSample}},
   });
   const active = useIsActive(editor, 'citation');
+  const hasTextSelected = useEditorState(editor, e => !!e.getSelectedText());
+  const citation = useToolbarButton(editor, () => {
+    if (editor.isActive('citation')) editor.execute('removeCitation');
+    else editor.execute('setCitation', '42');
+  });
 
   return (
     <EditorProvider editor={editor}>
       <button
-        type="button"
+        {...citation}
+        disabled={citation.disabled || (!active && !hasTextSelected)}
         aria-pressed={active}
-        onMouseDown={event => event.preventDefault()}
-        onClick={() => active ? editor.execute('removeCitation') : editor.execute('setCitation', '42')}
       >
         {{copy:citation}}
       </button>

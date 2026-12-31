@@ -1,6 +1,6 @@
 # React 钩子 {#use-editor}
 
-从 `yurich` 导入钩子，在 React 组件的顶层调用。
+在 React 组件的顶层调用钩子。从 `yurich/toolbar` 导入 `useToolbarButton`，从 `yurich` 导入其他钩子。
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@
 订阅命令或格式的激活状态，用于更新工具栏按钮。
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+将返回的属性展开到 `<button>` 上。钩子会设置 `type="button"`，在编辑器只读或未挂载时禁用按钮，并在执行命令前保留选区、聚焦编辑器。
+
+传入命令名时，钩子还会更新 `aria-pressed`。对于一次性操作，可传入接收已聚焦编辑器的回调函数。若要自行控制焦点，请在自己的事件处理函数中调用 `editor.execute()`。
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

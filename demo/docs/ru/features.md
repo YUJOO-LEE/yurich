@@ -58,7 +58,7 @@
 
 ## Интеграция с React {#react-integration}
 
-[Реактивное состояние в React](/yurich/features/react-state/)
+[Реактивное состояние в React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Создайте редактор через `useEditor`, передайте его в `EditorProvider` и смонтируйте поле редактирования через `EditorContent`.
 - Внутри провайдера `useEditorContext` даёт доступ к редактору, а `useIsActive` позволяет обновлять состояние кнопок. `useEditorState` подписывается на вычисленное из редактора значение.

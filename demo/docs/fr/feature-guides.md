@@ -1,6 +1,6 @@
 # Gras {#bold}
 
-Ajoutez `Bold` à `extensions` et reliez le bouton à `toggleBold`. `useIsActive` indique l’état du format.
+Ajoutez `Bold` à `extensions` et reliez le bouton avec `useToolbarButton(editor, 'toggleBold')`. Le hook conserve la sélection et actualise l’état du bouton.
 
 1. Sélectionnez « Yurich » et cliquez sur **{{copy:bold}}**. La sortie contient `<strong>Yurich</strong>`.
 2. Cliquez à nouveau pour retirer le gras.
@@ -13,7 +13,7 @@ Ajoutez `Bold` à `extensions` et reliez le bouton à `toggleBold`. `useIsActive
 
 # Italique {#italic}
 
-Activez `Italic` et reliez le bouton à `toggleItalic`. Conservez la sélection via `onMouseDown`.
+Activez `Italic` et reliez le bouton avec `useToolbarButton(editor, 'toggleItalic')`.
 
 1. Sélectionnez « Yurich » et cliquez sur **{{copy:italic}}** pour obtenir `<em>Yurich</em>`.
 2. Cliquez de nouveau sur le même bouton pour retirer la mise en forme.
@@ -166,14 +166,15 @@ Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 
 # Coloration syntaxique {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+Enregistrez seulement `CodeHighlight`. Cette extension inclut les [blocs de code](/yurich/features/code-block/) et la coloration syntaxique.
 
-1. Comparez les couleurs de `const` et du nom du fruit.
-2. Cliquez dans le code, choisissez **TypeScript** et ajoutez `: string` après `fruit`.
-3. Cliquez sur **{{copy:codeBlock}}**. Le code redevient un paragraphe et les couleurs disparaissent.
+1. Cliquez sur **TypeScript**. Le paragraphe devient un bloc de code TypeScript.
+2. Dans l’éditeur, `const`, `string` et `"{{copy:apple}}"` apparaissent dans des couleurs différentes.
+3. Cliquez sur **{{copy:codeBlock}}**. Le même texte redevient un paragraphe ordinaire.
 
 | Action | Résultat |
 | --- | --- |
+| Choix du langage | `setCodeLanguage` transforme les paragraphes sélectionnés en blocs de code et définit leur langage sans modifier le texte. |
 | Langage | Le langage par défaut est JavaScript. Les langages inconnus restent sans coloration. |
 | HTML | Les couleurs ne sont visibles que dans l’éditeur. Le HTML conserve le langage sans balises de couleur. |
 | CSS | Sans CSS Custom Highlight, le code reste modifiable sans coloration. |
@@ -200,7 +201,7 @@ Activez `CodeBlock` et utilisez `toggleCodeBlock` pour créer un bloc `<pre>`.
 
 | Situation | Comportement |
 | --- | --- |
-| Coloration | La coloration syntaxique peut être ajoutée par l’application. |
+| Coloration | Pour colorer le code et enregistrer le langage, il suffit d’enregistrer [`CodeHighlight`](/yurich/features/code-highlight/). |
 | Texte brut | Le collage de texte brut dans ce bloc conserve les retours à la ligne. |
 
 # Alignement du texte {#text-align}

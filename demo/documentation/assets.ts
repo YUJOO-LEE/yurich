@@ -1,7 +1,7 @@
-import { featureDescriptions } from '../feature-catalog.ts';
-import { guideIds } from '../feature-guides.ts';
-import { localeIds, locales, type Locale } from '../locales.ts';
-import { searchTitles } from '../search-titles.ts';
+import { featureDescriptions } from '../i18n/feature-catalog.ts';
+import { guideIds } from '../examples/feature-guides.ts';
+import { localeIds, locales, type Locale } from '../i18n/locales.ts';
+import { searchTitles } from '../i18n/search-titles.ts';
 import type { DocumentationContent } from './content.ts';
 import { escapeHtml, interpolate } from './markup.ts';
 import { apiTopicIds, extensionGuideIds, sectionIds, sections, topicLocation, type DocumentationSite, type Page } from './routes.ts';
@@ -43,13 +43,6 @@ export function createDocumentationAssets(site: DocumentationSite, content: Docu
     const docsUrl = canonicalUrl(localePath(locale, ''));
     const packageDetails = 'Package version: `' + manifest.version + '`\n\nOfficial documentation: [Yurich](' + docsUrl + ')';
     const guideCopy = readGuideCopy(locale);
-    const guideLinks = guideIds.map(id => {
-      const label = guideCopy.get(id)?.label;
-      if (!label) throw new Error('Missing guide ' + locale + '/' + id);
-      return '- [' + label + '](' + docsUrl + topicLocation('features', id).markdown + '): ' + featureDescriptions[locale][id];
-    });
-    const sectionLinks = sectionIds.map(section =>
-      '- [' + searchTitles[locale][section] + '](' + docsUrl + sections[section].markdown + ')');
     const overview = locale === 'en'
       ? interpolate(read('docs/en/llms.txt'), { docsUrl, packageDetails, sourceUrl, npmUrl }).trimEnd()
       : [
@@ -57,27 +50,32 @@ export function createDocumentationAssets(site: DocumentationSite, content: Docu
         '> ' + copy.intro,
         packageDetails,
         '## ' + copy.contents,
-        sectionLinks.join('\n'),
+        sectionIds.map(section => '- [' + searchTitles[locale][section] + '](' + docsUrl + sections[section].markdown + ')').join('\n'),
         '## Project resources',
         '- [Source](' + sourceUrl + ')\n- [npm package](' + npmUrl + ')',
       ].join('\n\n');
-    const translationLinks = localeIds.filter(id => id !== locale).map(id =>
-      '- [' + locales[id].name + '](' + canonicalUrl(localePath(id, 'llms.txt')) + ')');
-    const extensionLinks = extensionGuideIds.map(id => readExtensionGuide(locale, id))
-      .map(({ label, markdown }) => '- [' + label + '](' + docsUrl + markdown + ')');
-    const apiLinks = apiTopicIds.map(id => readApiTopic(locale, id))
-      .map(({ label, markdown, intro }) => '- [' + label + '](' + docsUrl + markdown + '): ' + intro);
     return [
       overview,
       '- [AI integration guide (English)](' + canonicalUrl('/ai.md') + ')',
       '## ' + copy.features,
-      guideLinks.join('\n'),
+      guideIds.map(id => {
+        const label = guideCopy.get(id)?.label;
+        if (!label) throw new Error('Missing guide ' + locale + '/' + id);
+        return '- [' + label + '](' + docsUrl + topicLocation('features', id).markdown + '): ' + featureDescriptions[locale][id];
+      }).join('\n'),
       '## ' + copy.extensions,
-      extensionLinks.join('\n'),
+      extensionGuideIds.map(id => {
+        const { label, markdown } = readExtensionGuide(locale, id);
+        return '- [' + label + '](' + docsUrl + markdown + ')';
+      }).join('\n'),
       '## ' + copy.api,
-      apiLinks.join('\n'),
+      apiTopicIds.map(id => {
+        const { label, markdown, intro } = readApiTopic(locale, id);
+        return '- [' + label + '](' + docsUrl + markdown + '): ' + intro;
+      }).join('\n'),
       '## Translations',
-      translationLinks.join('\n'),
+      localeIds.filter(id => id !== locale).map(id =>
+        '- [' + locales[id].name + '](' + canonicalUrl(localePath(id, 'llms.txt')) + ')').join('\n'),
     ].join('\n\n') + '\n';
   }
 

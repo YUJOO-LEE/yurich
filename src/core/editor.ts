@@ -43,7 +43,8 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   let recordedSelector: string;
   let recordedCount = 0;
   let lastSelection: SelectionPath | null = null;
-  let selections: WeakMap<EditorSelection, SelectionPath> | undefined;
+  // Only history needs paths. Live selections expire as soon as the document changes.
+  let selections: WeakMap<EditorSelection, Parameters<Selection['setBaseAndExtent']>> | undefined;
 
   const currentRange = () => root && getRange(root, undefined, changing);
   const canEdit = (event?: InputEvent | KeyboardEvent) => editor.isEditable && !typingMarks.composing && !event?.isComposing;
@@ -159,7 +160,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       if (range) lastSelection = saveSelection(root!);
     }
     // Leaving the editor must also be reported, or toolbar buttons stay pressed
-    const inside = !!range || root!.contains(getSelection()!.anchorNode);
+    const inside = root!.contains(getSelection()!.anchorNode);
     if (inside || wasInside) notify();
     wasInside = inside;
   };
@@ -333,7 +334,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
     isActive(commandOrName, value) {
       const extension = root && lookup(options.extensions, commandOrName);
-      return !!(extension?.ownSelection || currentRange()) && !!extension?.isActive?.(editor, commandOrName, value);
+      return !!((extension?.ownSelection || currentRange()) && extension?.isActive?.(editor, commandOrName, value));
     },
 
     get isEditable() {
@@ -345,24 +346,23 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     },
     getSelection() {
       flush();
-      const path = root && !typingMarks.composing && saveSelection(root);
-      if (!path) return null;
-      const snapshot = { collapsed: path[0] === path[1] };
-      (selections ??= new WeakMap()).set(snapshot, path);
+      const range = root && !typingMarks.composing && getRange(root);
+      if (!range) return null;
+      const sel = getSelection()!;
+      const snapshot = { collapsed: range.collapsed };
+      (selections ??= new WeakMap()).set(snapshot, [sel.anchorNode!, sel.anchorOffset, sel.focusNode!, sel.focusOffset]);
       return snapshot;
     },
     restoreSelection(snapshot) {
       flush();
-      if (!root || !snapshot) return false;
-      const current = () => !typingMarks.composing && root!.isConnected && selections?.get(snapshot);
+      const current = () => snapshot && root?.isConnected && !typingMarks.composing && selections?.get(snapshot);
       if (!current()) return false;
-      root.focus();
+      editor.focus();
       // Focus handlers can load a different document.
       flush();
-      const path = current();
-      if (!path) return false;
-      restoreSelection(root, path, schema);
-      return true;
+      const points = current();
+      if (points) getSelection()!.setBaseAndExtent(...points);
+      return !!points;
     },
     getSelectedText: () => selectedText(currentRange(), schema, ''),
     getSelectionRect: () => currentRange()?.getBoundingClientRect() ?? null,

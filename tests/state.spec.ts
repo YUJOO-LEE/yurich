@@ -62,6 +62,43 @@ test('clicking a toolbar button applies the command to the kept selection', asyn
   await expect(page.locator(button('toggleBold'))).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('a toolbar button focuses on first use while direct commands leave other fields alone', async ({ page }) => {
+  const heading = page.locator(button('setHeading:2'));
+  await page.locator('#outside').click();
+  await page.evaluate(() => window.harness.editors.a.execute('setHeading', 2));
+  await expect(page.locator('.editor-a')).not.toBeFocused();
+  await expectHTML(page, '<p>Hello World</p>');
+  await heading.press('Enter');
+  await expect(page.locator('.editor-a')).toBeFocused();
+  await expectHTML(page, '<h2>Hello World</h2>');
+  await expect(heading).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('toolbar buttons track read-only mode and the mounted field', async ({ page }) => {
+  const heading = page.locator(button('setHeading:2'));
+  await expect(heading).toBeEnabled();
+  await page.click('#read-only');
+  await expect(heading).toBeDisabled();
+  await page.click('#read-only');
+  await expect(heading).toBeEnabled();
+  await page.click('#toggle');
+  await expect(heading).toBeDisabled();
+  await page.click('#toggle');
+  await heading.click();
+  await expectHTML(page, '<h2>Hello World</h2>');
+});
+
+test('a focus listener can lock the editor before the toolbar runs a command', async ({ page }) => {
+  await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.el!.addEventListener('focus', () => a.setEditable(false), { once: true });
+  });
+  const heading = page.locator(button('setHeading:2'));
+  await heading.click();
+  await expect(heading).toBeDisabled();
+  await expectHTML(page, '<p>Hello World</p>');
+});
+
 test('typing does not re-render the component that owns the editor', async ({ page }) => {
   await setContent(page, '<p>abc</p>');
   await caret(page, 'abc');
@@ -86,11 +123,24 @@ test('a command without a selection in the editor reports no change', async ({ p
 test('one editor never edits another', async ({ page }) => {
   await select(page, 'second', 'second', 'b');
   await page.click(button('toggleBold', 'a'));
+  await expect(page.locator('.editor-a')).toBeFocused();
   await settle(page);
   expect(await html(page, 'b')).toBe('<p>second editor</p>');
   expect(await html(page, 'a')).toBe('<p>Hello World</p>');
   await page.click(button('toggleBold', 'b'));
   await expectHTML(page, '<p><strong>second</strong> editor</p>', 'b');
+});
+
+test('moving focus to a toolbar by keyboard keeps the range and discards stale selections', async ({ page }) => {
+  const bold = page.locator(button('toggleBold'));
+  await select(page, 'World');
+  await bold.press('Space');
+  await expectHTML(page, '<p>Hello <strong>World</strong></p>');
+  await bold.focus();
+  await page.evaluate(() => window.harness.editors.a.setHTML('<p>New article</p>'));
+  await bold.press('Enter');
+  await expectHTML(page, '<p>New article</p>');
+  await expect(page.locator('.editor-a')).toBeFocused();
 });
 
 test('the document survives unmounting the editable area', async ({ page }) => {

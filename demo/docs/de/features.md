@@ -58,7 +58,7 @@ Das vollständige Beispiel steht unter [HTML speichern und wiederherstellen](/yu
 
 ## React-Integration {#react-integration}
 
-[Reaktiver Zustand in React](/yurich/features/react-state/)
+[Reaktiver Zustand in React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Erstelle den Editor mit `useEditor`, gib ihn an `EditorProvider` weiter und binde den bearbeitbaren Bereich über `EditorContent` ein.
 - Innerhalb des Providers liest `useEditorContext` die Instanz und `useIsActive` den Zustand von Schaltflächen. `useEditorState` abonniert einen aus dem Editor abgeleiteten Wert.

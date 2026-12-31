@@ -58,7 +58,7 @@
 
 ## React 集成 {#react-integration}
 
-[订阅 React 状态](/yurich/features/react-state/)
+[订阅 React 状态](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - 用 `useEditor` 创建实例，传给 `EditorProvider`，再用 `EditorContent` 挂载编辑区域。
 - Provider 内的控件用 `useEditorContext` 访问实例，用 `useIsActive` 同步选中状态。`useEditorState` 可以订阅由编辑器状态派生的值。

@@ -34,7 +34,7 @@ Yurich 是用于帖子、评论和表单的 React 富文本编辑器。按需选
 | --- | --- |
 | `<p>你好 Yurich</p>` | `<p>你好 <strong>Yurich</strong></p>` |
 
-Yurich 将编辑和选区记录到历史中。工具栏可以用 `useIsActive` 检查选区是否已加粗。
+Yurich 将编辑和选区记录到历史中。工具栏可以用 `useToolbarButton` 检查选区是否已加粗。
 
 ## 在应用中使用 {#design}
 

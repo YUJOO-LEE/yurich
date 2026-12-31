@@ -34,7 +34,7 @@ Mit `Bold` registrierst du den Befehl `toggleBold` und erlaubst das Tag `<strong
 | --- | --- |
 | `<p>Hallo Yurich</p>` | `<p>Hallo <strong>Yurich</strong></p>` |
 
-Yurich erfasst die Änderung und die Auswahl im Bearbeitungsverlauf. Mit `useIsActive` kann die Werkzeugleiste prüfen, ob der ausgewählte Text fett formatiert ist.
+Yurich erfasst die Änderung und die Auswahl im Bearbeitungsverlauf. Mit `useToolbarButton` kann die Werkzeugleiste prüfen, ob der ausgewählte Text fett formatiert ist.
 
 ## Beispiele für den Einsatz {#design}
 

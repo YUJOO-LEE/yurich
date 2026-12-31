@@ -34,7 +34,7 @@ Enregistrer `Bold` active la commande `toggleBold` et autorise la balise `<stron
 | --- | --- |
 | `<p>Bonjour Yurich</p>` | `<p>Bonjour <strong>Yurich</strong></p>` |
 
-Yurich conserve la modification et la sélection dans l’historique. La barre d’outils peut appeler `useIsActive` pour savoir si le texte sélectionné est en gras.
+Yurich conserve la modification et la sélection dans l’historique. La barre d’outils peut appeler `useToolbarButton` pour savoir si le texte sélectionné est en gras.
 
 ## Exemples d’utilisation {#design}
 

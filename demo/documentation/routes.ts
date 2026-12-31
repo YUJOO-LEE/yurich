@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Bold, BookOpen, Braces, Check, Code, History, Image, Info, Keyboard, LayoutGrid, PanelTop, Pencil, Puzzle, SquareCode, Workflow } from 'lucide-static';
-import { guideIds, type FeatureGuide } from '../feature-guides.ts';
-import { localeIds, type Locale } from '../locales.ts';
+import { guideIds, type FeatureGuide } from '../examples/feature-guides.ts';
+import { localeIds, type Locale } from '../i18n/locales.ts';
 
 export const sections = {
   overview: { route: 'overview/', markdown: 'overview.md', icon: Info },
@@ -28,7 +28,7 @@ export const apiTopics = {
   'commands-and-state': { glyph: Bold, intro: 'execute, clearFormatting, isActive, toggleMark, setBlock, toggleList, setBlockStyle' },
   history: { glyph: History, intro: 'undo, redo, canUndo, canRedo' },
   events: { glyph: Workflow, intro: 'onChange, onChangeJSON, subscribe, revision' },
-  'use-editor': { glyph: Code, intro: 'useEditor, useEditorContext, useEditorState, useIsActive, useCanUndo, useCanRedo' },
+  'use-editor': { glyph: Code, intro: 'useEditor, useEditorContext, useEditorState, useToolbarButton, useIsActive, useCanUndo, useCanRedo' },
   'react-components': { glyph: PanelTop, intro: 'EditorProvider, EditorContent' },
   extensions: { glyph: Puzzle, intro: 'Extension, mark, block, Bold, Link, Heading, TextAlign' },
   image: { glyph: Image, intro: 'Image.configure, pickImage, insertImage, uploadImage, updateImage, removeImage, Image.uploadPending' },

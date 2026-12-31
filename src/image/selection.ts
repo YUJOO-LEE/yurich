@@ -1,4 +1,4 @@
-import type { EditorInstance } from '../core/types';
+import type { EditorInstance, InsertImages } from '../core/types';
 
 function lockedElement(node: Node) {
   const el = node instanceof HTMLElement ? node : node.parentElement;
@@ -45,4 +45,37 @@ export function selectImage(image: Node) {
   const sel = getSelection();
   sel?.removeAllRanges();
   sel?.addRange(range);
+}
+
+export function insertAt(root: HTMLElement, range: Range, fragment: DocumentFragment, insert: InsertImages): void {
+  const doc = root.ownerDocument;
+  const sel = doc.getSelection();
+  clearBlurredSelection(root, sel);
+  const current = selection(root, sel);
+  const focus = current === range || (!!current && current.compareBoundaryPoints(Range.START_TO_START, range) === 0 &&
+    current.compareBoundaryPoints(Range.END_TO_END, range) === 0);
+  const saved = current && !focus && current.cloneRange();
+  const backward = saved && sel?.anchorNode === saved.endContainer && sel.anchorOffset === saved.endOffset;
+  // A block join moves the surviving text out of its old parent, detaching live range boundaries.
+  const trailing = saved && saved.collapsed && range.startContainer !== range.endContainer
+    ? textBoundary(saved.startContainer, saved.startOffset) : null;
+  if (!root.firstChild) range.setStart(root.appendChild(doc.createElement('p')), 0);
+  insert(range, fragment, focus);
+  if (!saved || !sel) return;
+  if (trailing && root.contains(trailing.node)) {
+    sel.collapse(trailing.node, Math.max(0, trailing.node.length - trailing.remaining));
+    return;
+  }
+  // WebKit can leave the visible caret in the first half of a split text node.
+  const { startContainer, startOffset, endContainer, endOffset } = saved;
+  if (backward) sel.setBaseAndExtent(endContainer, endOffset, startContainer, startOffset);
+  else sel.setBaseAndExtent(startContainer, startOffset, endContainer, endOffset);
+}
+
+function textBoundary(node: Node, offset: number) {
+  while (offset && node instanceof Element) {
+    node = node.childNodes[offset - 1];
+    offset = node instanceof Text ? node.length : node.childNodes.length;
+  }
+  if (node instanceof Text) return { node, remaining: node.length - offset };
 }

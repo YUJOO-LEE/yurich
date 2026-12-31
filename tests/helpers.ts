@@ -92,6 +92,9 @@ export const paste = async (page: Page, data: ClipboardContent, id = 'a'): Promi
   await settle(page);
 };
 
+export const undo = (page: Page) => page.evaluate(() => window.harness.editors.a.history.undo());
+export const redo = (page: Page) => page.evaluate(() => window.harness.editors.a.history.redo());
+
 export const undoKey = (page: Page) => page.keyboard.press('ControlOrMeta+z');
 export const redoKey = (page: Page) => page.keyboard.press('ControlOrMeta+Shift+z');
 

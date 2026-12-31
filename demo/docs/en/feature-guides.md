@@ -1,6 +1,6 @@
 # Bold {#bold}
 
-Import `Bold` from `yurich` and add it to the editor’s `extensions` array. The toolbar calls `toggleBold` and reads the active state through `useIsActive`.
+Add `Bold` to `extensions` and bind the button with `useToolbarButton(editor, 'toggleBold')`. The hook keeps the selection and updates the pressed state.
 
 1. Select “Yurich” in the example and click **{{copy:bold}}**. `getHTML()` returns `{{copy:boldResult}}`.
 2. Click again with the same selection to remove bold.
@@ -13,7 +13,7 @@ Import `Bold` from `yurich` and add it to the editor’s `extensions` array. The
 
 # Italic {#italic}
 
-Enable `Italic` to add emphasis to selected text. Connect your button to `toggleItalic` and keep the selection when the pointer presses the button.
+Enable `Italic` and bind the button with `useToolbarButton(editor, 'toggleItalic')`.
 
 1. Select “Yurich” and click **{{copy:italic}}**. The selected word is stored as `<em>Yurich</em>`.
 2. Click the same button again to remove the formatting.
@@ -25,7 +25,7 @@ Enable `Italic` to add emphasis to selected text. Connect your button to `toggle
 
 # Underline {#underline}
 
-Enable `Underline` for underlined text. The command is `toggleUnderline`, and `useIsActive` can drive the button’s pressed state.
+Enable `Underline` and bind the button with `useToolbarButton(editor, 'toggleUnderline')`.
 
 1. Select “Yurich” and click **{{copy:underline}}**. The output contains `<u>Yurich</u>`.
 2. Toggle the same selection again to remove the underline.
@@ -99,7 +99,7 @@ Register `Image` from `yurich/image` and call `editor.execute('pickImage')` from
 
 # Heading {#heading}
 
-Enable `Heading` and pass a number from 1 to 6 as the second argument of `setHeading`. The button calls `useIsActive(editor, 'setHeading', 2)` to check for the particular level.
+Enable `Heading` and pass a level from 1 to 6. Use `useToolbarButton(editor, 'setHeading', 2)` for a level 2 heading.
 
 1. Put the caret in “{{copy:headingSample}}” and click **{{copy:headingTwo}}**. The first block becomes `{{copy:headingResult}}`.
 2. Click **{{copy:paragraph}}** to restore a paragraph.
@@ -167,14 +167,15 @@ Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The comman
 
 # Syntax highlighting {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+Register `CodeHighlight` on its own. It includes [code blocks](/yurich/features/code-block/) and adds syntax colors.
 
-1. Observe the different colors of `const` and the fruit name.
-2. Place the caret in the example and press **TypeScript**. Add `: string` after `fruit`.
-3. Press **{{copy:codeBlock}}**. The code becomes a paragraph and the colors disappear.
+1. Press **TypeScript**. The paragraph becomes a TypeScript code block.
+2. In the editor, `const`, `string` and `"{{copy:apple}}"` appear in different colors.
+3. Press **{{copy:codeBlock}}**. The same text returns to a regular paragraph.
 
 | Action | Result |
 | --- | --- |
+| Setting a language | `setCodeLanguage` turns selected paragraphs into code blocks and sets their language. The text stays unchanged. |
 | Language | With no language set, colors follow JavaScript. Unknown languages stay plain. |
 | HTML | Syntax colors are editor decorations. The saved HTML keeps the language without color spans. |
 | CSS | Only browsers supporting CSS Custom Highlight display the colors. Other browsers keep editable code. |
@@ -201,7 +202,7 @@ Enable `CodeBlock` and use `toggleCodeBlock` for standalone, preformatted code. 
 
 | Situation | What happens |
 | --- | --- |
-| Highlighting | Add any code theme or syntax highlighting in the application. |
+| Highlighting | To color code and save its language, register [`CodeHighlight`](/yurich/features/code-highlight/) on its own. |
 | Inline code | For short expressions that belong within a sentence, use [inline code](/yurich/features/code/). |
 
 # Text alignment {#text-align}

@@ -1,5 +1,5 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test';
-import { openHarness, setContent, select, caret, execute, expectHTML, getHTML, undoKey, redoKey, settle } from './helpers';
+import { caret, execute, expectHTML, getHTML, openHarness, redoKey, select, setContent, settle, undo, undoKey } from './helpers';
 
 test.beforeEach(({ page }) => openHarness(page));
 
@@ -286,6 +286,6 @@ test('cancelling Korean composition after disabling images preserves the previou
   await page.evaluate(() => window.harness.editors.a.setOptions({ extensions: window.harness.extensions }));
   await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
   expect(await getHTML(page)).toBe('<p></p><p>글자</p>');
-  await page.evaluate(() => window.harness.editors.a.history.undo());
+  await undo(page);
   expect(await getHTML(page)).toBe('<p></p><p>글</p>');
 });

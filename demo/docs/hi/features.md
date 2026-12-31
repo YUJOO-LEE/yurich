@@ -58,7 +58,7 @@
 
 ## React के साथ इस्तेमाल {#react-integration}
 
-[React में स्टेट देखना](/yurich/features/react-state/)
+[React में स्टेट देखना](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor` से एडिटर बनाएँ, उसे `EditorProvider` को दें और `EditorContent` से एडिट करने की जगह माउंट करें।
 - Provider के अंदर `useEditorContext` से एडिटर और `useIsActive` से बटन की सक्रिय स्थिति पाएँ। `useEditorState` एडिटर से निकली वैल्यू को सब्सक्राइब करता है।

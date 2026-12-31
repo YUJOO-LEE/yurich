@@ -1,6 +1,6 @@
 # React hooks {#use-editor}
 
-Import the hooks from `yurich` and call them at the top level of a React component.
+Call hooks at the top level of a React component. Import `useToolbarButton` from `yurich/toolbar` and the other hooks from `yurich`.
 
 ## useEditor() {#use-editor-hook}
 
@@ -71,6 +71,26 @@ Subscribes to a command or format for a toolbar button’s pressed state.
 ```ts
 const bold = useIsActive(editor, 'toggleBold');
 const h2 = useIsActive(editor, 'setHeading', 2);
+```
+
+## useToolbarButton() {#use-toolbar-button}
+
+`useToolbarButton(editor: EditorInstance, command: string, value?: unknown)`
+`useToolbarButton(editor: EditorInstance, action: (editor: EditorInstance) => void)`
+
+Spread the returned props onto a `<button>`. The hook sets `type="button"`, disables the button while the editor is read-only or unmounted, preserves the selection and focuses the editor before running the command.
+
+A command name also sets `aria-pressed`. For a one-time action, pass a callback that receives the focused editor. To control focus yourself, use your own event handlers and `editor.execute()`.
+
+<!-- example:use-toolbar-button -->
+```tsx
+import type { EditorInstance } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
+
+export function BoldButton({ editor }: { editor: EditorInstance }) {
+  const bold = useToolbarButton(editor, 'toggleBold');
+  return <button {...bold}>{{copy:bold}}</button>;
+}
 ```
 
 ## useCanUndo() {#use-can-undo}

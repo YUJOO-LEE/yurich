@@ -1,15 +1,15 @@
 import { Code, Eye, Pencil, Save } from 'lucide-static';
 import type { Token } from 'marked';
-import { localizeExample } from '../example-copy.ts';
-import { documentExamples, exampleFallbacks, exampleLabels, readExamples, workspaceLabels, type ExampleId } from '../examples.ts';
-import { draftLabels } from '../form-labels.ts';
-import { locales, type Locale } from '../locales.ts';
+import { localizeExample } from '../examples/localize.ts';
+import { documentExamples, exampleFallbacks, readExamples, type ExampleId } from '../examples/catalog.ts';
+import { draftLabels } from '../i18n/form-labels.ts';
+import { locales, type Locale } from '../i18n/locales.ts';
 import { escapeHtml, htmlToken, icon, renderMarkdown } from './markup.ts';
 
 export function exampleFrame(id: ExampleId, locale: Locale) {
-  const [live, exampleResult, output] = exampleLabels[locale];
+  const { liveExample, exampleResult, output, noScript } = locales[locale];
   const draft = id === 'persistence' ? draftLabels[locale] : null;
-  const input = draft?.draft ?? live;
+  const input = draft?.draft ?? liveExample;
   const result = draft?.savedHTML ?? exampleResult;
   const liveDocument = id === 'persistence' ? '' : '<div class="sample-document" data-example-result><noscript>'
     + localizeExample(exampleFallbacks[id], locale) + '</noscript></div>';
@@ -18,21 +18,21 @@ export function exampleFrame(id: ExampleId, locale: Locale) {
     + '<div class="example-label"><span>' + icon(Pencil) + escapeHtml(input) + '</span></div>'
     + '<div class="example-toolbar" data-example-toolbar></div>'
     + '<div class="example-pane-body"><div class="example-mount" data-example="' + id + '" data-example-locale="' + locale + '" data-output-label="'
-    + escapeHtml(output) + '"></div><noscript><p>' + escapeHtml(locales[locale].noScript)
+    + escapeHtml(output) + '"></div><noscript><p>' + escapeHtml(noScript)
     + '</p></noscript></div></section><section class="example-pane example-result" aria-label="' + escapeHtml(result)
     + '"><div class="example-label"><span>' + icon(draft ? Save : Eye) + escapeHtml(result) + '</span></div>'
     + '<div class="example-pane-body">' + liveDocument + '<div class="example-readout" data-example-readout></div></div></section></div>';
 }
 
 export function workspace(id: ExampleId, locale: Locale, preview: string, code: string) {
-  const [previewLabel, codeLabel] = workspaceLabels[locale];
+  const { previewLabel, codeLabel, liveExample } = locales[locale];
   const tabs = [
     { view: 'preview', label: previewLabel, glyph: Eye },
     { view: 'code', label: codeLabel, glyph: Code },
   ].map(({ view, label, glyph }) => '<button type="button" role="tab" id="' + id + '-tab-' + view
     + '" aria-controls="' + id + '-' + view + '">' + icon(glyph) + escapeHtml(label) + '</button>').join('');
   return '<div class="example-workspace" data-workspace><div class="workspace-tabs" role="tablist" aria-label="'
-    + escapeHtml(exampleLabels[locale][0]) + '" hidden>' + tabs + '</div>'
+    + escapeHtml(liveExample) + '" hidden>' + tabs + '</div>'
     + '<div class="workspace-preview" id="' + id + '-preview">' + preview + '</div>'
     + '<div class="workspace-code" id="' + id + '-code">' + code + '</div></div>';
 }

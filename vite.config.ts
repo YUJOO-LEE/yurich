@@ -7,6 +7,7 @@ import { bundleBudget } from './scripts/bundle-budget.ts'
 
 const entry = {
   index: resolve(import.meta.dirname, 'src/index.ts'),
+  toolbar: resolve(import.meta.dirname, 'src/toolbar.ts'),
   image: resolve(import.meta.dirname, 'src/image.ts'),
   suggestion: resolve(import.meta.dirname, 'src/suggestion.ts'),
   'task-list': resolve(import.meta.dirname, 'src/task-list.ts'),

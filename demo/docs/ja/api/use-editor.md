@@ -1,6 +1,6 @@
 # React フック {#use-editor}
 
-`yurich` からインポートし、React コンポーネントのトップレベルで呼び出します。
+React コンポーネントのトップレベルでフックを呼び出します。`useToolbarButton` は `yurich/toolbar` から、ほかのフックは `yurich` からインポートします。
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@
 書式やコマンドの有効状態を購読してボタンに反映します。
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+返されたプロパティを `<button>` に展開します。フックは `type="button"` を設定し、エディターが読み取り専用または未マウントのときはボタンを無効にします。選択範囲を維持し、エディターにフォーカスを移してからコマンドを実行します。
+
+コマンド名を渡すと `aria-pressed` も更新します。単発の操作には、フォーカスを受けたエディターを引数に取るコールバックを渡します。フォーカスを自分で制御する場合は、独自のイベントハンドラーで `editor.execute()` を呼び出します。
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

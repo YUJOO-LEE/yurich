@@ -1,6 +1,6 @@
 # 굵게 {#bold}
 
-`yurich`에서 `Bold`를 가져와 `extensions` 배열에 넣으세요. 툴바 버튼은 `toggleBold`를 실행하고 `useIsActive`로 굵게 상태를 확인합니다.
+`Bold`를 `extensions`에 추가하고 `useToolbarButton(editor, 'toggleBold')`로 버튼을 연결하세요. 훅이 선택 영역을 유지하고 버튼의 눌림 상태를 갱신합니다.
 
 1. 예문에서 “Yurich”만 선택하세요.
 2. **{{copy:bold}}**를 누르세요. 적용 결과에서 선택한 단어만 굵어집니다.
@@ -15,7 +15,7 @@
 
 # 기울임꼴 {#italic}
 
-`Italic`을 등록하고 버튼에 `toggleItalic`을 연결하세요. 버튼을 마우스로 눌렀을 때 선택을 잃지 않도록 `onMouseDown`에서 기본 동작을 막습니다.
+`Italic`을 등록하고 `useToolbarButton(editor, 'toggleItalic')`로 버튼을 연결하세요.
 
 1. 예문에서 “Yurich”만 선택하세요.
 2. **{{copy:italic}}**을 누르세요. 선택한 단어만 기울어집니다.
@@ -29,7 +29,7 @@
 
 # 밑줄 {#underline}
 
-`Underline`을 등록하고 `toggleUnderline`을 실행하세요. `useIsActive`의 반환값은 버튼의 `aria-pressed`에 연결합니다.
+`Underline`을 등록하고 `useToolbarButton(editor, 'toggleUnderline')`으로 버튼을 연결하세요.
 
 1. 예문에서 “Yurich”를 선택하세요.
 2. **{{copy:underline}}**을 누르세요. 선택한 단어에만 밑줄이 생깁니다.
@@ -106,7 +106,7 @@
 
 # 제목 {#heading}
 
-`Heading`을 등록하고 `setHeading`의 두 번째 인수로 1부터 6까지의 숫자를 전달하세요. `useIsActive(editor, 'setHeading', 2)`를 쓰면 H2가 적용됐는지 확인할 수 있습니다.
+`Heading`을 등록하고 제목 수준을 1부터 6까지의 숫자로 지정하세요. H2 버튼에는 `useToolbarButton(editor, 'setHeading', 2)`를 사용합니다.
 
 1. 첫 문단 “{{copy:headingSample}}”에 커서를 놓으세요.
 2. **{{copy:headingTwo}}**를 누르세요. 첫 문단이 2단계 제목으로 바뀝니다.
@@ -178,15 +178,16 @@
 
 # 코드 구문 강조 {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+구문 강조가 필요하면 `CodeHighlight`만 등록하세요. [코드 블록](/yurich/features/code-block/) 기능도 함께 사용할 수 있습니다.
 
-1. 예제에서 `const`와 과일 이름이 서로 다른 색으로 표시되는지 확인하세요.
-2. 코드에 커서를 놓고 **TypeScript**를 누른 다음 `fruit` 뒤에 `: string`을 입력하세요.
-3. **{{copy:codeBlock}}**을 누르면 일반 문단으로 바뀌고 구문 색상이 사라집니다.
+1. **TypeScript**를 누르세요. 일반 문단이 TypeScript 코드 블록으로 바뀝니다.
+2. 편집기에서 `const`, `string`, `"{{copy:apple}}"`가 서로 다른 색으로 표시됩니다.
+3. **{{copy:codeBlock}}**을 누르세요. 같은 내용이 일반 문단으로 돌아옵니다.
 
 | 동작 | 결과 |
 | --- | --- |
-| 언어 | 언어를 지정하지 않으면 JavaScript 기준으로 색을 입힙니다. 모르는 언어는 색 없이 표시합니다. |
+| 언어 변경 | `setCodeLanguage`는 블록의 언어를 지정합니다. 코드 내용은 그대로 유지합니다. |
+| 기본 언어 | 언어를 지정하지 않으면 JavaScript 기준으로 색을 입힙니다. 지원하지 않는 언어는 색 없이 표시합니다. |
 | HTML | 편집 화면에서만 구문에 색을 입힙니다. 저장한 HTML에는 언어가 남고 색상용 태그는 들어가지 않습니다. |
 | CSS | CSS Custom Highlight를 지원하는 브라우저에서 색상이 보입니다. 지원하지 않는 환경에서도 코드 편집은 가능합니다. |
 
@@ -214,7 +215,7 @@
 | 상황 | 동작 |
 | --- | --- |
 | HTML로 저장 | 예문을 코드 블록으로 바꾼 직후의 결과는 `{{copy:codeBlockResult}}`입니다. |
-| 구문 강조 | 앱에서 코드 테마와 구문 강조를 적용합니다. |
+| 구문 강조 | 코드에 색을 입히고 언어를 저장하려면 [`CodeHighlight`](/yurich/features/code-highlight/)만 등록하세요. |
 | 문장 안의 코드 | 짧은 표현에는 [인라인 코드](/yurich/features/code/)를 사용하세요. |
 
 # 텍스트 정렬 {#text-align}

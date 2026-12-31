@@ -34,7 +34,7 @@ React 18 이상 프로젝트에서는 `npm install yurich`로 시작할 수 있�
 | --- | --- |
 | `<p>안녕 Yurich</p>` | `<p>안녕 <strong>Yurich</strong></p>` |
 
-툴바는 `useIsActive`로 굵게 상태를 읽습니다. 실행 취소는 글과 선택 범위를 함께 되돌립니다. [굵게 예제에서 확인하기](/yurich/features/bold/)
+`useToolbarButton`은 선택한 글이 굵으면 버튼의 `aria-pressed`를 `true`로 설정합니다. 실행 취소는 글과 선택 범위를 함께 되돌립니다. [굵게 예제에서 확인하기](/yurich/features/bold/)
 
 ## 앱에서 어떻게 쓰나요? {#design}
 

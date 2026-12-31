@@ -4,7 +4,8 @@ Use `block()` to format an entire paragraph. Put the caret inside the paragraph 
 
 <!-- example:custom-block -->
 ```tsx
-import { block, EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { block, EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 const Callout = block({ name: 'callout', tag: 'aside' });
 
@@ -13,18 +14,11 @@ export function CalloutEditor() {
     extensions: [Callout],
     initialValue: {{html:calloutSample}},
   });
-  const active = useIsActive(editor, 'toggleCallout');
+  const callout = useToolbarButton(editor, 'toggleCallout');
 
   return (
     <EditorProvider editor={editor}>
-      <button
-        type="button"
-        aria-pressed={active}
-        onMouseDown={event => event.preventDefault()}
-        onClick={() => editor.execute('toggleCallout')}
-      >
-        {{copy:callout}}
-      </button>
+      <button {...callout}>{{copy:callout}}</button>
       <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>
   );

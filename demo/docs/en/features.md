@@ -58,7 +58,7 @@ See [Save and restore HTML](/yurich/#save-and-restore-html) for a full example.
 
 ## React integration
 
-[Reactive React state](/yurich/features/react-state/)
+[Reactive React state](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Create the editor with `useEditor`, pass it to `EditorProvider`, and mount the editable area with `EditorContent`.
 - Use `useEditorContext` for controls inside the provider and `useIsActive` for pressed states. `useEditorState` can subscribe to a value derived from the editor.

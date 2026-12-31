@@ -1,6 +1,6 @@
 # React-Hooks {#use-editor}
 
-Hooks aus `yurich` auf der obersten Ebene einer React-Komponente aufrufen.
+Rufe Hooks auf der obersten Ebene einer React-Komponente auf. Importiere `useToolbarButton` aus `yurich/toolbar` und die übrigen Hooks aus `yurich`.
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@ Aktualisiert die Komponente bei Wertänderungen. Ständig neue Objekte verursach
 Abonniert den aktiven Zustand eines Befehls oder Formats für die Symbolleiste.
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+Übergib die zurückgegebenen Props an ein `<button>`-Element. Der Hook setzt `type="button"` und deaktiviert die Schaltfläche, wenn der Editor schreibgeschützt oder nicht eingebunden ist. Er behält die Auswahl bei und fokussiert den Editor vor der Ausführung.
+
+Bei einem Befehlsnamen setzt der Hook auch `aria-pressed`. Für einzelne Aktionen erhält eine Callback-Funktion den fokussierten Editor. Für eine eigene Fokussteuerung rufe `editor.execute()` in deinem Event-Handler auf.
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

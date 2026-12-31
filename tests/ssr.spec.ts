@@ -7,12 +7,14 @@ import {
 import { CodeHighlight } from '../src/code-highlight';
 import { Table } from '../src/table';
 import { TaskList } from '../src/task-list';
+import { useToolbarButton } from '../src/toolbar';
 
 const Button = () => {
   const editor = useEditorContext();
-  const active = useIsActive(editor, 'toggleBold');
-  const canUndo = useCanUndo(editor);
-  return createElement('button', { 'aria-pressed': active, disabled: !canUndo }, 'B');
+  const bold = useToolbarButton(editor, 'toggleBold');
+  expect(bold['aria-pressed']).toBe(useIsActive(editor, 'toggleBold'));
+  expect(useCanUndo(editor)).toBe(false);
+  return createElement('button', bold, 'B');
 };
 
 const App = () => {
@@ -28,6 +30,7 @@ const App = () => {
 test('renders on the server without a DOM', () => {
   const markup = renderToString(createElement(App));
   expect(markup).toContain('aria-pressed="false"');
+  expect(markup).toContain('disabled=""');
 });
 
 test('app-owned Markdown metadata does not enable the optional methods', () => {

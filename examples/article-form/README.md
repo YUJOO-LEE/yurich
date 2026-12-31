@@ -1,11 +1,14 @@
 # Article form with Yurich
 
-This standalone React app installs [`yurich`](https://www.npmjs.com/package/yurich) from npm. It uses a custom Bold button, submits the editor's HTML, and saves and restores one draft in the browser.
+This React app uses the local Yurich package. It connects a custom Bold button with `useToolbarButton`, submits the editor's HTML, and saves and restores one draft in the browser.
 
-From this directory, run the following commands with Node.js 22.12+ or 24+.
+Build the package from the repository root, then install the example with Node.js 22.12+ or 24+.
 
 ```sh
-npm install
+pnpm install
+pnpm build
+cd examples/article-form
+npm install --install-links
 npm run dev
 ```
 

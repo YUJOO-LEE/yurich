@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib';
 import type { Plugin } from 'vite';
 
 const coreBudget = 14_500;
-const optionalExtension = /[/\\]src[/\\](?:image|suggestion|task-list|table|code-highlight)(?:\.ts$|[/\\])/;
+const optionalExtension = /[/\\]src[/\\](?:toolbar|image|suggestion|task-list|table|code-highlight)(?:\.ts$|[/\\])/;
 const highlighter = /[/\\]node_modules[/\\]highlight\.js[/\\]/;
 const markdownModule = /[/\\](?:node_modules[/\\]marked(?:[/\\]|$)|src[/\\]markdown(?:\.ts$|[/\\]))/;
 

@@ -97,4 +97,4 @@ Liest den Inline-Stil des ersten ausgewählten Blocks. Ohne Wert ist das Ergebni
 
 [React-Zustand anbinden](/yurich/features/react-state/)
 
-[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)
+[useToolbarButton](/yurich/api/use-editor/#use-toolbar-button) · [useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

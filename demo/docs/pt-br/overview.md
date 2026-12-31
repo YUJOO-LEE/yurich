@@ -34,7 +34,7 @@ Registrar `Bold` habilita o comando `toggleBold` e permite usar `<strong>` no do
 | --- | --- |
 | `<p>Olá Yurich</p>` | `<p>Olá <strong>Yurich</strong></p>` |
 
-O Yurich registra a alteração e a seleção no histórico. A barra de ferramentas pode usar `useIsActive` para saber se a seleção está em negrito.
+O Yurich registra a alteração e a seleção no histórico. A barra de ferramentas pode usar `useToolbarButton` para saber se a seleção está em negrito.
 
 ## Exemplos de uso {#design}
 

@@ -4,7 +4,8 @@ Use `mark()` to add a format to part of a line. Select **Yurich** and click **{{
 
 <!-- example:custom-mark -->
 ```tsx
-import { mark, EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+import { mark, EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 const Highlight = mark({ name: 'highlight', tag: 'mark', shortcut: 'Mod+Shift+H' });
 
@@ -13,18 +14,11 @@ export function HighlightEditor() {
     extensions: [Highlight],
     initialValue: {{html:boldSample}},
   });
-  const active = useIsActive(editor, 'toggleHighlight');
+  const highlight = useToolbarButton(editor, 'toggleHighlight');
 
   return (
     <EditorProvider editor={editor}>
-      <button
-        type="button"
-        aria-pressed={active}
-        onMouseDown={event => event.preventDefault()}
-        onClick={() => editor.execute('toggleHighlight')}
-      >
-        {{copy:highlight}}
-      </button>
+      <button {...highlight}>{{copy:highlight}}</button>
       <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>
   );

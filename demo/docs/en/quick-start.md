@@ -38,32 +38,10 @@ Select **{{articleSelection}}**, click **{{articleBold}}** and submit with **{{a
 
 <!-- example:article -->
 ```tsx
-import {
-  Bold,
-  EditorContent,
-  EditorProvider,
-  useEditor,
-  useEditorContext,
-  useIsActive,
-} from 'yurich';
+import { Bold, EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 
 const labels = {{copy:articleLabels}};
-
-function BoldButton({ label }: { label: string }) {
-  const editor = useEditorContext();
-  const active = useIsActive(editor, 'toggleBold');
-
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onMouseDown={event => event.preventDefault()}
-      onClick={() => editor.execute('toggleBold')}
-    >
-      {label}
-    </button>
-  );
-}
 
 export function ArticleEditor({
   onSave,
@@ -74,6 +52,7 @@ export function ArticleEditor({
     extensions: [Bold],
     initialValue: {{js:articleInitial}},
   });
+  const bold = useToolbarButton(editor, 'toggleBold');
 
   return (
     <form onSubmit={event => {
@@ -82,7 +61,7 @@ export function ArticleEditor({
     }}>
       <EditorProvider editor={editor}>
         <div role="toolbar" aria-label={labels.toolbar}>
-          <BoldButton label={labels.bold} />
+          <button {...bold}>{labels.bold}</button>
         </div>
         <EditorContent className="article-editor" ariaLabel={labels.body} />
       </EditorProvider>

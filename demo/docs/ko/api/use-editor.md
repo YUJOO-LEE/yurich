@@ -1,6 +1,6 @@
 # React 훅 {#use-editor}
 
-`yurich`에서 훅을 가져와 React 컴포넌트의 최상위에서 호출하세요.
+React 컴포넌트 최상위에서 훅을 호출하세요. `useToolbarButton`은 `yurich/toolbar`에서, 나머지 훅은 `yurich`에서 가져옵니다.
 
 {{member:use-editor-hook}}
 
@@ -39,6 +39,14 @@
 선택 영역에 적용된 서식을 구독해 툴바 버튼의 눌림 상태를 갱신합니다.
 
 {{example:use-is-active}}
+
+{{member:use-toolbar-button}}
+
+반환한 속성을 `<button>`에 펼쳐 넣으세요. 훅은 `type="button"`을 지정하고 편집기가 읽기 전용이거나 마운트되지 않았을 때 버튼을 비활성화합니다. 버튼을 누르면 선택 영역을 유지하고 편집기에 포커스를 옮긴 뒤 명령을 실행합니다.
+
+명령 이름을 넘기면 `aria-pressed`도 갱신합니다. 한 번만 실행하는 작업에는 콜백을 넘기세요. 콜백은 포커스를 받은 편집기를 인수로 받습니다. 포커스를 직접 제어하려면 이벤트 핸들러에서 `editor.execute()`를 호출하세요.
+
+{{example:use-toolbar-button}}
 
 {{member:use-can-undo}}
 

@@ -97,4 +97,4 @@ Lit le style en ligne du premier bloc sélectionné ou renvoie `null` si la prop
 
 [État React](/yurich/features/react-state/)
 
-[useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)
+[useToolbarButton](/yurich/api/use-editor/#use-toolbar-button) · [useEditorState](/yurich/api/use-editor/#use-editor-state) · [useIsActive](/yurich/api/use-editor/#use-is-active)

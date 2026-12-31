@@ -1,6 +1,5 @@
 import { ArrowRight, ArrowUpRight, ChevronDown, Globe, Menu, Save } from 'lucide-static';
-import { docsMenu } from '../feature-catalog.ts';
-import { locales } from '../locales.ts';
+import { locales } from '../i18n/locales.ts';
 import { renderArticle } from './article.ts';
 import { readCatalog } from './catalog.ts';
 import type { DocumentationContent } from './content.ts';
@@ -15,45 +14,46 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
   const { locale, section, guide } = page;
   const copy = locales[locale];
   const guideCopy = readGuideCopy(locale);
-  const source = documentSource(locale, page.markdown, guide, guideCopy);
-  const tokens = markdown.lexer(source);
-  const title = tokens.find(token => token.type === 'heading' && token.depth === 1);
-  const titleText = title && 'text' in title && typeof title.text === 'string' ? heading(title.text).label : copy[section];
-  const paragraph = tokens.find(token => token.type === 'paragraph');
-  const description = plainText(section !== 'home' && paragraph && 'text' in paragraph && typeof paragraph.text === 'string'
-    ? paragraph.text
-    : copy.intro);
-  const pageTitle = documentTitle(page) + ' · Yurich';
+  const tokens = markdown.lexer(documentSource(locale, page.markdown, guide, guideCopy));
   const outline = subheadings(tokens);
-  const outlineLinks = outline.map(({ id, label }) => '<a href="#' + id + '">' + escapeHtml(label) + '</a>').join('\n');
   const localeRoot = publicUrl(localePath(locale, ''));
-  const localizedCopy = Object.fromEntries(Object.entries(copy).map(([key, value]) => [key, escapeHtml(value)]));
   const homeSections = section === 'home' ? outline
     : subheadings(markdown.lexer(documentSource(locale, sections.home.markdown)));
-  const liveDemo = { id: 'live-demo', label: copy.demo };
   const [quickStartSection, ...otherHomeSections] = homeSections;
   const quickStartUrl = localeRoot + '#' + quickStartSection.id;
-  const homeLinks = [liveDemo, ...otherHomeSections];
-  const featureIndex = section === 'features' && !guide;
-  const featureSections = featureIndex ? outline
+  const featureSections = section === 'features' && !guide ? outline
     : subheadings(markdown.lexer(documentSource(locale, sections.features.markdown)));
 
   const catalog = readCatalog(content, locale, localeRoot, featureSections, guideCopy);
   const { primaryNavigation, renderNavigation } = renderDocumentationNavigation(
-    site, page, quickStartUrl, homeLinks, catalog,
+    site, page, quickStartUrl, [{ id: 'live-demo', label: copy.demo }, ...otherHomeSections], catalog,
   );
+
+  const title = tokens.find(token => token.type === 'heading' && token.depth === 1);
+  const titleText = title && 'text' in title && typeof title.text === 'string' ? heading(title.text).label : copy[section];
+  const paragraph = tokens.find(token => token.type === 'paragraph');
+  const outlineLinks = outline.map(({ id, label }) => '<a href="#' + id + '">' + escapeHtml(label) + '</a>').join('\n');
+  const localizedCopy = Object.fromEntries(Object.entries(copy).map(([key, value]) => [key, escapeHtml(value)]));
   const { breadcrumbs, slots: articleSlots } = renderArticle({
     site, page, tokens, quickStart: { url: quickStartUrl, label: quickStartSection.label }, catalog,
     localizedCopy, title: titleText, paragraph, outlineLinks,
   });
-  const slots: Record<string, string> = {
+
+  const description = plainText(section !== 'home' && paragraph && 'text' in paragraph && typeof paragraph.text === 'string'
+    ? paragraph.text
+    : copy.intro);
+  const pageTitle = documentTitle(page) + ' · Yurich';
+  const shell = template
+    .replace('<!-- header -->', () => read('templates/header.html'))
+    .replace('<!-- sidebar -->', () => read('templates/sidebar.html'))
+    .replace('<!-- footer -->', () => read('templates/footer.html'));
+  return interpolate(shell, {
     ...localizedCopy,
     pageTitle: escapeHtml(pageTitle),
     description: escapeHtml(description),
     ...articleSlots,
     quickStartLabel: escapeHtml(quickStartSection.label),
     sectionNavHidden: outline.length ? '' : ' hidden',
-    docsMenu: escapeHtml(docsMenu[locale]),
     primaryNavigation,
     navigation: renderNavigation('desktop'),
     mobileNavigation: renderNavigation('mobile'),
@@ -70,10 +70,5 @@ export function renderPage(site: DocumentationSite, content: DocumentationConten
     chevronIcon: icon(ChevronDown),
     menuIcon: icon(Menu),
     outline: outlineLinks,
-  };
-  const shell = template
-    .replace('<!-- header -->', () => read('header.html'))
-    .replace('<!-- sidebar -->', () => read('sidebar.html'))
-    .replace('<!-- footer -->', () => read('footer.html'));
-  return interpolate(shell, slots);
+  });
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { MarkdownEditorInstance } from '../src';
-import { caret, execute, expectHTML, getHTML, openHarness, paste, undoKey } from './helpers';
+import { caret, execute, expectHTML, getHTML, openHarness, paste, redo, undo, undoKey } from './helpers';
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Exercises Chromium Trusted Types enforcement');
 
@@ -29,9 +29,9 @@ test('HTML replacement, rich paste, and history work without a Trusted Types pol
   await paste(page, { html: ' <em>there</em>', text: ' there' });
   await expect(page.locator('.editor-a em')).toHaveText('there');
   const pasted = await getHTML(page);
-  await page.evaluate(() => window.harness.editors.a.history.undo());
+  await undo(page);
   expect(await getHTML(page)).toBe(source);
-  await page.evaluate(() => window.harness.editors.a.history.redo());
+  await redo(page);
   expect(await getHTML(page)).toBe(pasted);
 });
 

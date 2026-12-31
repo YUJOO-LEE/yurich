@@ -1,6 +1,6 @@
 # Tebal {#bold}
 
-Tambahkan `Bold` ke `extensions` dan hubungkan tombol ke `toggleBold`.
+Tambahkan `Bold` ke `extensions` dan hubungkan tombol dengan `useToolbarButton(editor, 'toggleBold')`. Hook mempertahankan pilihan dan memperbarui status tombol.
 
 1. Pilih “Yurich” lalu klik **{{copy:bold}}**. Keluaran memuat `<strong>Yurich</strong>`.
 2. Klik lagi untuk melepas format.
@@ -12,7 +12,7 @@ Tambahkan `Bold` ke `extensions` dan hubungkan tombol ke `toggleBold`.
 
 # Miring {#italic}
 
-Aktifkan `Italic` untuk menjalankan `toggleItalic` pada pilihan teks.
+Aktifkan `Italic` dan hubungkan tombol dengan `useToolbarButton(editor, 'toggleItalic')`.
 
 1. Pilih “Yurich” dan klik **{{copy:italic}}** untuk menghasilkan `<em>Yurich</em>`.
 2. Klik tombol yang sama lagi untuk menghapus format.
@@ -165,14 +165,15 @@ Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 
 # Pewarnaan sintaks {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+Cukup daftarkan `CodeHighlight` untuk menyorot sintaks. Ekstensi ini juga menyediakan [blok kode](/yurich/features/code-block/).
 
-1. Bandingkan warna `const` dengan warna nama buah.
-2. Klik kode, pilih **TypeScript**, lalu tambahkan `: string` setelah `fruit`.
-3. Klik **{{copy:codeBlock}}**. Kode kembali menjadi paragraf dan warna sintaks hilang.
+1. Klik **TypeScript**. Paragraf biasa berubah menjadi blok kode TypeScript.
+2. Di editor, `const`, `string`, dan `"{{copy:apple}}"` tampil dengan warna berbeda.
+3. Klik **{{copy:codeBlock}}**. Teks yang sama kembali menjadi paragraf biasa.
 
 | Tindakan | Hasil |
 | --- | --- |
+| Pilihan bahasa | `setCodeLanguage` mengubah paragraf yang dipilih menjadi blok kode dan menetapkan bahasanya tanpa mengubah teks. |
 | Bahasa | Bahasa default adalah JavaScript. Bahasa yang tidak dikenal tidak diberi warna. |
 | HTML | Warna hanya muncul di editor. HTML menyimpan bahasa tanpa tag warna. |
 | CSS | Tanpa dukungan CSS Custom Highlight, kode tetap dapat diedit tanpa warna. |
@@ -199,7 +200,7 @@ Aktifkan `CodeBlock` dan gunakan `toggleCodeBlock` untuk membuat `<pre>`.
 
 | Situasi | Perilaku |
 | --- | --- |
-| Penyorotan | Tambahkan penyorotan sintaks melalui aplikasi. |
+| Penyorotan | Untuk mewarnai kode dan menyimpan bahasanya, cukup daftarkan [`CodeHighlight`](/yurich/features/code-highlight/). |
 | Teks biasa | Jeda baris tetap ada saat menempel teks polos di blok. |
 
 # Perataan teks {#text-align}

@@ -1,6 +1,6 @@
 # 太字 {#bold}
 
-`Bold` を `extensions` に追加し、ボタンから `toggleBold` を実行します。
+`Bold` を `extensions` に追加し、`useToolbarButton(editor, 'toggleBold')` でボタンに接続します。フックが選択範囲を維持し、ボタンの押下状態を更新します。
 
 1. 「Yurich」を選択して **{{copy:bold}}** を押すと `<strong>Yurich</strong>` になります。
 2. 再度押すと解除できます。
@@ -13,7 +13,7 @@
 
 # 斜体 {#italic}
 
-`Italic` を有効にして `toggleItalic` を接続します。`onMouseDown` で選択を維持します。
+`Italic` を有効にし、`useToolbarButton(editor, 'toggleItalic')` でボタンに接続します。
 
 1. 「Yurich」を選択して **{{copy:italic}}** を押すと `<em>Yurich</em>` になります。
 2. もう一度同じボタンを押すと、書式が解除されます。
@@ -166,14 +166,15 @@
 
 # 構文ハイライト {#code-highlight}
 
-`useEditor({ extensions: [CodeHighlight] })`
+構文を色分けする場合は `CodeHighlight` だけを登録します。[コードブロック](/yurich/features/code-block/)の機能も含まれています。
 
-1. `const` と果物の名前の色を比べます。
-2. コードにカーソルを置き、**TypeScript** を押して `fruit` の後に `: string` を追加します。
-3. **{{copy:codeBlock}}** を押すと段落に戻り、色が消えます。
+1. **TypeScript** を押すと、通常の段落が TypeScript のコードブロックに変わります。
+2. エディターで `const`、`string`、`"{{copy:apple}}"` がそれぞれ違う色で表示されます。
+3. **{{copy:codeBlock}}** を押すと、テキストを保ったまま通常の段落に戻ります。
 
 | 操作 | 結果 |
 | --- | --- |
+| 言語の設定 | `setCodeLanguage` は選択した段落をコードブロックに変えて言語を設定します。テキストは変わりません。 |
 | 言語 | 言語を省略すると JavaScript、未対応の言語では色なしで表示します。 |
 | HTML | 色は編集時だけ表示されます。保存した HTML には言語が残り、色指定のタグは入りません。 |
 | CSS | CSS Custom Highlight 非対応のブラウザーでも色なしで編集できます。 |
@@ -200,7 +201,7 @@
 
 | 操作・設定 | 動作 |
 | --- | --- |
-| 構文の強調 | ハイライトはアプリ側で追加できます。 |
+| 構文の強調 | コードを色分けし、言語も保存する場合は [`CodeHighlight`](/yurich/features/code-highlight/) だけを登録します。 |
 | プレーンテキスト | プレーンテキストを貼り付けても改行が保たれます。 |
 
 # テキストの配置 {#text-align}
