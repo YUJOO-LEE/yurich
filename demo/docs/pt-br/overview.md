@@ -20,7 +20,7 @@ As extensões ativas definem o HTML permitido. Só com `Bold`, um título colado
 
 ### Suporte teclado e composição de texto
 
-O editor oferece uma caixa de texto multilinha acessível e atalhos das extensões. Use `ariaLabel` no campo e `aria-pressed` nos botões de alternância. Yurich aguarda a composição do IME terminar para normalizar o bloco. [Veja o comportamento do IME](/yurich/features/ime/)
+O editor oferece uma caixa de texto multilinha acessível e atalhos das extensões. Nomeie o campo com `ariaLabel`. O hook da barra de ferramentas define `aria-pressed` nos botões de alternância. Yurich aguarda a composição do IME terminar para normalizar o bloco. [Veja o comportamento do IME](/yurich/features/ime/)
 
 ## Como funciona o botão de negrito {#architecture}
 

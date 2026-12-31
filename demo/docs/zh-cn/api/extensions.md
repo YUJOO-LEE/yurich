@@ -51,6 +51,6 @@
 | `blockStyles?` | `Record<string, readonly string[]>` | 块允许使用的 CSS 属性及值 |
 | `commands?` | `Record<string, CommandFn>` | 将命令名映射到接收编辑器实例和值的函数 |
 | `keyboardShortcuts?` | `Record<string, string>` | 将按键组合映射到命令 |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 返回当前选区的激活状态 |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 返回当前格式的激活状态。按命令名绑定自定义切换按钮时，`useToolbarButton` 使用此值设置 `aria-pressed`。 |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

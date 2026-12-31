@@ -240,13 +240,21 @@
   pointer-events: none;
   color: var(--editor-placeholder);
 }
-#task-list-preview li[data-checked] { list-style: none; }
+#task-list-preview ul > li[data-checked] { list-style: none; }
 #task-list-preview ul { padding-inline-start: 0; }
+#task-list-preview li[data-checked] {
+  position: relative;
+  min-block-size: 1lh;
+  padding-inline-start: 1.5em;
+}
 #task-list-preview input[type="checkbox"] {
-  width: 1.1em;
-  height: 1.1em;
-  margin: 0 0.5em 0 0;
-  vertical-align: middle;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((1lh - 1em) / 2);
+  font: inherit;
+  width: 1em;
+  height: 1em;
+  margin: 0;
   accent-color: var(--accent);
 }
 #table-preview table {

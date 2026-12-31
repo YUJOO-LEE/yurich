@@ -3,7 +3,7 @@ import { canonicalSpec, type ResolvedMark, type Schema } from './schema';
 import { getOutputDocument } from './sanitize';
 import { isAtomic, isList, unwrap } from './dom';
 import { isAllowedAttributeName, validatedMarkAttributes } from './html-policy';
-import { collapseToEnd, isBackward, keepTextSelection } from './selection';
+import { collapseToEnd, isBackward, keepTextSelection, selectedNodes, SHOW_TEXT } from './selection';
 import { enclosingFormat } from './blocks';
 
 export const isolatePiece = (node: Text, start: number, end: number): Text => {
@@ -14,22 +14,15 @@ export const isolatePiece = (node: Text, start: number, end: number): Text => {
 const selectedTextNodes = (root: HTMLElement, range: Range, split = false): Text[] => {
   const ancestor = range.commonAncestorContainer;
   if (ancestor instanceof Text) return [isolatePiece(ancestor, range.startOffset, range.endOffset)];
-  const walker = document.createTreeWalker(ancestor, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-
-  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    if (!range.intersectsNode(node) || isAtomic(node)) continue;
+  return selectedNodes(ancestor, range, range.startContainer, SHOW_TEXT, node => {
+    if (!(node instanceof Text) || isAtomic(node)) return;
     // Text directly under the root or a list is whitespace between blocks, not content
-    if (node.parentNode === root || isList(node.parentNode)) continue;
+    if (node.parentNode === root || isList(node.parentNode)) return;
 
     const start = node === range.startContainer ? range.startOffset : 0;
     const end = node === range.endContainer ? range.endOffset : node.length;
-    if (start >= end) continue;
-    const target = split ? isolatePiece(node, start, end) : node;
-    if (target !== node) walker.currentNode = target;
-    nodes.push(target);
-  }
-  return nodes;
+    if (start < end) return split ? isolatePiece(node, start, end) : node;
+  });
 };
 
 const setAttributes = (el: Element, spec: MarkSpec, attrs: Record<string, string>, text: string): void => {
@@ -141,10 +134,10 @@ export const clearFormatting = (root: HTMLElement, range: Range, schema: Schema)
   }
 
   // Split only the two boundaries. Whole marks inside the range can then be unwrapped once.
-  const end = range.cloneRange();
-  end.collapse(false);
   const first = new Text();
   const last = new Text();
+  const end = range.cloneRange();
+  end.collapse(false);
   end.insertNode(last);
   range.insertNode(first);
   strip(first);

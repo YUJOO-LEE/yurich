@@ -4,6 +4,69 @@ import { openBlock } from './fixtures';
 
 const tasks = '<ul><li data-checked="true">First</li><li data-checked="false">Second</li></ul>';
 
+test('numbered tasks keep their list, checked state and order on HTML import and paste', async ({ page }) => {
+  const numbered = '<ol><li data-checked="true">First</li><li data-checked="false">Second</li></ol>';
+  const root = await openBlock(page, 'TaskList', numbered);
+  const original = await getHTML(page);
+  expect(original).toContain('<ol>');
+  await page.evaluate(() => window.harness.editors.a.clearContent());
+  await paste(page, { html: original });
+  expect(await getHTML(page)).toBe(original);
+  expect((await getJSON(page)).content[0]).toMatchObject({
+    type: 'orderedList',
+    content: [{ type: 'taskItem', attrs: { checked: true } }, { type: 'taskItem', attrs: { checked: false } }],
+  });
+  await caret(page, 'First');
+  await page.keyboard.press('Enter');
+  await expect(root.locator('ol > li')).toHaveText(['First', '', 'Second']);
+  await expect(root.getByRole('checkbox').nth(1)).not.toBeChecked();
+  await undo(page);
+  expect(await getHTML(page)).toBe(original);
+});
+
+test('TaskList alone does not enable ordinary list typing shortcuts', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '<p>Apple</p><p>Pear</p>');
+  await caret(page, 'Apple', 'start');
+  await page.keyboard.type('1. ');
+  await caret(page, 'Pear', 'start');
+  await page.keyboard.type('- ');
+  await expect(root.locator('p')).toHaveText(['1. Apple', '- Pear']);
+});
+
+test('undo and redo preserve edits to nested tasks and their siblings', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '<ul><li data-checked="false">Parent' + tasks + '</li></ul>');
+  for (const text of ['First', 'Parent', 'Second']) {
+    await caret(page, text);
+    const before = await root.innerHTML();
+    await page.evaluate(() => window.harness.editors.a.insertText('🍐 & <'));
+    const after = await root.innerHTML();
+    expect(after).not.toBe(before);
+    await undo(page);
+    expect(await root.innerHTML()).toBe(before);
+    await redo(page);
+    expect(await root.innerHTML()).toBe(after);
+  }
+});
+
+test('undo sees edits made while the task extension was disabled', async ({ page }) => {
+  await openBlock(page, 'TaskList', tasks + '<p>Other</p>');
+  await caret(page, 'First');
+  await page.evaluate(() => {
+    const { editors: { a }, extensions, TaskList } = window.harness;
+    a.insertText('1');
+    a.setOptions({ extensions });
+    a.change(() => (a.el!.querySelector('li')!.firstChild as Text).appendData('2'));
+    a.setOptions({ extensions: [...extensions, TaskList] });
+  });
+  await caret(page, 'Other');
+  await page.evaluate(() => window.harness.editors.a.insertText('!'));
+  const before = await getHTML(page);
+  await caret(page, 'First12');
+  await page.evaluate(() => window.harness.editors.a.insertText('!'));
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+});
+
 test('focusing a document that starts with a task puts input inside the first item', async ({ page }) => {
   const root = await openBlock(page, 'TaskList', tasks);
   await page.keyboard.type('A');
@@ -45,13 +108,31 @@ test('a focused checkbox has the task name and toggles its own item, independent
   await expect(boxes.last()).toHaveAccessibleName('Second item');
 });
 
-test('saved checkboxes get their accessible name from the visible task, excluding nested items', async ({ page }) => {
+test('live and saved checkbox names track edits to their own task, excluding nested items', async ({ page }) => {
   await openHarness(page);
   await page.evaluate(() => {
-    const { editors: { a }, toHTML, TaskList, Image, extensions } = window.harness;
+    const { editors: { a }, TaskList, Image, extensions } = window.harness;
     a.setOptions({ extensions: [TaskList, Image, ...extensions] });
     a.setHTML('<ul><li data-checked="true">Tea &amp; coffee<ul><li data-checked="false">Next</li></ul></li>' +
       '<li data-checked="false"><p><strong><img src="' + location.origin + '/fruit.png" alt="Apple"></strong></p></li></ul>');
+    a.focus();
+  });
+  const live = page.locator('.editor-a').getByRole('checkbox');
+  await expect(live.first()).toHaveAccessibleName('Tea & coffee');
+  await caret(page, 'coffee');
+  await page.keyboard.insertText(' beans');
+  await expect(live.first()).toHaveAccessibleName('Tea & coffee beans');
+  await page.evaluate(() => window.harness.editors.a.insertText('!'));
+  await expect(live.first()).toHaveAccessibleName('Tea & coffee beans!');
+  await undo(page);
+  await expect(live.first()).toHaveAccessibleName('Tea & coffee beans');
+  await caret(page, 'Next');
+  await page.keyboard.insertText(' task');
+  await expect(live.first()).toHaveAccessibleName('Tea & coffee beans');
+  await expect(live.nth(1)).toHaveAccessibleName('Next task');
+  await expect(live.last()).toHaveAccessibleName('Apple');
+  await page.evaluate(() => {
+    const { editors: { a }, toHTML } = window.harness;
     for (const html of [a.getHTML(), toHTML(a.el!, a.extensions)]) {
       const result = document.createElement('section');
       result.className = 'saved';
@@ -62,8 +143,8 @@ test('saved checkboxes get their accessible name from the visible task, excludin
   const boxes = page.locator('.saved').getByRole('checkbox');
   await expect(boxes).toHaveCount(6);
   for (const index of [0, 3]) {
-    await expect(boxes.nth(index)).toHaveAccessibleName('Tea & coffee');
-    await expect(boxes.nth(index + 1)).toHaveAccessibleName('Next');
+    await expect(boxes.nth(index)).toHaveAccessibleName('Tea & coffee beans');
+    await expect(boxes.nth(index + 1)).toHaveAccessibleName('Next task');
     await expect(boxes.nth(index + 2)).toHaveAccessibleName('Apple');
   }
 });
@@ -94,6 +175,38 @@ test('the space shortcut converts a bullet to a task in a separate undo step', a
   await expect(root.locator('li')).toHaveText('[ ]');
   await redoKey(page);
   await expect(box).not.toBeChecked();
+});
+
+test('a task shortcut works in a list paragraph and a cell, without changing a parent task', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '<ol><li><p>Fruit</p><p>Notes</p></li><li>Tea</li></ol>');
+  await caret(page, 'Notes', 'start');
+  await page.keyboard.type('[ ] ');
+  await expect(root.getByRole('checkbox')).toHaveCount(0);
+  await expect(root.locator('li > p').last()).toHaveText('[ ] Notes');
+  await caret(page, 'Fruit', 'start');
+  await page.keyboard.type('[x] Buy ');
+  await expect(root.locator('ol > li > input')).toBeChecked();
+  await expect(root.locator('li > p')).toHaveText(['Buy Fruit', '[ ] Notes']);
+  await caret(page, 'Tea', 'start');
+  await page.keyboard.type('[ ] ');
+  await expect(root.locator('ol > li > input').last()).not.toBeChecked();
+  await expect(root.locator('ol > li').last()).toHaveText('Tea');
+
+  await page.evaluate(() => {
+    const { editors: { a }, TaskList, Table } = window.harness;
+    a.setOptions({ extensions: [Table, TaskList] });
+    a.setHTML('<ul><li data-checked="false">Outer<table><tr><td></td><td>Pear</td></tr></table></li></ul>');
+  });
+  await root.locator('td p').first().evaluate(p => getSelection()!.collapse(p, 0));
+  await page.keyboard.type('[x] ');
+  await expect(root.locator('td li > input')).toBeChecked();
+  await expect(root.getByRole('checkbox').first()).not.toBeChecked();
+  await undoKey(page);
+  await expect(root.locator('td')).toHaveText(['[x]', 'Pear']);
+  await expect(root.getByRole('checkbox')).toHaveCount(1);
+  await redoKey(page);
+  await page.keyboard.type('Apple');
+  await expect(root.locator('td')).toHaveText(['Apple', 'Pear']);
 });
 
 test('forward Delete keeps the next task text, removes its checkbox, and undoes in one step', async ({ page }) => {
@@ -127,6 +240,64 @@ test('splitting a task containing a paragraph creates one line, and lifting keep
   expect(await getHTML(page)).toBe('<p>First</p><p>Next</p>');
 });
 
+test('splitting a formatted task keeps the caret inside its text block without extra lines', async ({ page }) => {
+  await openHarness(page, '/tests/harness/?taskList');
+  for (const body of [
+    '<h2>abc</h2>', '<blockquote>abc</blockquote>', '<aside>abc</aside>', '<blockquote><p>abc</p></blockquote>',
+  ]) {
+    for (const at of [0, 1, 3]) {
+      await page.evaluate(body => window.harness.editors.a.setHTML(
+        '<ol><li data-checked="true">' + body + '</li></ol>', { history: false },
+      ), body);
+      await caret(page, 'abc', at);
+      await page.keyboard.press('Enter');
+      await page.keyboard.insertText('Z');
+      const expected = 'abc'.slice(0, at) + '\nZ' + 'abc'.slice(at);
+      expect(await page.evaluate(() => {
+        const editor = window.harness.editors.a;
+        return [editor.getText(), editor.getCharacterCount()];
+      }), body).toEqual([expected, 5]);
+    }
+  }
+});
+
+test('Enter inside a code block adds a line without splitting its task', async ({ page }) => {
+  await openHarness(page);
+  await page.evaluate(() => {
+    const { editors: { a }, TaskList, CodeHighlight } = window.harness;
+    a.setOptions({ extensions: [TaskList, CodeHighlight] });
+    a.setHTML('<ul><li data-checked="true"><pre>firstsecond</pre></li></ul>');
+  });
+  await caret(page, 'first');
+  await page.keyboard.press('Enter');
+  const root = page.locator('.editor-a');
+  await expect(root.getByRole('checkbox')).toBeChecked();
+  expect(await root.locator('pre').allTextContents()).toEqual(['first\nsecond']);
+  await undo(page);
+  expect(await root.locator('pre').allTextContents()).toEqual(['firstsecond']);
+});
+
+test('editing a table inside a task keeps the outer task and grid intact', async ({ page }) => {
+  await openHarness(page);
+  await page.evaluate(() => {
+    const { editors: { a }, TaskList, Table } = window.harness;
+    a.setOptions({ extensions: [TaskList, Table] });
+    a.setHTML('<ul><li data-checked="true"><table><tr><td>Apple pie</td><td>Tea</td></tr></table></li></ul>');
+  });
+  const root = page.locator('.editor-a');
+  const before = await getHTML(page);
+  await caret(page, 'Apple');
+  await page.keyboard.press('Enter');
+  await expect(root.locator('li > table')).toHaveCount(1);
+  await expect(root.locator('td:first-child p')).toHaveText(['Apple', 'pie']);
+  await expect(root.getByRole('checkbox')).toBeChecked();
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+  await caret(page, 'Apple', 'start');
+  await page.keyboard.press('Backspace');
+  expect(await getHTML(page)).toBe(before);
+});
+
 test('Enter after a parent task leaves nested tasks intact and puts typing in the new task', async ({ page }) => {
   const root = await openBlock(page, 'TaskList', '<ul><li data-checked="true">Parent' +
     '<ul><li data-checked="true">Child</li><li>Bullet</li></ul></li></ul>');
@@ -139,6 +310,49 @@ test('Enter after a parent task leaves nested tasks intact and puts typing in th
   await caret(page, 'Bullet');
   await execute(page, 'toggleTaskChecked');
   await expect(root.locator(':scope > ul > li > input').first()).toBeChecked();
+});
+
+test('Enter after a formatted parent keeps its nested list attached to that parent', async ({ page }) => {
+  await openHarness(page);
+  const rows = page.locator('.editor-a > ul > li');
+  for (const label of ['<p>Parent</p>', '<strong>Parent</strong>', '<p><em>Parent</em></p>']) {
+    await page.evaluate(label => {
+      const { editors: { a }, TaskList, extensions } = window.harness;
+      a.setOptions({ extensions: [TaskList, ...extensions] });
+      a.setHTML('<ul><li data-checked="true">' + label +
+        '<ul><li data-checked="true">Child</li></ul></li></ul>', { history: false });
+    }, label);
+    const before = await getHTML(page);
+    await caret(page, 'Parent');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('Next');
+    expect(await rows.allTextContents(), label).toEqual(['ParentChild', 'Next']);
+    await expect(rows.first().locator('li input')).toBeChecked();
+    await expect(rows.last().getByRole('checkbox')).not.toBeChecked();
+    await undo(page);
+    await undo(page);
+    expect(await getHTML(page)).toBe(before);
+  }
+});
+
+test('Enter across tasks keeps the unselected text and starts an unchecked task in either direction', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '<ul><li data-checked="true">Buy apples</li>' +
+    '<li data-checked="false">Wash fruit</li><li data-checked="true">Bake pie</li></ul>');
+  const before = await getHTML(page);
+  for (const backward of [false, true]) {
+    const start = { text: 'Buy', at: 'end' } as const;
+    const end = { text: 'pie', at: 'start' } as const;
+    await select(page, backward ? end : start, backward ? start : end);
+    await page.keyboard.press('Enter');
+    await expect(root.locator('li')).toHaveText(['Buy', 'pie']);
+    await expect(root.getByRole('checkbox').first()).toBeChecked();
+    await expect(root.getByRole('checkbox').last()).not.toBeChecked();
+    await page.keyboard.insertText('Apple ');
+    await expect(root.locator('li').last()).toHaveText('Apple pie');
+    await undo(page);
+    await undo(page);
+    expect(await getHTML(page)).toBe(before);
+  }
 });
 
 test('composition, read-only mode and removing TaskList never toggle a stale checkbox', async ({ page }) => {

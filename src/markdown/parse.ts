@@ -48,7 +48,8 @@ export function parseMarkdown(markdown: string, document: Document, schema: Sche
           const pre = element(parent, 'pre');
           if (token.lang) pre.dataset.language = token.lang.split(/\s/)[0];
           const code = element(pre, 'code');
-          code.textContent = token.text ? token.text + '\n' : '';
+          // The lexer retains the terminal newline when the fence ends in a blank line.
+          code.textContent = token.text && !token.text.endsWith('\n') ? token.text + '\n' : token.text;
           break;
         }
         case 'link': {
@@ -58,18 +59,20 @@ export function parseMarkdown(markdown: string, document: Document, schema: Sche
         }
         case 'list': element(parent, token.ordered ? 'ol' : 'ul', token.items); break;
         case 'list_item': {
-          // The lexer trims the trailing space on a final empty task.
-          const tasks = schema.blocks.get('li')?.taskInput;
-          const empty = tasks && !token.task && /^\[[ xX]\]\s*$/.test(token.text);
-          const item = element(parent, 'li', empty ? undefined : token.tokens);
-          if (empty) item.append(inert.createElement('br'));
+          // The lexer leaves the marker as text when a task has no label.
+          const tasks = schema.blocks.get('li')?.task;
+          const marker = token.tokens[0];
+          const empty = tasks && !token.task && (marker?.type === 'text' || marker?.type === 'paragraph') &&
+            /^\[[ xX]\]\s*$/.test(marker.raw);
+          const item = element(parent, 'li', empty ? token.tokens.slice(1) : token.tokens);
+          if (empty && !item.firstChild) item.append(inert.createElement('br'));
           if (tasks && (token.task || empty)) {
-            item.dataset.checked = String(empty ? /x/i.test(token.text) : !!token.checked);
+            item.dataset.checked = String(empty ? /x/i.test(marker.raw) : !!token.checked);
           }
           break;
         }
         case 'checkbox':
-          if (!schema.blocks.get('li')?.taskInput) parent.append(token.checked ? '[x] ' : '[ ] ');
+          if (!schema.blocks.get('li')?.task) parent.append(token.checked ? '[x] ' : '[ ] ');
           break;
         case 'image': {
           const alt = decode(token.text);

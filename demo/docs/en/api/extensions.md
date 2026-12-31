@@ -70,6 +70,6 @@ Use these fields to define an `Extension` object. For an example with a validate
 | `blockStyles?` | `Record<string, readonly string[]>` | Allowed CSS properties and values for blocks. |
 | `commands?` | `Record<string, CommandFn>` | Map command names to functions that receive an editor and a value. |
 | `keyboardShortcuts?` | `Record<string, string>` | Map key combinations to command names. |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Report active state for the current selection. |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Reports the active format. When you bind a custom toggle by command name, `useToolbarButton` uses this result for `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

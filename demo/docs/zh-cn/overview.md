@@ -20,7 +20,7 @@ Yurich 是用于帖子、评论和表单的 React 富文本编辑器。按需选
 
 ### 支持键盘和输入法
 
-编辑区是无障碍的多行文本框，也支持扩展的快捷键。用 `ariaLabel` 命名编辑区，给切换按钮加上 `aria-pressed`。输入法组字期间，Yurich 会等到组字结束再整理内容。 [查看输入法行为](/yurich/features/ime/)
+编辑区是无障碍的多行文本框，也支持扩展的快捷键。用 `ariaLabel` 命名编辑区。工具栏钩子会自动为切换按钮设置 `aria-pressed`。输入法组字期间，Yurich 会等到组字结束再整理内容。 [查看输入法行为](/yurich/features/ime/)
 
 ## 点击加粗按钮之后 {#architecture}
 

@@ -26,6 +26,8 @@ Registriere `Image` für lokale Vorschauen oder `image` aus dem Beispiel für Up
 | `updateImage` | `ImageUpdate` | Ausgewähltes Bild bearbeiten |
 | `removeImage` | — | Ausgewähltes Bild entfernen |
 
+Mit [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) sind `updateImage` und `removeImage` nur bei ausgewähltem Bild verfügbar.
+
 Größen sind positive ganze Pixelwerte. `updateImage` behält ausgelassene Felder bei, `null` setzt eine Größe auf automatisch. `removeImage` entfernt das Bild nur im Dokument.
 
 {{example:image-commands}}

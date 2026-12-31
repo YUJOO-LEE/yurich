@@ -51,6 +51,6 @@
 | `blockStyles?` | `Record<string, readonly string[]>` | 허용할 블록 CSS 속성과 값 |
 | `commands?` | `Record<string, CommandFn>` | 명령 이름을 에디터와 값을 받는 함수에 연결 |
 | `keyboardShortcuts?` | `Record<string, string>` | 키 조합을 명령에 연결 |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 현재 선택 영역에서 활성 여부 반환 |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 현재 서식의 적용 여부를 반환합니다. 커스텀 토글 명령을 이름으로 연결하면 `useToolbarButton`이 이 값으로 `aria-pressed`를 설정합니다. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

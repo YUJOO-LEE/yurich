@@ -36,7 +36,7 @@ Renderiza novamente quando o valor escolhido muda. Retornar um objeto novo sempr
 
 {{member:use-is-active}}
 
-Acompanha o estado de um comando ou formato para os botões da barra.
+Acompanhe o formato ativo quando precisar exibi-lo fora de um botão da barra de ferramentas.
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ Acompanha o estado de um comando ou formato para os botões da barra.
 
 Aplique as propriedades retornadas a um `<button>`. O hook define `type="button"` e desativa o botão quando o editor está desmontado ou em modo de leitura. Ele mantém a seleção e coloca o foco no editor antes de executar o comando.
 
-Ao receber o nome de um comando, o hook também atualiza `aria-pressed`. Para uma ação pontual, passe uma função que recebe o editor com foco. Para controlar o foco, chame `editor.execute()` no seu próprio manipulador de eventos.
+| Comando | Comportamento do botão |
+| --- | --- |
+| `toggleBold`, `setHeading` | Atualiza `aria-pressed` de acordo com o formato ativo. Isso também vale para botões de alternância criados com `mark()` ou `block()`. |
+| `clearFormatting` | Requer uma seleção. Ações pontuais como essa e `pickImage` omitem `aria-pressed`. |
+| `removeLink` | Disponível quando o cursor ou a seleção está em um link. |
+| `updateImage`, `removeImage` | Disponível quando uma imagem está selecionada. |
+| `mergeCells`, `splitCell` | Permite mesclar uma seleção retangular de pelo menos duas células ou dividir uma célula mesclada. |
+
+Para um [botão personalizado](/yurich/extensions/extension-object/), passe `action` e, se necessário, `state`. Ambas as funções recebem o mesmo editor. `action` é executada quando o editor recupera o foco.
+
+`state` pode retornar `disabled` para desativar o botão e `pressed` para definir `aria-pressed`. Omita `pressed` em ações pontuais. Para controlar o foco, chame `editor.execute()` no seu próprio manipulador.
 
 {{example:use-toolbar-button}}
 

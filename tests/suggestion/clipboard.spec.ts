@@ -120,6 +120,55 @@ test('copying mentions across sibling blocks preserves the list or quotation', a
   }
 });
 
+test('copy and cut keep table structure around mentions only when the selection spans cells', async ({ page }) => {
+  await openEditors(page, '');
+  await page.evaluate(() => {
+    const { editors: { a, b }, Table } = window.harness;
+    a.setOptions({ extensions: [...a.extensions, Table] });
+    b.setOptions({ extensions: a.extensions });
+  });
+  const left = '<td><p>A' + mention + '</p></td>';
+  const right = '<td><p>B</p></td>';
+  for (const [rows, key] of [
+    [`<tbody><tr>${left}${right}</tr></tbody>`, 'c'],
+    [`<tbody><tr>${left}</tr><tr>${right}</tr></tbody>`, 'x'],
+    [`<thead><tr>${left}</tr></thead><tbody><tr>${right}</tr></tbody>`, 'c'],
+  ]) {
+    const table = '<table>' + rows + '</table>';
+    await page.evaluate(html => {
+      const { a, b } = window.harness.editors;
+      a.setHTML(html, { history: false });
+      b.setHTML('<p><br></p>');
+      a.focus();
+      const lines = a.el!.querySelectorAll('td p');
+      getSelection()!.setBaseAndExtent(lines[0], 0, lines[1], 1);
+    }, table);
+    await page.keyboard.press('ControlOrMeta+' + key);
+    if (key === 'x') {
+      expect(await page.locator('.editor-a td').allTextContents()).toEqual(['', '']);
+      await undo(page);
+      expect(await getHTML(page)).toBe(table);
+    }
+    await page.evaluate(() => {
+      const b = window.harness.editors.b;
+      b.focus();
+      getSelection()!.collapse(b.el!.firstChild, 0);
+    });
+    await page.keyboard.press('ControlOrMeta+v');
+    expect(await getHTML(page, 'b')).toBe(table);
+  }
+  await page.evaluate(() => {
+    const { a, b } = window.harness.editors;
+    b.setHTML('<p>z</p>');
+    a.focus();
+    getSelection()!.selectAllChildren(a.el!.querySelector('td p')!);
+  });
+  await page.keyboard.press('ControlOrMeta+c');
+  await caret(page, 'z', 'end', 'b');
+  await page.keyboard.press('ControlOrMeta+v');
+  expect(await getHTML(page, 'b')).toBe('<p>zA' + mention + '</p>');
+});
+
 test('cut a mention with a local preview and paste it only in its original editor', async ({ page }) => {
   await openEditors(page, 'x' + mention + 'y');
   await page.evaluate(async () => {

@@ -23,7 +23,7 @@
 
 {{member:is-active}}
 
-선택 영역에서 명령이나 확장이 활성 상태인지 확인합니다. React 버튼에는 [useIsActive](/yurich/api/use-editor/#use-is-active)를 사용하세요.
+선택 영역에서 명령이나 확장이 활성 상태인지 확인합니다. React 버튼을 연결하려면 [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button)을, 활성 상태만 구독하려면 [`useIsActive`](/yurich/api/use-editor/#use-is-active)를 사용하세요.
 
 {{example:is-active}}
 

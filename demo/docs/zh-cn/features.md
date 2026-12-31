@@ -31,7 +31,7 @@
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 语法高亮 |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 预格式化块 |
 
-块命令作用于选中的块。列表命令修改选中的列表项，必要时拆分周围的列表。把列表项设为标题、引用或代码块会将该项移出列表。
+块命令作用于选中的块。列表命令修改选中的列表项，必要时拆分周围的列表。将纯文本列表项设为标题、引用或代码块后，该项会移出列表。如果列表项包含段落、子列表或表格，该项会保留在列表中，只有选中的正文块会改变。
 
 ## 文本对齐 {#text-alignment}
 
@@ -61,7 +61,7 @@
 [订阅 React 状态](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - 用 `useEditor` 创建实例，传给 `EditorProvider`，再用 `EditorContent` 挂载编辑区域。
-- Provider 内的控件用 `useEditorContext` 访问实例，用 `useIsActive` 同步选中状态。`useEditorState` 可以订阅由编辑器状态派生的值。
+- 在 Provider 内用 `useEditorContext` 获取编辑器，用 `useToolbarButton` 绑定按钮。用 `useIsActive` 订阅当前格式，用 `useEditorState` 订阅计算值。
 - 用 `className` 设置编辑区域的样式，用 `ariaLabel` 或 `ariaDescribedBy` 设置名称或描述。
 
 添加格式、块或命令请参阅[自定义扩展](/yurich/extensions/)。完整函数签名见 [API 参考](/yurich/api/)。

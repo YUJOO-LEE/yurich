@@ -2,6 +2,124 @@ import { expect, test } from '@playwright/test';
 import { caret, getHTML, paste, select, undo } from '../helpers';
 import { openBlock } from './fixtures';
 
+test('pasting up to the start of a nested task retains the last allowed newline', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '');
+  await page.evaluate(() => window.harness.editors.a.setOptions({ maxLength: 2 }));
+  await paste(page, { html: '<ul><li data-checked="true">한<ul><li data-checked="false">👩‍💻</li></ul></li></ul>' });
+  expect(await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    return [editor.getText(), editor.getCharacterCount()];
+  })).toEqual(['한\n', 2]);
+  await expect(root.locator('li li')).toHaveCount(1);
+  await page.evaluate(() => {
+    const editor = window.harness.editors.a;
+    editor.setOptions({ maxLength: 3 });
+    editor.insertText('글');
+  });
+  await expect(root.locator('li li')).toHaveText('글');
+});
+
+test('pasting at task boundaries uses the full limit without adding empty items', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '');
+  await page.evaluate(() => window.harness.editors.a.setOptions({ maxLength: 9 }));
+  const middle = '<ul><li>A</li><li data-checked="true">B</li><li>C</li></ul>';
+  for (const [html, label, edge, expected] of [
+    ['<ul><li data-checked="true">Apple</li></ul>', 'Apple', 'start', '한\n👩‍💻\nApple'],
+    [middle, 'B', 'start', 'A\n한\n👩‍💻\nB\nC'],
+    [middle, 'B', 'end', 'A\nB\n한\n👩‍💻\nC'],
+  ] as const) {
+    await page.evaluate(html => window.harness.editors.a.setHTML(html, { history: false }), html);
+    const before = await getHTML(page);
+    await caret(page, label, edge);
+    await paste(page, { html: '<p>한</p><p>👩‍💻과일</p>' });
+    expect(await page.evaluate(() => {
+      const e = window.harness.editors.a;
+      return [e.getText(), e.getCharacterCount()];
+    })).toEqual([expected, 9]);
+    await expect(root.getByRole('checkbox')).toBeChecked();
+    await undo(page);
+    expect(await getHTML(page)).toBe(before);
+  }
+});
+
+test('inserting blocks at the start of an item keeps only the original empty siblings', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '');
+  for (const attr of ['', ' data-checked="false"']) {
+    await page.evaluate(attr => window.harness.editors.a.setHTML(
+      '<ul><li data-checked="true"><br></li><li><br></li><li' + attr + '>Apple</li></ul>',
+    ), attr);
+    await caret(page, 'Apple', 'start');
+    await page.evaluate(() => window.harness.editors.a.insertHTML('<p>one</p><p>two</p>'));
+    await expect(root.locator('ul').first().locator('li')).toHaveText(['', '']);
+    await expect(root.locator('ul').last().locator('li')).toHaveText(['Apple']);
+    await expect(root.getByRole('checkbox').first()).toBeChecked();
+    await expect(root.getByRole('checkbox')).toHaveCount(attr ? 2 : 1);
+  }
+  await undo(page);
+  await root.evaluate(el => {
+    getSelection()!.collapse(el.querySelector('ul'), 1);
+    window.harness.editors.a.insertHTML('<p>one</p><p>two</p>');
+  });
+  await expect(root.locator('ul').first().locator('li')).toHaveText(['']);
+  await expect(root.locator('ul').last().locator('li')).toHaveText(['', 'Apple']);
+});
+
+test('inserting blocks after a task preserves empty checked and unchecked siblings', async ({ page }) => {
+  const root = await openBlock(page, 'TaskList', '<ul><li data-checked="true">First</li>' +
+    '<li data-checked="false"><br></li><li data-checked="true"><br></li></ul>');
+  const before = await getHTML(page);
+  await caret(page, 'First');
+  await page.evaluate(() => window.harness.editors.a.insertHTML('<p>one</p><p>two</p>'));
+  await expect(root.locator('li')).toHaveText(['First', '', '']);
+  await expect(root.locator('ul').last().getByRole('checkbox').first()).not.toBeChecked();
+  await expect(root.locator('ul').last().getByRole('checkbox').last()).toBeChecked();
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+});
+
+test('Firefox cell selections replace only the selected cells on paste and API edits', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox', 'Only Firefox supports multiple selection ranges');
+  const root = await openBlock(page, 'Table', '<table><tr><td>aa</td><td>bb</td><td>cc</td></tr>' +
+    '<tr><td>dd</td><td>ee</td><td>ff</td></tr></table>');
+  const before = await getHTML(page);
+  for (const action of ['replace', 'paste', 'html', 'blocks', 'image']) {
+    await root.evaluate(el => {
+      const editor = window.harness.editors.a;
+      const { Table, Image } = window.harness;
+      editor.setOptions({ extensions: [Table, Image], maxLength: 12 });
+      const cells = el.querySelectorAll('td');
+      const selection = getSelection()!;
+      selection.removeAllRanges();
+      for (const index of [0, 1, 3, 4]) {
+        const range = new Range();
+        range.selectNode(cells[index]);
+        selection.addRange(range);
+      }
+    });
+    expect(await page.evaluate(() => window.harness.editors.a.getSelectedText())).toBe('aa\nbb\ndd\nee');
+    if (action === 'replace') await page.evaluate(() => window.harness.editors.a.replaceSelection('한글'));
+    else if (action === 'html') await paste(page, { html: '<p>한글</p>' });
+    else if (action === 'blocks') await page.evaluate(() => window.harness.editors.a.insertHTML('<p>한</p><p>글</p>'));
+    else if (action === 'image') {
+      await root.evaluate(async el => {
+        const png = await new Promise<Blob>(resolve => document.createElement('canvas').toBlob(data => resolve(data!)));
+        const data = new DataTransfer();
+        data.items.add(new File([png], 'image.png', { type: 'image/png' }));
+        const event = new ClipboardEvent('paste', { cancelable: true });
+        Object.defineProperty(event, 'clipboardData', { value: data });
+        el.dispatchEvent(event);
+      });
+      await expect(root.locator('td').first().locator('img')).toHaveCount(1);
+    }
+    else await paste(page, { text: '한글👩‍💻과일' });
+    const first = action === 'image' ? '' : action === 'paste' ? '한글👩‍💻' : '한글';
+    expect(await root.locator('td').allTextContents()).toEqual([first, '', 'cc', '', '', 'ff']);
+    if (action === 'blocks') await expect(root.locator('td').first().locator('p')).toHaveText(['한', '글']);
+    await undo(page);
+    expect(await getHTML(page)).toBe(before);
+  }
+});
+
 test('native copy between editors preserves tasks, spans, code language and intentional breaks', async ({ page }) => {
   const root = await openBlock(page, 'TaskList', '', 'markdown');
   const documents = [
@@ -74,6 +192,36 @@ test('multi-cell paste charges only surviving separators and uses the whole budg
     expect(await root.locator('td').allTextContents()).toEqual([limit === 5 ? 'A한' : 'A한👩‍💻', 'D']);
     expect(await page.evaluate(() => window.harness.editors.a.getCharacterCount())).toBe(limit);
     await undo(page);
+  }
+});
+
+test('clipping at a block boundary keeps one newline and a usable caret', async ({ page }) => {
+  await openBlock(page, 'Table', '');
+  await page.evaluate(() => {
+    const { editors: { a }, Table, TaskList } = window.harness;
+    a.setOptions({ extensions: [Table, TaskList] });
+  });
+  for (const empty of [
+    '<table></table>', '<table><tbody></tbody></table>', '<table><tr></tr></table>',
+    '<ul></ul>', '<ol> </ol>', '<ul><li>나</li></ul>', '<p>나</p>',
+  ]) {
+    await page.evaluate(() => {
+      const a = window.harness.editors.a;
+      a.setOptions({ maxLength: 2 });
+      a.setHTML('<p><br></p>', { history: false });
+      getSelection()!.collapse(a.el!.firstChild, 0);
+    });
+    await paste(page, { html: '<p>가</p>' + empty + '<p>나</p>' });
+    expect(await page.evaluate(() => {
+      const e = window.harness.editors.a;
+      e.setOptions({ maxLength: 3 });
+      return [e.getText(), e.getCharacterCount()];
+    }), empty).toEqual(['가\n', 2]);
+    await page.evaluate(() => window.harness.editors.a.insertText('글'));
+    expect(await page.evaluate(() => window.harness.editors.a.getText()), empty).toBe('가\n글');
+    await undo(page);
+    await page.keyboard.insertText('글');
+    expect(await page.evaluate(() => window.harness.editors.a.getText()), empty).toBe('가\n글');
   }
 });
 

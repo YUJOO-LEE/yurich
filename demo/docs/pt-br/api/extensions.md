@@ -51,6 +51,6 @@ Use estes campos para definir um objeto `Extension`. Veja um exemplo de validaç
 | `blockStyles?` | `Record<string, readonly string[]>` | Propriedades e valores CSS permitidos nos blocos |
 | `commands?` | `Record<string, CommandFn>` | Mapeia nomes para funções que recebem o editor e um valor |
 | `keyboardShortcuts?` | `Record<string, string>` | Mapeia combinações de teclas para comandos |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Informa o estado ativo na seleção atual |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Indica o formato ativo. Ao vincular um botão de alternância personalizado pelo nome do comando, `useToolbarButton` usa esse valor para `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

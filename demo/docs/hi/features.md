@@ -31,7 +31,7 @@
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | सिंटैक्स हाइलाइटिंग |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | पहले से फ़ॉर्मैट किया गया ब्लॉक |
 
-ब्लॉक कमांड चुने हुए ब्लॉक पर लागू होते हैं। सूची कमांड चुने हुए आइटम बदलते हैं और ज़रूरत पड़ने पर आसपास की सूची बाँटते हैं। आइटम को शीर्षक, उद्धरण या कोड ब्लॉक बनाने पर वह सूची से बाहर हो जाता है।
+ब्लॉक कमांड चुने हुए ब्लॉक पर लागू होते हैं। सूची कमांड चुने हुए आइटम बदलते हैं और ज़रूरत पड़ने पर आसपास की सूची बाँटते हैं। सिर्फ़ टेक्स्ट वाले आइटम को शीर्षक, उद्धरण या कोड ब्लॉक बनाने पर वह सूची से बाहर हो जाता है। अगर आइटम में पैराग्राफ़, उपसूची या तालिका है, तो वह सूची में रहता है और सिर्फ़ चुने हुए टेक्स्ट ब्लॉक बदलते हैं।
 
 ## टेक्स्ट का अलाइनमेंट {#text-alignment}
 
@@ -61,7 +61,7 @@
 [React में स्टेट देखना](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor` से एडिटर बनाएँ, उसे `EditorProvider` को दें और `EditorContent` से एडिट करने की जगह माउंट करें।
-- Provider के अंदर `useEditorContext` से एडिटर और `useIsActive` से बटन की सक्रिय स्थिति पाएँ। `useEditorState` एडिटर से निकली वैल्यू को सब्सक्राइब करता है।
+- Provider के अंदर `useEditorContext` से एडिटर पाएँ और `useToolbarButton` से बटन जोड़ें। सक्रिय फ़ॉर्मैट के लिए `useIsActive` और एडिटर से निकली वैल्यू के लिए `useEditorState` इस्तेमाल करें।
 - `className` से स्टाइल दें और `ariaLabel` या `ariaDescribedBy` से नाम या विवरण दें।
 
 नए फ़ॉर्मैट, ब्लॉक या कमांड के लिए [कस्टम एक्सटेंशन](/yurich/extensions/) देखें। पूरे सिग्नेचर [API रेफ़रेंस](/yurich/api/) में हैं।

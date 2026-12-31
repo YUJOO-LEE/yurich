@@ -20,7 +20,7 @@ Les extensions actives définissent le HTML autorisé. Avec `Bold` seul, un titr
 
 ### Prévoyez le clavier et la composition de texte
 
-L’éditeur expose une zone de texte multiligne accessible et les raccourcis des extensions. Nommez le champ avec `ariaLabel` et indiquez l’état des boutons avec `aria-pressed`. Yurich attend la fin de la composition IME avant de normaliser le bloc. [Voir le comportement de l’IME](/yurich/features/ime/)
+L’éditeur expose une zone de texte multiligne accessible et les raccourcis des extensions. Nommez le champ avec `ariaLabel`. Le hook de la barre d’outils définit `aria-pressed` pour les boutons à bascule. Yurich attend la fin de la composition IME avant de normaliser le bloc. [Voir le comportement de l’IME](/yurich/features/ime/)
 
 ## Comment fonctionne le bouton Gras {#architecture}
 

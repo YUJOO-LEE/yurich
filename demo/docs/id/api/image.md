@@ -26,6 +26,8 @@ Daftarkan `Image` untuk pratinjau lokal atau `image` di bawah untuk mengunggah. 
 | `updateImage` | `ImageUpdate` | Ubah gambar terpilih |
 | `removeImage` | — | Hapus gambar terpilih |
 
+Dengan [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button), tombol `updateImage` dan `removeImage` hanya tersedia saat gambar dipilih.
+
 Ukuran berupa bilangan bulat positif dalam piksel. `updateImage` mempertahankan kolom yang tidak diisi. `null` memulihkan ukuran otomatis. `removeImage` hanya menghapus gambar dari dokumen.
 
 {{example:image-commands}}

@@ -23,7 +23,7 @@ Remove a formatação em linha e os links da seleção, mantendo o texto e os bl
 
 {{member:is-active}}
 
-Verifica se o comando ou a extensão está ativo. No React, use [useIsActive](/yurich/api/use-editor/#use-is-active).
+Verifica se o comando ou a extensão está ativo. Use [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) para vincular um botão do React. Para acompanhar apenas o estado ativo, use [`useIsActive`](/yurich/api/use-editor/#use-is-active).
 
 {{example:is-active}}
 

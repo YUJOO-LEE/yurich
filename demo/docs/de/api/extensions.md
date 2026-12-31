@@ -51,6 +51,6 @@ Mit diesen Feldern definierst du ein `Extension`-Objekt. Ein Beispiel für Attri
 | `blockStyles?` | `Record<string, readonly string[]>` | Erlaubte CSS-Eigenschaften und Werte auf Blöcken |
 | `commands?` | `Record<string, CommandFn>` | Verknüpft Befehlsnamen mit Funktionen, die Editor und Wert erhalten |
 | `keyboardShortcuts?` | `Record<string, string>` | Ordnet Tastenkombinationen Befehlen zu |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Meldet den aktiven Zustand für die aktuelle Auswahl |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Gibt das aktive Format an. Für eigene Umschaltflächen, die du per Befehlsnamen einbindest, nutzt `useToolbarButton` diesen Wert für `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

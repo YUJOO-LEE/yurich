@@ -20,25 +20,47 @@ function taskName(item: Element): string {
   return name;
 }
 
+function updateName(input: HTMLInputElement, item: Element) {
+  const name = taskName(item).trim();
+  if (name === input.getAttribute('aria-label')) return;
+  if (name) input.setAttribute('aria-label', name);
+  else input.removeAttribute('aria-label');
+}
+
+function labelCheckbox(input: HTMLInputElement, item: Element, editing: boolean) {
+  // A reference to the whole item would also read its nested lists.
+  if (editing && 'ariaLabelledByElements' in input && !item.querySelector('ul,ol')) {
+    if (input.hasAttribute('aria-labelledby')) return;
+    input.removeAttribute('aria-label');
+    input.ariaLabelledByElements = [item];
+  } else {
+    input.removeAttribute('aria-labelledby');
+    updateName(input, item);
+  }
+}
+
 function addCheckbox(item: Element, checked: boolean, editing: boolean) {
   const input = item.ownerDocument.createElement('input');
   input.type = 'checkbox';
   input.contentEditable = 'false';
-  if (editing) input.ariaLabelledByElements = [item];
-  else {
-    const name = taskName(item).trim();
-    if (name) input.setAttribute('aria-label', name);
-  }
+  labelCheckbox(input, item, editing);
   if (checked) input.defaultChecked = true;
   item.prepend(input);
 }
 
+// Build row snapshots on text edits only. A structural edit already visits the entire list.
+const typingLists = new WeakSet<Element>();
+const historyRows = new WeakMap<Element, { blocks: ReadonlyMap<string, BlockSpec>; html: string }>();
+
 function render(item: Element) {
+  if (item.parentElement) typingLists.delete(item.parentElement);
+  historyRows.delete(item);
   const state = item.getAttribute('data-checked');
   if (state === null) return;
   const checked = state === 'true';
   const input = item.firstChild;
   if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return addCheckbox(item, checked, true);
+  labelCheckbox(input, item, true);
   if (input.defaultChecked !== checked) input.defaultChecked = checked;
   if (input.checked !== checked) input.checked = checked;
 }
@@ -47,14 +69,23 @@ function checkboxItem(target: EventTarget | null) {
   return target instanceof HTMLInputElement && target.parentElement?.matches(selector) ? target.parentElement : null;
 }
 
-function currentItem(editor: EditorInstance) {
+function focusedItem(editor: EditorInstance) {
   const focused = checkboxItem(document.activeElement);
-  if (focused && editor.el?.contains(focused)) return focused;
+  return focused && editor.el?.contains(focused) ? focused : null;
+}
+
+function taskAt(node: Node | null) {
+  const item = (node instanceof Element ? node : node?.parentElement)?.closest('li,table');
+  return item instanceof HTMLLIElement && item.matches(selector) ? item : null;
+}
+
+function currentItem(editor: EditorInstance) {
+  const focused = focusedItem(editor);
+  if (focused) return focused;
   const selection = getSelection();
   if (selection?.rangeCount !== 1 || !editor.el?.contains(selection.focusNode)) return null;
-  const node = selection.anchorNode;
-  const item = (node instanceof Element ? node : node?.parentElement)?.closest('li');
-  return item instanceof HTMLElement && item.matches(selector) && editor.el.contains(item) ? item : null;
+  const item = taskAt(selection.anchorNode);
+  return editor.el.contains(item) ? item : null;
 }
 
 function toggle(item: HTMLElement) {
@@ -84,20 +115,39 @@ function joinNextTask(editor: EditorInstance, event: InputEvent, blockSelector: 
   });
 }
 
-function splitTask(item: HTMLElement, range: Range, selection: Selection) {
+// Check the original boundary before extractContents clones empty marks or paragraphs.
+function beforeChildList(item: HTMLElement, range: Range) {
+  let node = range.startContainer;
+  if (node instanceof Text && range.startOffset < node.length) return false;
+  let next: Node | null = node.childNodes.item(range.startOffset);
+  while (!next && node !== item) {
+    next = node.nextSibling;
+    node = node.parentNode!;
+  }
+  return node === item && next instanceof Element && next.matches('ul,ol');
+}
+
+function splitTask(item: HTMLElement, end: HTMLElement, range: Range, selection: Selection, blockSelector: string) {
   if (range.startContainer === item && !range.startOffset) range.setStart(item, 1);
   range.deleteContents();
-  range.setEnd(item, item.childNodes.length);
-  const next = item.ownerDocument.createElement('li');
+  let next = end;
+  if (item === end) {
+    next = item.ownerDocument.createElement('li');
+    if (!beforeChildList(item, range)) {
+      range.setEnd(item, item.childNodes.length);
+      next.append(range.extractContents());
+    }
+    item.after(next);
+  }
   next.dataset.checked = 'false';
-  next.append(range.extractContents());
-  const nested = next.firstElementChild;
-  if (nested?.matches('ul,ol') && !nested.previousSibling?.textContent) item.append(...next.childNodes);
-  item.after(next);
   for (const row of [item, next]) {
     render(row);
-    const content = row.childNodes[1];
-    const line = content instanceof HTMLParagraphElement ? content : row;
+    let line = row;
+    let content = row.childNodes[1];
+    while (content instanceof HTMLElement && content.matches(blockSelector) && !content.matches('ul,ol,table')) {
+      line = content;
+      content = line.childNodes[0];
+    }
     if (!line.textContent && !line.querySelector('br,img,ul,ol')) line.append(document.createElement('br'));
     if (row === next) selection.collapse(line, line === row ? 1 : 0);
   }
@@ -105,21 +155,52 @@ function splitTask(item: HTMLElement, range: Range, selection: Selection) {
 
 const listItem: BlockSpec = {
   tag: 'li', type: 'listItem', normalize: render,
-  taskInput(editor, node, end) {
-    const parent = node.parentElement;
-    if (!parent || node.previousSibling || parent.hasAttribute('data-checked')) return;
-    if (parent.localName !== 'li' && (parent.localName !== 'p' || parent.parentNode !== editor.el)) return;
-    const prefix = node.data.slice(0, end - 1);
-    if (!/^\[[ \u00a0xX]?\]$/.test(prefix)) return;
-    editor.change(() => {
-      editor.toggleList('task');
-      const item = node.parentElement!;
-      item.dataset.checked = String(/x/i.test(prefix));
-      node.deleteData(0, end);
-      if (!node.length && !node.nextSibling) node.after(document.createElement('br'));
-      render(item);
-      getSelection()?.collapse(item, 1);
-    });
+  task: {
+    owns: el => !el.previousSibling && !!checkboxItem(el),
+    history(block, blocks) {
+      if (!typingLists.has(block) || block.hasAttributes() || block.childNodes.length !== block.childElementCount) return;
+      let html = '<' + block.localName + '>';
+      for (let item = block.firstElementChild; item; item = item.nextElementSibling) {
+        let row = historyRows.get(item);
+        if (row?.blocks !== blocks) {
+          row = { blocks, html: item.outerHTML };
+          historyRows.set(item, row);
+        }
+        html += row.html;
+      }
+      return html + '</' + block.localName + '>';
+    },
+    label(node) {
+      const item = node.parentElement?.closest('li');
+      if (!item) return;
+      const input = checkbox(item);
+      // A child task is serialized as part of its top-level list item.
+      for (let row: Element | null = item; row; row = row.parentElement?.closest('li') ?? null) {
+        historyRows.delete(row);
+        if (row.parentElement?.matches('ul,ol')) typingLists.add(row.parentElement);
+      }
+      if (input && !input.hasAttribute('aria-labelledby')) updateName(input, item);
+    },
+    input(editor, node, end) {
+      const line = node.parentElement;
+      if (!line || node.previousSibling) return;
+      const prefix = node.data.slice(0, end - 1);
+      if (!/^\[[ \u00a0xX]?\]$/.test(prefix)) return;
+      const container = line instanceof HTMLParagraphElement ? line.parentElement : line;
+      const existing = container instanceof HTMLLIElement ? container : null;
+      if (existing) {
+        if (existing.hasAttribute('data-checked') || (line !== existing && line.previousSibling)) return;
+      } else if (container !== editor.el && !(container instanceof HTMLTableCellElement)) return;
+      editor.change(() => {
+        if (!existing) editor.toggleList('task');
+        const item = existing ?? node.parentElement!;
+        item.dataset.checked = String(/x/i.test(prefix));
+        node.deleteData(0, end);
+        if (!node.length && !node.nextSibling) node.after(document.createElement('br'));
+        render(item);
+        getSelection()?.collapse(node.parentNode, node.parentNode === item ? 1 : 0);
+      });
+    },
   },
   read(source, target, _, editing = false) {
     const value = source.getAttribute('data-checked');
@@ -146,7 +227,7 @@ const mounted = new WeakSet<HTMLElement>();
 export const TaskList: Extension = {
   name: 'taskList',
   ownSelection: true,
-  blocks: [{ tag: 'ul', type: 'unorderedList' }, listItem],
+  blocks: [{ tag: 'ul', type: 'unorderedList' }, { tag: 'ol', type: 'orderedList' }, listItem],
   commands: {
     toggleTaskList: editor => editor.toggleList('task'),
     toggleTaskChecked(editor) {
@@ -154,13 +235,19 @@ export const TaskList: Extension = {
       if (item) toggle(item);
     },
   },
+  buttonState(editor, command) {
+    if (!editor) return { disabled: true, pressed: false };
+    if (command !== 'toggleTaskChecked') return { pressed: editor.isActive(command) };
+    const item = currentItem(editor);
+    return { disabled: !item, pressed: item?.dataset.checked === 'true' };
+  },
   isActive: (editor, command) => command === 'toggleTaskChecked'
-    ? currentItem(editor)?.dataset.checked === 'true' : editor.isListActive('task'),
+    ? currentItem(editor)?.dataset.checked === 'true' : !!focusedItem(editor) || editor.isListActive('task'),
   bind(editor, publish, typing, schema, notify) {
     const root = editor.el!;
     if (mounted.has(root)) return;
     mounted.add(root);
-    const enabled = () => schema.blocks.get('li')?.taskInput === listItem.taskInput;
+    const enabled = () => schema.blocks.get('li')?.task === listItem.task;
     const canEdit = () => enabled() && editor.isEditable && !typing.composing;
 
     root.addEventListener('focusin', event => {
@@ -177,7 +264,7 @@ export const TaskList: Extension = {
       notify();
     });
     root.addEventListener('focusout', event => {
-      if (checkboxItem(event.target)) notify();
+      if (event.relatedTarget !== root && checkboxItem(event.target)) notify();
     });
     root.addEventListener('mousedown', event => {
       if (checkboxItem(event.target)) event.preventDefault();
@@ -199,11 +286,13 @@ export const TaskList: Extension = {
       if (!enter && event.inputType !== 'deleteContentForward' && event.inputType !== 'deleteContentBackward') return;
       if (!event.cancelable || event.defaultPrevented || event.isComposing || !canEdit()) return;
       if (event.inputType === 'deleteContentForward') return joinNextTask(editor, event, schema.blockSelector);
-      const item = currentItem(editor);
       const selection = getSelection();
-      if (!item || !selection?.rangeCount) return;
+      if (selection?.rangeCount !== 1) return;
       const range = selection.getRangeAt(0);
-      if (!item.contains(range.commonAncestorContainer)) return;
+      const item = taskAt(range.startContainer);
+      if (!item || !root.contains(item)) return;
+      const end = range.collapsed ? item : taskAt(range.endContainer);
+      if (!end || end.parentNode !== item.parentNode) return;
       if (!enter) {
         if (!range.collapsed) return;
         const prefix = range.cloneRange();
@@ -212,12 +301,14 @@ export const TaskList: Extension = {
       }
 
       event.preventDefault();
-      if (!enter || (!item.textContent && !item.querySelector('img,ul,ol'))) {
+      if (!enter || (item === end && !item.textContent && !item.querySelector('img,ul,ol'))) {
         editor.toggleList('task');
         return;
       }
-      editor.change(() => splitTask(item, range, selection));
-    }, true);
+      editor.change(() => splitTask(item, end, range, selection, schema.blockSelector));
+      // Cancelling the native split also suppresses the browser's input event.
+      typing.afterInput?.();
+    });
     let active = true;
     function sync() {
       if (typing.composing || active === enabled()) return;

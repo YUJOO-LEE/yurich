@@ -23,7 +23,7 @@ Entfernt Inline-Formatierungen und Links aus der Auswahl. Text und Blockstruktur
 
 {{member:is-active}}
 
-Prüft, ob ein Befehl oder eine Erweiterung aktiv ist. Für React eignet sich [useIsActive](/yurich/api/use-editor/#use-is-active).
+Prüft, ob ein Befehl oder eine Erweiterung aktiv ist. Für React-Schaltflächen nutze [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button). Mit [`useIsActive`](/yurich/api/use-editor/#use-is-active) abonnierst du nur den aktiven Zustand.
 
 {{example:is-active}}
 

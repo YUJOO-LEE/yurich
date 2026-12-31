@@ -23,7 +23,7 @@
 
 {{member:is-active}}
 
-检查命令或扩展是否处于激活状态。React 按钮可使用 [useIsActive](/yurich/api/use-editor/#use-is-active)。
+检查命令或扩展是否处于激活状态。使用 [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) 绑定 React 按钮。只需订阅激活状态时，使用 [`useIsActive`](/yurich/api/use-editor/#use-is-active)。
 
 {{example:is-active}}
 

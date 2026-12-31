@@ -36,7 +36,7 @@
 
 {{member:use-is-active}}
 
-订阅命令或格式的激活状态，用于更新工具栏按钮。
+如需在工具栏按钮以外的地方显示当前格式，可订阅其激活状态。
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@
 
 将返回的属性展开到 `<button>` 上。钩子会设置 `type="button"`，在编辑器只读或未挂载时禁用按钮，并在执行命令前保留选区、聚焦编辑器。
 
-传入命令名时，钩子还会更新 `aria-pressed`。对于一次性操作，可传入接收已聚焦编辑器的回调函数。若要自行控制焦点，请在自己的事件处理函数中调用 `editor.execute()`。
+| 命令 | 按钮行为 |
+| --- | --- |
+| `toggleBold`, `setHeading` | 根据当前格式更新 `aria-pressed`。通过 `mark()` 和 `block()` 创建的切换按钮也适用。 |
+| `clearFormatting` | 选中内容后才可用。与 `pickImage` 一样，单次操作不会设置 `aria-pressed`。 |
+| `removeLink` | 光标或选区位于链接内时可用。 |
+| `updateImage`, `removeImage` | 选中图片后可用。 |
+| `mergeCells`, `splitCell` | 选中至少两个组成矩形的单元格后可以合并，选中已合并的单元格后可以拆分。 |
+
+为[自定义按钮](/yurich/extensions/extension-object/)传入 `action`，还可以按需传入 `state`。两个函数接收同一个编辑器。编辑器重新获得焦点后才会运行 `action`。
+
+`state` 可返回 `disabled` 来禁用按钮，返回 `pressed` 来设置 `aria-pressed`。单次操作可省略 `pressed`。如需自行管理焦点，请在自己的事件处理函数中调用 `editor.execute()`。
 
 {{example:use-toolbar-button}}
 

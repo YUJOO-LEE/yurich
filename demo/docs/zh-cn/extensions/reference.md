@@ -10,7 +10,7 @@
 | `blockStyles` | 块允许使用的 CSS 属性及值 |
 | `commands` | 将命令名映射到接收编辑器实例和值的函数 |
 | `keyboardShortcuts` | 将按键组合映射到命令 |
-| `isActive` | 返回当前选区的激活状态 |
+| `isActive` | 返回当前格式的激活状态。按命令名绑定自定义切换按钮时，`useToolbarButton` 使用此值设置 `aria-pressed`。 |
 
 属性规则返回保留的值或 `null`。优先使用 `setMark`、`setBlock`、`setBlockStyle` 等公共编辑方法。需要直接编辑 DOM 时，用 [`editor.change(edit)`](/yurich/api/content/#change) 记录历史并规范化内容。完整列表见[扩展 API](/yurich/api/commands-and-state/)。
 

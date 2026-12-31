@@ -51,6 +51,6 @@
 | `blockStyles?` | `Record<string, readonly string[]>` | ब्लॉक पर मौजूद रहने वाली CSS प्रॉपर्टी और वैल्यू |
 | `commands?` | `Record<string, CommandFn>` | नाम को एडिटर और वैल्यू लेने वाले फ़ंक्शन से जोड़ें |
 | `keyboardShortcuts?` | `Record<string, string>` | कुंजियों के कॉम्बिनेशन को कमांड से जोड़ें |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | मौजूदा चयन में सक्रिय स्थिति बताएँ |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | सक्रिय फ़ॉर्मैट बताता है। कस्टम टॉगल को कमांड के नाम से जोड़ने पर `useToolbarButton` इस मान से `aria-pressed` सेट करता है। |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

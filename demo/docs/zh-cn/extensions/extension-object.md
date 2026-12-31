@@ -6,6 +6,6 @@
 
 {{example:citation}}
 
-将 `Citation` 注册到扩展列表中。选中文字并调用 `editor.execute('setCitation', '42')`。用 `editor.getHTML()` 查看结果，用 `useIsActive(editor, 'citation')` 同步工具栏状态。
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) 的第三个参数用于设置按钮状态。选中文字后，按钮即可用。将光标放在已标记的作品名内，按钮会显示为按下状态，此时点击即可移除格式。
 
 [验证扩展](/yurich/extensions/verify/)

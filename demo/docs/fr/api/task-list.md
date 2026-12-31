@@ -23,3 +23,4 @@ En début de ligne, tapez `[ ]` ou `[x]` puis une espace pour créer une tâche 
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| Tâches numérotées | `TaskList` suffit pour conserver le numéro et la case cochée dans `1. [x] {{copy:buy}}`. |

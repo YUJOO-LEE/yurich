@@ -20,7 +20,7 @@ Aktive Erweiterungen legen das erlaubte HTML fest. Mit `Bold` wird eine eingefü
 
 ### Tastatur und Texteingabe unterstützen
 
-Der Editor bietet ein zugängliches mehrzeiliges Textfeld und Tastenkürzel der Erweiterungen. `ariaLabel` benennt das Feld und `aria-pressed` beschreibt Umschaltflächen. Während der IME-Komposition wartet Yurich mit der Bereinigung. [IME-Verhalten ansehen](/yurich/features/ime/)
+Der Editor bietet ein zugängliches mehrzeiliges Textfeld und Tastenkürzel der Erweiterungen. Benenne das Feld mit `ariaLabel`. Der Hook für die Werkzeugleiste setzt `aria-pressed` für Umschaltflächen. Während der IME-Komposition wartet Yurich mit der Bereinigung. [IME-Verhalten ansehen](/yurich/features/ime/)
 
 ## Was die Schaltfläche für Fettdruck tut {#architecture}
 

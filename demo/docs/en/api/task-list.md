@@ -33,3 +33,4 @@ Enter `[ ]` or `[x]` followed by a space to start an unfinished or completed tas
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| Numbered tasks | `TaskList` alone preserves the number and checked state in `1. [x] {{copy:buy}}`. |

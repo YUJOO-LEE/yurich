@@ -6,6 +6,6 @@
 
 {{example:citation}}
 
-`Citation` を拡張一覧に追加します。文字を選択し、`editor.execute('setCitation', '42')` を呼び出します。結果は `editor.getHTML()` で確認し、`useIsActive(editor, 'citation')` でツールバーの状態を同期できます。
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) の第 3 引数でボタンの状態を指定します。文字を選択するとボタンが有効になります。作品名の書式が付いた箇所では、カーソルを置くだけでボタンが押された状態になり、書式を解除できます。
 
 [拡張を確認する](/yurich/extensions/verify/)

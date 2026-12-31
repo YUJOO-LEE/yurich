@@ -4,7 +4,7 @@ import { isolatePiece, wrapMark } from './marks';
 import { collapseAfter } from './selection';
 import { canonicalSpec, type Schema } from './schema';
 import type { EditorInstance } from './types';
-import type { TypingMarks } from './typing-marks';
+import type { TypingMarks } from './editor-events';
 
 const blocks: Record<string, [tag: string, type: string]> = {
   '#': ['h1', 'heading'],
@@ -34,12 +34,11 @@ export const applyInputRule = (
     return;
   }
 
-  if (node.data[0] === '[') return schema.blocks.get('li')?.taskInput?.(editor, node, end);
+  if (node.data[0] === '[') return schema.blocks.get('li')?.task?.input(editor, node, end);
   if (node.previousSibling || node.parentElement?.localName !== 'p' || node.parentElement.parentNode !== root) return;
-  const rule = blocks[node.data.slice(0, end - 1)];
-  if (!rule) return;
-  const [tag, type] = rule;
-  if (canonicalSpec(schema.blocks, tag)?.type !== type) return;
+  const [tag, type] = blocks[node.data.slice(0, end - 1)] ?? [];
+  // TaskList also reads ordered and unordered lists without enabling their shortcuts.
+  if (!tag || !schema.names.includes(type) || canonicalSpec(schema.blocks, tag)?.type !== type) return;
   editor.change(() => {
     if (isListTag(tag)) editor.toggleList(tag);
     else editor.setBlock(tag);

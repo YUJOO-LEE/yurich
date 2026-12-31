@@ -77,7 +77,7 @@ Aktiviere `Link` und rufe `editor.execute('setLink', { href })` auf. Das Beispie
 
 # Bild {#image}
 
-Registriere `Image` aus `yurich/image` und rufe `editor.execute('pickImage')` per Klick auf. Die Fotos erscheinen an der ursprünglichen Cursorposition. Für ein Bild mit URL übergib die URL und den Alternativtext an `insertImage`.
+Registriere `Image` aus `yurich/image` und verbinde die Dateiauswahl mit `useToolbarButton(editor, 'pickImage')`. Die Fotos erscheinen an der ursprünglichen Cursorposition. Für ein Bild mit URL übergib die URL und den Alternativtext an `insertImage`.
 
 1. Setze den Cursor vor „Yurich“ und klicke auf **{{copy:insertImage}}**.
 2. Wähle das Logo aus und ziehe mit der Maus oder dem Finger an einer Ecke. Das Seitenverhältnis bleibt erhalten.
@@ -107,7 +107,7 @@ Aktiviere `Heading` und übergib `setHeading` eine Zahl von 1 bis 6.
 | --- | --- |
 | Autoformatierung | Tippe am Absatzanfang `#` oder `##` und drücke die Leertaste für eine Überschrift der Ebene 1 oder 2. |
 | Mehrere Blöcke | Der Befehl gilt für alle ausgewählten Blöcke. |
-| Listeneintrag | Als Überschrift verlässt ein Element seine Liste. |
+| Listeneintrag | Als Überschrift verlässt ein reiner Texteintrag die Liste. Enthält der Eintrag einen Absatz, eine Unterliste oder eine Tabelle, bleibt er in der Liste. Nur der ausgewählte Textblock ändert sich. |
 
 # Nummerierte Liste {#ordered-list}
 
@@ -149,10 +149,11 @@ Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedLis
 | Tastatur | `Mod+Enter` Den Status der aktuellen Aufgabe per Befehl, Tastatur oder Kontrollkästchen wechseln. |
 | `[ ]` / `[x]` | Am Zeilenanfang erzeugt `[ ]` oder `[x]` mit anschließendem Leerzeichen eine offene oder erledigte Aufgabe. |
 | Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+| Nummerierte Aufgaben | `TaskList` allein erhält die Nummer und das Häkchen in `1. [x] {{copy:buy}}`. |
 
 # Tabelle {#table}
 
-`useEditor({ extensions: [Table] })`
+Registriere `Table` und verbinde die Schaltfläche über `useToolbarButton(editor, 'mergeCells')`. Sie ist verfügbar, sobald du mindestens zwei Zellen als Rechteck auswählst.
 
 1. Von **{{copy:apple}}** bis **{{copy:grapes}}** ziehen, um beide Zellen auszuwählen. Auf **{{copy:mergeCells}}** klicken. Die Namen stehen jetzt untereinander in einer Zelle.
 2. **{{copy:splitCell}}** wählen. Die erste Zeile enthält wieder zwei Zellen.
@@ -161,6 +162,7 @@ Aktiviere `UnorderedList` und verbinde die Schaltfläche mit `toggleUnorderedLis
 | Aktion | Ergebnis |
 | --- | --- |
 | Tastatur | Tab geht zur nächsten Zelle, Umschalt+Tab zurück. In der letzten Zelle fügt Tab eine Zeile hinzu. |
+| Auswahl löschen | Wenn du einen Teil der Tabelle und Text in einem Absatz außerhalb der Tabelle durch Ziehen markierst und löschst, bleibt die Zellstruktur erhalten. Nur der markierte Text wird gelöscht. Das gilt nicht für eine Auswahl, die die ganze Tabelle umfasst. |
 | Speichern | HTML erhält verbundene Zellen. Markdown verwendet die erste Zeile als Kopfzeile und speichert keine Zellverbindungen. |
 | HTML | `rowspan` / `colspan` |
 
@@ -190,7 +192,7 @@ Aktiviere `Blockquote` und verknüpfe die Schaltfläche mit `toggleBlockquote`.
 | --- | --- |
 | Autoformatierung | Tippe am Absatzanfang `>` und drücke die Leertaste, um ein Blockzitat zu erstellen. |
 | Darstellung | Gestalte das Zitat in deiner Anwendung. |
-| Listeneintrag | Ein in ein Zitat umgewandelter Eintrag verlässt seine Liste. |
+| Listeneintrag | Als Zitat verlässt ein reiner Texteintrag die Liste. Enthält der Eintrag einen Absatz, eine Unterliste oder eine Tabelle, bleibt er in der Liste. Nur der ausgewählte Textblock ändert sich. |
 
 # Codeblock {#code-block}
 
@@ -297,4 +299,4 @@ Abonniere mit `useEditorState` einen im Selektor berechneten Wert.
 | --- | --- |
 | Zeichenanzahl | `getCharacterCount()` und `maxLength` zählen gleich. `👍🏽`, `👨‍👩‍👧‍👦` und ein Zeilenumbruch zählen jeweils als ein Zeichen. |
 | Einfache Werte | Einfache Statuswerte sollten primitiv sein. |
-| Werkzeugleiste | Für Formate und Verlauf gibt es `useIsActive`, `useCanUndo` und `useCanRedo`. |
+| Werkzeugleiste | Nutze `useToolbarButton` für Befehle und `useCanUndo` und `useCanRedo` für den Verlauf. |

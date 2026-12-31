@@ -51,6 +51,6 @@ Ces champs définissent un objet `Extension`. La page [Définir une extension](/
 | `blockStyles?` | `Record<string, readonly string[]>` | Propriétés et valeurs CSS autorisées sur les blocs |
 | `commands?` | `Record<string, CommandFn>` | Associe les noms aux fonctions qui reçoivent l’éditeur et une valeur |
 | `keyboardShortcuts?` | `Record<string, string>` | Associe des combinaisons de touches aux commandes |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Indique l’état actif pour la sélection actuelle |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Indique le format actif. Pour un bouton à bascule personnalisé lié par nom de commande, `useToolbarButton` utilise cette valeur pour `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

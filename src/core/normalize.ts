@@ -1,6 +1,6 @@
 import { enclosingFormat } from './blocks';
 import type { Schema } from './schema';
-import { isList, sameAttributes, unwrap, wrapLooseContent } from './dom';
+import { isIndentation, repairBreak, isList, sameAttributes, unwrap, wrapLooseContent } from './dom';
 import { getRange, isBackward, keepTextSelection } from './selection';
 import { adaptBlocks, sanitizedElement } from './sanitize';
 
@@ -16,14 +16,9 @@ const mergeFollowing = (el: Element, caret?: Range | null): void => {
 
 const normalizeList = (list: HTMLElement): void => {
   for (const child of [...list.childNodes]) {
-    if (child.nodeName === 'LI') continue;
-    if (child instanceof Text && !child.data.trim()) {
-      child.remove();
-      continue;
-    }
-    list.insertBefore(list.ownerDocument.createElement('li'), child).append(child);
+    if (isIndentation(child)) child.remove();
+    else if (child.nodeName !== 'LI') list.insertBefore(list.ownerDocument.createElement('li'), child).append(child);
   }
-
   if (!list.firstChild) list.remove();
 };
 
@@ -42,7 +37,7 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
     const format = mark ? undefined : schema.blocks.get(tag);
     const spec = mark ?? format;
     if (!spec) {
-      if (tag === 'input' && !el.previousSibling && el.parentElement?.dataset.checked && schema.blocks.get('li')?.taskInput) continue;
+      if (schema.blocks.get('li')?.task?.owns(el)) continue;
       keepTextSelection(() => unwrap(el));
       continue;
     }
@@ -52,9 +47,9 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
       current = sanitizedElement(el.ownerDocument, el, spec.tag, schema, mark);
       current.append(...el.childNodes);
       el.replaceWith(current);
+      if (el === top) top = current;
     }
     format?.normalize?.(current, schema);
-    if (el === top) top = current;
     if (isList(current)) {
       if (current !== top) mergeFollowing(current);
       lists.push(current);
@@ -97,17 +92,26 @@ const normalizeBlock = (root: HTMLElement, block: Element, schema: Schema): void
 };
 
 export const normalize = (
-  root: HTMLElement, schema: Schema, dirty: Set<Node | null>, full: boolean, previousSelector: string | false,
+  root: HTMLElement, schema: Schema, dirty: Set<Node | MutationRecord>, full: boolean, previousSelector: string | false,
 ): void => {
   full ||= !!previousSelector;
-  dirty.delete(null);
+  for (const record of dirty) {
+    if (record instanceof Comment && record.parentNode === root) record.remove();
+    if (record instanceof MutationRecord) {
+      const node = record.target as Text;
+      // Only a break after a final newline was a caret placeholder before this edit.
+      if (node.parentElement?.localName === 'pre' && record.oldValue?.endsWith('\n')) repairBreak(node, schema);
+      schema.blocks.get('li')?.task?.label(node);
+      dirty.delete(record);
+    }
+  }
   if (!full && !dirty.size) return;
 
   keepTextSelection(() => {
     if (previousSelector) adaptBlocks(root, schema, previousSelector);
     let rootChanged = full || dirty.has(root);
-    const wrapped = rootChanged ? wrapLooseContent(root, schema) : [];
-    const blocks = full ? [...root.children] : [...wrapped, ...dirty];
+    if (rootChanged) wrapLooseContent(root, schema, undefined, dirty);
+    const blocks = full ? [...root.children] : dirty;
 
     for (const block of blocks) {
       if (!(block instanceof Element) || block.parentNode !== root) continue;

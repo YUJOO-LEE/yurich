@@ -23,6 +23,38 @@ for (const key of ['Enter', 'Shift+Enter']) {
   });
 }
 
+test('Enter in a task links the URL in a separate undo step and respects autoLink and maxLength', async ({ page }) => {
+  await page.evaluate(() => {
+    const { editors: { a }, extensions, TaskList } = window.harness;
+    a.setOptions({ extensions: [...extensions, TaskList] });
+  });
+  const items = page.locator('.editor-a li');
+  for (const label of [url, `<p>${url}</p>`]) {
+    const source = `<ol><li data-checked="true">${label}</li></ol>`;
+    for (const [autoLink, limit] of [[true, url.length + 1], [false, url.length + 1], [true, url.length]] as const) {
+      await page.evaluate(({ source, autoLink, limit }) => {
+        const a = window.harness.editors.a;
+        a.setOptions({ autoLink, maxLength: limit });
+        a.setHTML(source, { history: false });
+      }, { source, autoLink, limit });
+      await caret(page, url);
+      const before = await getHTML(page);
+      await page.keyboard.press('Enter');
+      if (limit > url.length) {
+        expect(await items.allTextContents()).toEqual([url, '']);
+        if (autoLink) {
+          expect(await getHTML(page)).toContain(anchor);
+          await undoKey(page);
+          expect(await items.allTextContents()).toEqual([url, '']);
+        }
+        expect(await getHTML(page)).not.toContain('<a');
+        await undoKey(page);
+      }
+      expect(await getHTML(page)).toBe(before);
+    }
+  }
+});
+
 test('a balanced URL keeps its own parentheses inside sentence punctuation', async ({ page }) => {
   await select(page, 'Hello World');
   await page.keyboard.type(`(${url}). `);

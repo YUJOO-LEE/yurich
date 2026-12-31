@@ -16,12 +16,12 @@ Recebe o documento JSON no máximo uma vez por quadro. Os blocos de primeiro ní
 
 {{member:subscribe}}
 
-Observa conteúdo, seleção, modo de edição e histórico. Chame a função retornada para cancelar a inscrição.
+Observa conteúdo, seleção, modo de edição, histórico e extensões. Chame a função retornada para cancelar a inscrição.
 
 {{example:subscribe}}
 
 {{member:revision}}
 
-Aumenta a cada notificação, mesmo quando só a seleção muda.
+Aumenta quando o conteúdo, a seleção, o modo de edição, o histórico ou o esquema muda. Substituir um comando pode gerar uma notificação sem aumentar o valor. Use `useIsActive` para acompanhar o estado do comando.
 
 {{example:revision}}

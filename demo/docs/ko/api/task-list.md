@@ -23,3 +23,4 @@
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| 번호가 있는 할 일 | `TaskList`만 등록해도 `1. [x] {{copy:buy}}`의 번호와 체크 상태가 유지됩니다. |

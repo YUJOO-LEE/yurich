@@ -26,6 +26,19 @@ function inlineCode(text: string): string {
   return pad ? `${fence} ${value} ${fence}` : `${fence}${value}${fence}`;
 }
 
+export function serializeInlineCode(node: Element, text = node.textContent): string {
+  if (!text.includes('\\|') || !node.closest('td,th')) return inlineCode(text);
+  // GFM consumes one backslash before a pipe, even in code. Move just that pipe outside the span.
+  let output = '';
+  let start = 0;
+  for (const match of text.matchAll(/\\[\\|]/g)) {
+    if (match[0] !== '\\|') continue;
+    output += inlineCode(text.slice(start, match.index + 1)) + '\\|';
+    start = match.index + 2;
+  }
+  return output + inlineCode(text.slice(start));
+}
+
 function emphasis(text: string, marker: string): Inline {
   const start = text.length - text.trimStart().length;
   const end = text.trimEnd().length;
@@ -64,7 +77,7 @@ function renderNode(node: Node, schema: Schema, nextMarker?: string): Inline {
   }
 
   const mark = schema.mark(node);
-  if (mark?.tag === 'code') return inlineCode(node.textContent ?? '');
+  if (mark?.tag === 'code') return serializeInlineCode(node);
   const marker = delimiter(mark?.tag, nextMarker);
   const content = renderChildren(node.childNodes, schema, marker ?? nextMarker);
   if (marker) return emphasis(sourceOf(content), marker);

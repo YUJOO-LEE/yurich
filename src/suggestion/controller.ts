@@ -29,6 +29,11 @@ function findSource(editor: EditorInstance, text: string, end: number) {
   if (source) return { start, source };
 }
 
+function previousContent(node: Node) {
+  const previous = node.previousSibling;
+  return previous instanceof HTMLInputElement && previous.type === 'checkbox' ? previous.previousSibling : previous;
+}
+
 function findMatch(editor: EditorInstance, root: HTMLElement) {
   const selection = root.ownerDocument.getSelection();
   const node = selection?.focusNode;
@@ -43,7 +48,7 @@ function findMatch(editor: EditorInstance, root: HTMLElement) {
   if (!start) {
     let first: Node = node;
     while (!first.previousSibling && first.parentNode && isInlineMark(editor, first.parentNode)) first = first.parentNode;
-    let previous: Node | null = first.previousSibling;
+    let previous: Node | null = previousContent(first);
     while (previous?.lastChild && isInlineMark(editor, previous)) previous = previous.lastChild;
     if (previous && previous.nodeName !== 'BR' &&
         (source.trigger === '/' || !/\s$/.test(previous.textContent ?? ''))) return;
@@ -116,10 +121,10 @@ export function bindSuggestions(editor: EditorInstance, root: HTMLElement, publi
     editor.change(() => {
       node.deleteData(start, end - start);
       const selection = doc.getSelection()!;
-      if (!node.length && !node.previousSibling && !node.nextSibling) {
+      if (!node.length && !previousContent(node) && !node.nextSibling) {
         const parent = node.parentNode!;
         node.replaceWith(doc.createElement('br'));
-        selection.collapse(parent, 0);
+        selection.collapse(parent, parent.childNodes.length - 1);
       } else selection.collapse(node, start);
       source.onSelect(editor, item);
     });

@@ -14,22 +14,28 @@ const createSnapshotReader = <T>(editor: EditorInstance, selector: (editor: Edit
   };
 };
 
+const useSnapshot = <T>(editor: EditorInstance, read: () => T) =>
+  useSyncExternalStore(editor.subscribe, read, read);
+
 export const useEditorState = <T>(
   editor: EditorInstance,
   selector: (editor: EditorInstance) => T,
 ): T => {
   const getSnapshot = useMemo(() => createSnapshotReader(editor, selector), [editor, selector]);
-  return useSyncExternalStore(editor.subscribe, getSnapshot, getSnapshot);
+  return useSnapshot(editor, getSnapshot);
 };
 
 export const useIsActive = (
   editor: EditorInstance,
   commandOrName: string,
   value?: unknown,
-): boolean => useEditorState(editor, e => e.isActive(commandOrName, value));
+): boolean => {
+  // Replacing a command can change its state without a document revision.
+  return useSnapshot(editor, () => editor.isActive(commandOrName, value));
+};
 
 export const useCanUndo = (editor: EditorInstance): boolean =>
-  useEditorState(editor, e => e.history.canUndo());
+  useSnapshot(editor, editor.history.canUndo);
 
 export const useCanRedo = (editor: EditorInstance): boolean =>
-  useEditorState(editor, e => e.history.canRedo());
+  useSnapshot(editor, editor.history.canRedo);

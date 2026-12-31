@@ -127,7 +127,7 @@ editor.execute('setLink', { href: 'https://example.com' });
 - `editor.execute('clearFormatting')` removes inline formatting and links from selected text while preserving block structure. It needs no extension. An app command registered under the same name takes precedence.
 - Block commands apply to every selected block. A selection that ends at the very start of a block does not include that block.
 - List commands apply to the selected items. Changing or removing the list type of a middle item splits the surrounding list. When you select a parent and its children together, switching list types changes only the parent. The nested list keeps its type and indentation.
-- A heading, blockquote or code block applied inside a list takes the item out of the list.
+- Applying a heading, quote, or code block to an item with only inline content moves it out of the list. If the item contains a paragraph, nested list, or table, the item stays in the list and only the selected text blocks change.
 
 ### Checklists
 
@@ -139,19 +139,34 @@ const editor = useEditor({ extensions: [TaskList], initialValue: '<p>Buy apples<
 
 Put the caret in the paragraph and run `editor.execute('toggleTaskList')`. Click the checkbox, press `Mod+Enter`, or run `editor.execute('toggleTaskChecked')`. Read the current item's state with `editor.isActive('toggleTaskChecked')`. Enter starts an unchecked item. Press Enter again on the empty item to leave the list.
 
-HTML stores the state on `<li data-checked="true">`. Use `li[data-checked] { list-style: none }` to hide the bullet. In this example `editor.getJSON().content[0].content[0]` is a `taskItem` whose `attrs.checked` is a boolean.
+HTML stores the state on `<li data-checked="true">`. Use `ul > li[data-checked] { list-style: none }` to hide bullets while keeping list numbers. In this example `editor.getJSON().content[0].content[0]` is a `taskItem` whose `attrs.checked` is a boolean.
+
+`TaskList` alone preserves numbered tasks when loading HTML, pasting rich text, or reading and writing Markdown such as `1. [x] Buy apples`. Register `OrderedList` to create numbered lists with `1.` and Space.
 
 ### Tables
 
 ```tsx
+import { EditorContent, EditorProvider, useEditor } from 'yurich';
 import { Table, type TableSize } from 'yurich/table';
+import { useToolbarButton } from 'yurich/toolbar';
 
-const editor = useEditor({ extensions: [Table] });
-const size: TableSize = { rows: 2, columns: 3 };
-const insert = () => editor.execute('insertTable', size);
+export function TableEditor() {
+  const editor = useEditor({ extensions: [Table] });
+  const size: TableSize = { rows: 2, columns: 3 };
+  const insert = useToolbarButton(editor, 'insertTable', size);
+
+  return (
+    <EditorProvider editor={editor}>
+      <button {...insert}>Insert table</button>
+      <EditorContent ariaLabel="Article body" />
+    </EditorProvider>
+  );
+}
 ```
 
-Omit the size for a 2 × 2 table. The caret starts in the first cell. Use `editor.isActive('table')` to enable table controls. Tab and Shift+Tab move between cells. Tab in the last cell adds a row and moves to its first cell.
+The button focuses the editor on first use. To insert a table directly, place the caret outside a table in the editor and call `editor.execute('insertTable', size)`. Omit the size for a 2 × 2 table.
+
+The caret starts in the first cell. Use `editor.isActive('table')` to check whether the selection is in a table. Tab and Shift+Tab move between cells. Tab in the last cell adds a row and moves to its first cell.
 
 | Action | Command |
 | --- | --- |
@@ -161,11 +176,13 @@ Omit the size for a 2 × 2 table. The caret starts in the first cell. Use `edito
 | Merge the current cell with the next cell | `editor.execute('mergeCells', { rows: 1, columns: 2 })` |
 | Restore separate cells and keep the content at the top left | `editor.execute('splitCell')` |
 
-Use `useIsActive(editor, 'mergeCells')` to enable a merge button only when two or more selected cells form a rectangle. A caret alone cannot merge cells unless you pass a size. Use `useIsActive(editor, 'splitCell')` for a single merged cell.
+For toolbar buttons, use `useToolbarButton(editor, 'mergeCells')` and `useToolbarButton(editor, 'splitCell')`. Merge becomes available when two or more selected cells form a rectangle. Split becomes available in a merged cell. A caret alone cannot merge cells unless you pass a size.
 
 Merging keeps each populated cell on a separate line, reading left to right and then top to bottom. Formatting and images move with the text. Empty cells add no blank lines. Undo restores the original cells.
 
-Save HTML to preserve `rowspan` and `colspan`. A table at the start of the document appears at `editor.getJSON().content[0]`. Its sections (`tableHead`, `tableBody`, `tableFoot`) contain `tableRow` nodes. Each `tableCell` or `tableHeader` stores spans greater than one in `attrs.rowSpan` and `attrs.colSpan`.
+Deleting a selection that spans part of a table and a paragraph outside it removes only the selected text and keeps the cells. This rule excludes selections containing the entire table.
+
+Save HTML to preserve `rowspan` and `colspan`. A table at the start of the document appears at `editor.getJSON().content[0]`. A `<caption>` appears as a `tableCaption` child. Markdown exports it as text above the table. The sections (`tableHead`, `tableBody`, `tableFoot`) contain `tableRow` nodes. Each `tableCell` or `tableHeader` stores spans greater than one in `attrs.rowSpan` and `attrs.colSpan`.
 
 ### Syntax highlighting
 
@@ -257,27 +274,28 @@ function PeopleList({ editor }: { editor: EditorInstance }) {
 
 ### Inline images
 
-Register `Image` from `yurich/image` to insert a picture at the caret. Serve a logo at `/logo.png`, put the caret between A and B and click **Insert logo**. The logo appears in the same paragraph. On an empty line it occupies the line by itself.
+Register `Image` from `yurich/image` to insert a picture at the caret. Pass an absolute HTTPS URL as `logoUrl`, put the caret between A and B and click **Insert logo**. The logo appears in the same paragraph. On an empty line it occupies the line by itself.
 
 ```tsx
 import { EditorContent, EditorProvider, useEditor } from 'yurich';
 import { useToolbarButton } from 'yurich/toolbar';
-import { Image } from 'yurich/image';
+import { Image, type ImageUpdate } from 'yurich/image';
 
-export function LogoEditor() {
+export function LogoEditor({ logoUrl }: { logoUrl: string }) {
   const editor = useEditor({ extensions: [Image], initialValue: '<p>AB</p>' });
-
-  const insertLogo = useToolbarButton(editor, () => {
-    editor.execute('insertImage', {
-      src: new URL('/logo.png', location.origin).href,
-      alt: 'Company logo',
-      width: 32,
-    });
+  const insertLogo = useToolbarButton(editor, 'insertImage', {
+    src: logoUrl, alt: 'Company logo', width: 32,
   });
+  const resize = useToolbarButton(editor, 'updateImage', {
+    width: 48, height: null,
+  } satisfies ImageUpdate);
+  const remove = useToolbarButton(editor, 'removeImage');
 
   return (
     <EditorProvider editor={editor}>
       <button {...insertLogo}>Insert logo</button>
+      <button {...resize}>48 px</button>
+      <button {...remove}>Remove image</button>
       <EditorContent ariaLabel="Article body" />
     </EditorProvider>
   );
@@ -290,28 +308,15 @@ Click or tap the image and drag a corner with the mouse or a finger. The preview
 
 Use `Image.configure({ resize: false })` to hide the handles. To change their color, set `--yurich-image-accent` on the element wrapping `EditorContent`.
 
-For keyboard users, provide a size control that calls `updateImage`. Enable it with `useIsActive(editor, 'image')`. For example, set a selected logo to 48 pixels wide and let its height follow the original proportions.
-
-```ts
-import type { EditorInstance } from 'yurich';
-import type { ImageUpdate } from 'yurich/image';
-
-function resizeLogo(editor: EditorInstance) {
-  const logo: ImageUpdate = { width: 48, height: null, alt: 'Small logo' };
-  editor.execute('updateImage', logo);
-}
-```
-
-Use positive integer pixel sizes. Omitted fields keep their values and `null` clears a dimension. Use `editor.execute('removeImage')` to remove the selection.
+The **48 px** and **Remove image** buttons are enabled only when an image is selected. The size button gives keyboard users a way to resize it. Use positive integer pixel sizes. Omitted fields keep their values and `null` clears a dimension. To run these commands directly, call `editor.execute('updateImage', { width: 48, height: null })` or `editor.execute('removeImage')`.
 
 #### Image uploads
 
-Register `Image` to paste a screenshot or drop photos into the editor. For a file picker, call `pickImage` from a button.
+Register `Image` to paste a screenshot or drop photos into the editor. Add a file picker to the same toolbar with `pickImage`.
 
 ```tsx
-<button type="button" onClick={() => editor.execute('pickImage')}>
-  Choose photos
-</button>
+const pick = useToolbarButton(editor, 'pickImage');
+return <button {...pick}>Choose photos</button>;
 ```
 
 Choose one or more photos to preview them at the original caret position. Select an existing photo first to replace it. One undo restores the original. Cancelling the picker keeps the selection.
@@ -413,9 +418,9 @@ Creates an editor instance that lives as long as the component.
 | `setHTML` | `(html: string, options?: { history?: boolean }) => void` | Replace the whole content. See below. |
 | `history.undo` / `history.redo` | `() => void` | Undo / redo |
 | `history.canUndo` / `history.canRedo` | `() => boolean` | Whether undo / redo is available |
-| `subscribe` | `(listener: () => void) => () => void` | Call `listener` whenever content, selection, or history changes. Returns an unsubscribe function. |
+| `subscribe` | `(listener: () => void) => () => void` | Call `listener` on content, selection, mode, history or extension changes. Returns an unsubscribe function. |
 | `extensions` | `Extension[]` | Currently registered extensions |
-| `revision` | `number` | Increases when the editor notifies subscribers, including selection changes |
+| `revision` | `number` | Increases for content, selection, mode, history or schema changes. Use `useIsActive` for command state. |
 | `setOptions` | `(options: Partial<EditorOptions>) => void` | Update options such as `maxLength`. Use `setHTML` to replace content. |
 | `el` | `HTMLElement \| null` | The editable element. `null` until `EditorContent` first mounts. |
 
@@ -471,15 +476,11 @@ The HTML goes through the sanitizer and the document rules, and `onChange` is ca
 
 ### Toolbar buttons
 
-`useToolbarButton(editor, command, value?)` from `yurich/toolbar` returns native button props. It sets `type="button"`, keeps the selection on mouse down, and focuses the editor before executing the command. It disables the button while the editor is read-only or unmounted.
-
-- Pass a format command such as `'setHeading', 2` to subscribe to its `aria-pressed` state.
-- Pass a callback for a one-time action. The callback receives the focused editor. The hook leaves `aria-pressed` to you.
-- To keep focus elsewhere, use your own handlers and `editor.execute()` directly. For a dialog, [save and restore the selection](#editing-a-selection).
+Import `useToolbarButton` from `yurich/toolbar` and spread the returned props onto a native button. The hook sets `type="button"`, preserves the selection and focuses the editor before running the action. Buttons stay disabled while the editor is read-only or unmounted.
 
 ```tsx
 const heading = useToolbarButton(editor, 'setHeading', 2);
-const clear = useToolbarButton(editor, e => e.execute('clearFormatting'));
+const clear = useToolbarButton(editor, 'clearFormatting');
 
 return (
   <>
@@ -488,6 +489,15 @@ return (
   </>
 );
 ```
+
+| What you pass | What the hook does |
+| --- | --- |
+| A toggle such as `'toggleBold'` or `'setHeading', 2` | Sets `aria-pressed` from the active format. This also works for toggles created by `mark()` and `block()`. |
+| A one-time action such as `'clearFormatting'` or `'pickImage'` | Omits `aria-pressed`. Clear formatting is enabled only when content is selected. |
+| A command that needs a selection | Updates `disabled` automatically. For example, `'removeLink'` needs a link and `'mergeCells'` needs a rectangular selection. |
+| A custom action and an optional state selector | Calls `action(editor)` after focusing. Return `{ disabled?: boolean, pressed?: boolean }` from `state(editor)` to control the button. Omit `pressed` for a one-time action. [See the citation example](#custom-extensions). |
+
+To manage focus yourself, use your own handlers and call `editor.execute()` directly. For a dialog, [save and restore the selection](#editing-a-selection).
 
 ### `useIsActive`, `useCanUndo`, `useCanRedo`
 
@@ -637,7 +647,7 @@ const Highlight = mark({ name: 'highlight', tag: 'mark', shortcut: 'Mod+Shift+H'
 const Callout = block({ name: 'callout', tag: 'aside' });
 ```
 
-The command is `toggle` + the capitalized name. A tag declared this way is part of the editor's schema: it survives paste, `initialValue`, undo and `getHTML()`, and appears in `getJSON()`.
+The command is `toggle` + the capitalized name. Bind a button with `useToolbarButton(editor, 'toggleHighlight')` or `useToolbarButton(editor, 'toggleCallout')`. These tags survive paste, `initialValue`, undo and `getHTML()`, and appear in `getJSON()`.
 
 For [user mentions](#autocomplete-and-mentions), use `Mention` from `yurich/suggestion`. The custom extension below demonstrates an editable citation with its own ID rules.
 
@@ -663,6 +673,28 @@ const Citation: Extension = {
 };
 ```
 
+Register `Citation` in `extensions`. Select a title and press **Work title** to wrap it in `<cite data-id="42">`. With the caret inside a citation, the same button removes the format. The optional third argument sets the button state as the selection changes.
+
+```tsx
+import type { EditorInstance } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
+
+function CitationButton({ editor }: { editor: EditorInstance }) {
+  const citation = useToolbarButton(
+    editor,
+    e => {
+      if (e.isActive('citation')) e.execute('removeCitation');
+      else e.execute('setCitation', '42');
+    },
+    e => {
+      const pressed = e.isActive('citation');
+      return { pressed, disabled: !pressed && !e.getSelectedText() };
+    },
+  );
+  return <button {...citation}>Work title</button>;
+}
+```
+
 **`Extension`**
 
 | Field | Type | Description |
@@ -673,7 +705,7 @@ const Citation: Extension = {
 | `blockStyles` | `Record<string, readonly string[]>` | CSS properties allowed on blocks and the values each may take |
 | `commands` | `Record<string, CommandFn>` | Command name → `(editor, value) => void` |
 | `keyboardShortcuts` | `Record<string, string>` | Key combo → command name |
-| `isActive` | `(editor, command?, value?) => boolean` | Whether the extension is active at the selection |
+| `isActive` | `(editor, command?, value?) => boolean` | Returns the active state at the selection. When you bind a custom toggle by name, `useToolbarButton` uses this value for `aria-pressed`. |
 
 Tags are lowercase. An attribute is kept only when the mark declares a rule for it. The rule receives the current value (or `null`) and the element and returns the value to write or `null` to leave the attribute out. For `setMark`, the rule receives an inert element with the proposed attributes and the marked text. The same attribute policy applies to custom extensions and the built-in marks.
 
@@ -757,7 +789,7 @@ pnpm test        # Playwright: Chromium, WebKit, Firefox, and iPhone / Pixel emu
 
 The first test run needs the browsers: `pnpm exec playwright install`.
 
-The package build limits each core entry (ESM and CommonJS) to 14,500 bytes gzip, including any reachable chunks. It also checks that optional extensions, the Markdown parser and the syntax highlighter stay outside the core bundle.
+The package build limits each core entry (ESM and CommonJS) to 14,600 bytes gzip, including any reachable chunks. It also checks that optional extensions, the Markdown parser and the syntax highlighter stay outside the core bundle.
 
 Documentation sources are in `demo/docs/<locale>/`. The build uses the examples marked in the English Markdown across all languages. Keep the section IDs after translated headings so existing links continue to work.
 The feature guides use localized introductions, usage steps, and notes from `feature-guides.md` alongside shared React examples in `demo/examples/feature-guides.ts`.

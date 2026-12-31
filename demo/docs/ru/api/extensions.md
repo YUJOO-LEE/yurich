@@ -51,6 +51,6 @@
 | `blockStyles?` | `Record<string, readonly string[]>` | Разрешённые свойства и значения CSS для блоков |
 | `commands?` | `Record<string, CommandFn>` | Связывает имена с функциями, которым передают редактор и значение |
 | `keyboardShortcuts?` | `Record<string, string>` | Связывает сочетания клавиш с командами |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Показывает активность для текущего выделения |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Возвращает состояние форматирования. Если указать имя команды для своего переключателя, `useToolbarButton` использует это значение для `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

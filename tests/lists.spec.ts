@@ -65,6 +65,13 @@ test('changing only a nested row keeps its parent intact', async ({ page }) => {
   await expectHTML(page, '<ol><li>과일<ol><li>사과</li></ol><ul><li>배</li></ul></li></ol>');
 });
 
+test('list conversion includes the final selected parent even if its children are outside the range', async ({ page }) => {
+  await setContent(page, '<ul><li>과일<ul><li>사과</li></ul></li><li>채소<ul><li>오이</li></ul></li></ul>');
+  await select(page, '과일', '채소');
+  await execute(page, 'toggleOrderedList');
+  await expectHTML(page, '<ol><li>과일<ul><li>사과</li></ul></li><li>채소<ul><li>오이</li></ul></li></ol>');
+});
+
 test('switching a selected child list keeps both boundaries inside the child rows', async ({ page }) => {
   await setContent(page, '<ol><li>과일<ul><li>사과</li><li>포도</li></ul></li></ol>');
   const text = await page.evaluate(() => {

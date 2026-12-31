@@ -76,7 +76,7 @@ Aktifkan `Link`, lalu panggil `editor.execute('setLink', { href })`. Contoh memp
 
 # Gambar {#image}
 
-Daftarkan `Image` dari `yurich/image` lalu panggil `editor.execute('pickImage')` saat tombol diklik. Foto muncul di posisi awal kursor. Jika sudah ada URL, berikan URL dan teks alternatif ke `insertImage`.
+Daftarkan `Image` dari `yurich/image` lalu hubungkan tombol pemilih berkas dengan `useToolbarButton(editor, 'pickImage')`. Foto muncul di posisi awal kursor. Jika sudah ada URL, berikan URL dan teks alternatif ke `insertImage`.
 
 1. Letakkan kursor sebelum “Yurich” dan klik **{{copy:insertImage}}**.
 2. Pilih logo lalu seret salah satu sudutnya dengan mouse atau jari untuk mengubah ukuran tanpa mengubah rasio aspek.
@@ -106,7 +106,7 @@ Aktifkan `Heading` dan kirim angka 1 sampai 6 sebagai nilai `setHeading`.
 | --- | --- |
 | Format otomatis | Ketik `#` atau `##` di awal paragraf lalu tekan Spasi untuk membuat judul tingkat 1 atau 2. |
 | Beberapa blok | Perintah berlaku pada blok terpilih. |
-| Item daftar | Item yang diubah menjadi judul keluar dari daftar. |
+| Item daftar | Item yang hanya berisi teks keluar dari daftar saat diubah menjadi judul. Jika item berisi paragraf, subdaftar, atau tabel, item tetap dalam daftar dan hanya blok teks yang dipilih yang berubah. |
 
 # Daftar bernomor {#ordered-list}
 
@@ -148,10 +148,11 @@ Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 | Keyboard | `Mod+Enter` Ubah status tugas saat ini dengan perintah, keyboard, atau kotak centang. |
 | `[ ]` / `[x]` | Ketik `[ ]` atau `[x]` lalu spasi di awal baris untuk membuat tugas yang belum atau sudah selesai. |
 | Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+| Tugas bernomor | Cukup daftarkan `TaskList` untuk mempertahankan nomor dan tanda centang pada `1. [x] {{copy:buy}}`. |
 
 # Tabel {#table}
 
-`useEditor({ extensions: [Table] })`
+Daftarkan `Table` dan hubungkan tombol gabung dengan `useToolbarButton(editor, 'mergeCells')`. Tombol tersedia ketika setidaknya dua sel yang dipilih membentuk persegi panjang.
 
 1. Seret dari **{{copy:apple}}** hingga **{{copy:grapes}}** untuk memilih kedua sel. Klik **{{copy:mergeCells}}**. Kedua nama muncul pada baris terpisah dalam satu sel.
 2. Klik **{{copy:splitCell}}**. Baris itu kembali berisi dua sel.
@@ -160,6 +161,7 @@ Aktifkan `UnorderedList` dan gunakan `toggleUnorderedList`.
 | Tindakan | Hasil |
 | --- | --- |
 | Keyboard | Tab maju satu sel dan Shift+Tab mundur. Tab di sel terakhir menambah baris. |
+| Hapus sebagian | Jika Anda menyeret untuk memilih sebagian tabel dan teks dalam paragraf di luar tabel, penghapusan hanya menghapus teks yang dipilih. Sel tetap ada. Aturan ini tidak berlaku jika pilihan mencakup seluruh tabel. |
 | Simpan | Simpan HTML untuk mempertahankan gabungan sel. Markdown memakai baris pertama sebagai kepala tabel dan menghilangkan informasi penggabungan. |
 | HTML | `rowspan` / `colspan` |
 
@@ -189,7 +191,7 @@ Aktifkan `Blockquote` dan jalankan `toggleBlockquote` untuk mengubah blok.
 | --- | --- |
 | Format otomatis | Ketik `>` di awal paragraf lalu tekan Spasi untuk membuat blok kutipan. |
 | Tampilan | Atur gaya kutipan di aplikasi. |
-| Item daftar | Mengubah item menjadi kutipan mengeluarkannya dari daftar. |
+| Item daftar | Item yang hanya berisi teks keluar dari daftar saat diubah menjadi kutipan. Jika item berisi paragraf, subdaftar, atau tabel, item tetap dalam daftar dan hanya blok teks yang dipilih yang berubah. |
 
 # Blok kode {#code-block}
 
@@ -296,4 +298,4 @@ Gunakan `useEditorState` untuk memantau nilai yang dihitung dari editor.
 | --- | --- |
 | Jumlah karakter | `getCharacterCount()` dan `maxLength` memakai hitungan yang sama. `👍🏽`, `👨‍👩‍👧‍👦`, dan baris baru masing-masing dihitung satu karakter. |
 | Nilai sederhana | Kembalikan nilai primitif untuk indikator sederhana. |
-| Tombol bilah alat | Gunakan `useIsActive` atau hook riwayat untuk status khusus. |
+| Tombol bilah alat | Gunakan `useToolbarButton` untuk perintah dan `useCanUndo` serta `useCanRedo` untuk riwayat. |

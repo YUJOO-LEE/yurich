@@ -31,7 +31,7 @@
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 코드 구문 강조 |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 공백을 유지하는 코드 블록 |
 
-블록 명령은 선택한 블록에 적용됩니다. 목록 명령은 선택한 항목을 바꾸고, 필요한 경우 주변 목록을 나눕니다. 목록 항목에 제목, 인용 또는 코드 블록을 적용하면 해당 항목이 목록에서 빠집니다.
+블록 명령은 선택한 블록에 적용됩니다. 목록 명령은 선택한 항목을 바꾸고, 필요한 경우 주변 목록을 나눕니다. 글만 있는 항목에 제목, 인용 또는 코드 블록을 적용하면 해당 항목이 목록에서 빠집니다. 항목 안에 문단, 하위 목록이나 표가 있으면 항목은 목록에 남고 선택한 본문만 바뀝니다.
 
 ## 텍스트 정렬 {#text-alignment}
 
@@ -61,7 +61,7 @@
 [React 상태 구독](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor`로 인스턴스를 만들고 `EditorProvider`에 전달한 뒤 `EditorContent`로 편집 영역을 표시합니다.
-- Provider 내부의 컨트롤은 `useEditorContext`로 인스턴스를 읽습니다. `useIsActive`로 버튼이 눌린 상태를, `useEditorState`로 에디터에서 계산한 값을 구독합니다.
+- Provider 안에서는 `useEditorContext`로 에디터를 가져오고 `useToolbarButton`으로 버튼을 연결합니다. 현재 서식은 `useIsActive`로, 에디터에서 계산한 값은 `useEditorState`로 구독합니다.
 - `className`으로 편집 영역을 꾸미고 `ariaLabel` 또는 `ariaDescribedBy`로 이름이나 설명을 지정합니다.
 
 서식, 블록, 명령을 추가하려면 [커스텀 확장](/yurich/extensions/)을 참고하세요. 전체 시그니처는 [API 레퍼런스](/yurich/api/)에 있습니다.

@@ -23,7 +23,7 @@
 
 {{member:is-active}}
 
-जाँचता है कि कमांड या एक्सटेंशन सक्रिय है या नहीं। React के कंट्रोल के लिए [useIsActive](/yurich/api/use-editor/#use-is-active) इस्तेमाल करें।
+जाँचता है कि कमांड या एक्सटेंशन सक्रिय है या नहीं। React बटन को [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) से जोड़ें। केवल सक्रिय स्थिति को सब्सक्राइब करने के लिए [`useIsActive`](/yurich/api/use-editor/#use-is-active) इस्तेमाल करें।
 
 {{example:is-active}}
 

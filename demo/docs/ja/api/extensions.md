@@ -51,6 +51,6 @@
 | `blockStyles?` | `Record<string, readonly string[]>` | ブロックに許可する CSS プロパティと値 |
 | `commands?` | `Record<string, CommandFn>` | コマンド名をエディターと値を受け取る関数に対応づける |
 | `keyboardShortcuts?` | `Record<string, string>` | キーの組み合わせをコマンドに対応づける |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 現在の選択範囲に対する適用状態を返す |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | 現在の書式の適用状態を返します。カスタムのトグルをコマンド名で設定すると、`useToolbarButton` はこの値を `aria-pressed` に使います。 |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

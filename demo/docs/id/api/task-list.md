@@ -23,3 +23,4 @@ Ketik `[ ]` atau `[x]` lalu spasi di awal baris untuk membuat tugas yang belum a
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| Tugas bernomor | Cukup daftarkan `TaskList` untuk mempertahankan nomor dan tanda centang pada `1. [x] {{copy:buy}}`. |

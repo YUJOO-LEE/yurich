@@ -1,4 +1,4 @@
-import { prepareBackspaceLift } from './blocks';
+import { enclosingFormat, liftBlock } from './blocks';
 import { address, selectedFormats, typedLink } from './auto-link';
 import { pasteContent } from './clipboard';
 import type { ReadContext } from './sanitize';
@@ -9,8 +9,16 @@ import { lookup } from './commands';
 import { applyInputRule } from './input-rules';
 import { canonicalSpec, type Schema } from './schema';
 import { getRange } from './selection';
-import type { EditorInstance, EditorOptions } from './types';
-import type { TypingMarks } from './typing-marks';
+import type { EditorInstance, EditorOptions, ExtensionInput } from './types';
+
+export type PendingMarks = ReadonlyMap<string, boolean>;
+
+export type TypingMarks = ExtensionInput & {
+  rejected?: boolean;
+  unlinked?: number[];
+  pending?: PendingMarks;
+  sync(range: Range | null): void;
+};
 
 const parseKeyEvent = (e: KeyboardEvent, isMac: boolean): string => {
   let shortcut = (isMac ? e.metaKey : e.ctrlKey) ? 'Mod+' : '';
@@ -42,10 +50,9 @@ export const bindEditorEvents = (
   root.addEventListener('keydown', event => {
     if (!canInput(event)) return;
 
-    const key = event.key.toLowerCase();
-    if ((event.metaKey || event.ctrlKey) && (key === 'z' || key === 'y')) {
+    if ((event.metaKey || event.ctrlKey) && /^[yz]$/i.test(event.key)) {
       event.preventDefault();
-      if (event.shiftKey || key === 'y') editor.history.redo();
+      if (event.shiftKey || /y/i.test(event.key)) editor.history.redo();
       else editor.history.undo();
       return;
     }
@@ -58,14 +65,16 @@ export const bindEditorEvents = (
   });
 
   const startInput = () => {
-    const range = getRange(root, undefined, true);
+    const range = schema.table?.inputRange(root) ?? getRange(root, undefined, true);
     typing.sync(range);
     typing.rejected = false;
     return range;
   };
 
+  typing.liftBlock = liftBlock.bind(null, editor, schema);
+
   root.addEventListener('beforeinput', event => {
-    if (!canInput(event)) return;
+    if (event.defaultPrevented || !canInput(event)) return;
     const current = startInput();
     if (!current) return;
     const limit = options.maxLength;
@@ -73,16 +82,15 @@ export const bindEditorEvents = (
     if (limit != null && event.data === ' ' && current.collapsed &&
         current.startContainer.nodeValue?.[current.startOffset - 1] === ' ' &&
         editor.getCharacterCount() >= limit) return event.preventDefault();
-    onEnter = /^insert(Paragraph|LineBreak)$/.test(event.inputType) ? linkAt(current, false) : undefined;
-    if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.defaultPrevented) return;
-    const lift = prepareBackspaceLift(root, current, schema);
-    if (!lift) return;
-    const start = current.startContainer;
-    event.preventDefault();
-    editor.change(() => {
-      const line = lift();
-      if (line) getSelection()?.collapse(line.contains(start) ? start : line, 0);
-    });
+    onEnter = undefined;
+    if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
+      if (event.cancelable && enclosingFormat(current.commonAncestorContainer, root, ['pre'])) {
+        event.preventDefault();
+        return editor.insertText('\n');
+      }
+      onEnter = linkAt(current, false);
+    }
+    if (event.cancelable && event.inputType === 'deleteContentBackward') typing.liftBlock!(event, current);
   });
 
   const formatInput = (text?: string) => {
@@ -100,24 +108,29 @@ export const bindEditorEvents = (
     const trigger = /[ *\u00a0]$/.test(text);
     // Record the literal input before a separate, undoable shortcut. Stop if it was rejected.
     if (committed || typing.pending || trigger) flushTyping();
-    if (!trigger || typing.rejected) return;
+    if (typing.rejected || !trigger) return;
     const range = getRange(root);
     if (!range?.collapsed) return;
-    if (!text.endsWith('*') && range.startOffset > 4) {
+    if (range.startOffset > 4 && !text.endsWith('*')) {
       const convert = linkAt(range, true);
       if (convert) editor.change(convert);
     } else if (options.inputRules !== false) applyInputRule(root, editor, schema, typing, text, range);
   };
 
-  root.addEventListener('input', event => {
-    if (!(event instanceof InputEvent) || !canInput(event)) return;
-    if (event.inputType === 'insertText') finishInput(event.data ?? '');
+  const afterInput = () => {
     typing.unlinked = undefined;
     if (onEnter) {
       flushTyping();
       if (!typing.rejected) editor.change(onEnter);
       onEnter = undefined;
     }
+  };
+  typing.afterInput = afterInput;
+
+  root.addEventListener('input', event => {
+    if (!(event instanceof InputEvent) || !canInput(event)) return;
+    if (event.inputType === 'insertText') finishInput(event.data ?? '');
+    afterInput();
   });
 
   root.addEventListener('paste', event => {
@@ -127,21 +140,21 @@ export const bindEditorEvents = (
     editor.change(() => {
       const range = startInput();
       const html = data.getData('text/html');
-      const context: ReadContext = { html };
-      if (!range || schema.image?.paste(editor, data, context)) return;
+      if (!range) return;
+      const context: ReadContext = { html, range };
+      if (schema.image?.paste(editor, data, context)) return;
       const text = data.getData('text/plain');
       let link = linkSpec();
       if (link && selectedFormats(root, range).length) link = undefined;
-      if (link && !range.collapsed && !/<img\b/i.test(html)) {
+      if (link && !range.collapsed && !range.cells && !/<img\b/i.test(html)) {
         const token = text.trim();
         const href = !/\s/.test(token) && address(token);
         if (href) return editor.setMark('a', { href });
       }
-      const limit = options.maxLength;
-      let available;
-      if (limit != null) {
+      let available = options.maxLength;
+      if (available != null) {
         const selected = measureCharacters(selectedText(range, schema));
-        available = limit - editor.getCharacterCount() + selected;
+        available += selected - editor.getCharacterCount();
         if (available < 0) available = selected - 1;
       }
       formatInput(pasteContent(root, range, schema, html, text, link, available, context));

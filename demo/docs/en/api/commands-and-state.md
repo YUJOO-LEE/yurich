@@ -36,7 +36,7 @@ editor.execute('clearFormatting');
 
 `editor.isActive(commandOrName: string, value?: unknown): boolean`
 
-Checks whether a command or extension is active. Use [useIsActive](/yurich/api/use-editor/#use-is-active) for React controls.
+Checks whether a command or extension is active. Use [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) for a React button. To subscribe to the active state separately, use [`useIsActive`](/yurich/api/use-editor/#use-is-active).
 
 <!-- example:is-active -->
 ```ts

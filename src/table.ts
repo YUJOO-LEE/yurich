@@ -3,7 +3,7 @@ import {
   addCell, appendParagraph, cleanStructure, isEmptyCell, maxColSpan, maxRowSpan, normalizeCell, readCell, setSpan, type Cell,
 } from './table/cells';
 import { cellAtOrAfter, grid, isTableSize, mergeRegion, selectionGrid, splitTarget, type Grid } from './table/grid';
-import { acrossCells, adjacentCell, currentCell, focusCell, focusEnd, prepareCells, selectTail } from './table/selection';
+import { adjacentCell, cellAt, cellRange, currentCell, focusCell, focusEnd, inputRange, prepareCells, selectionInTable } from './table/selection';
 
 export type TableSize = { rows: number; columns: number };
 
@@ -15,12 +15,7 @@ function removeTable(table: HTMLTableElement) {
 }
 
 function insertTable(editor: EditorInstance, size: unknown = { rows: 2, columns: 2 }) {
-  if (!isTableSize(size) || currentCell(editor)) return;
-  const root = editor.el!;
-  if (!editor.getSelection()) {
-    root.focus();
-    getSelection()?.collapse(root, root.childNodes.length);
-  }
+  if (!isTableSize(size) || selectionInTable(editor) || !editor.getSelection()) return;
   const row = '<tr>' + '<td></td>'.repeat(size.columns) + '</tr>';
   editor.insertHTML('<table><tbody>' + row.repeat(size.rows) + '</tbody></table>');
   focusCell(currentCell(editor)?.table.rows[0]?.cells[0]);
@@ -156,7 +151,8 @@ export const Table: Extension = {
   name: 'table',
   ownSelection: true,
   blocks: [
-    { tag: 'table', type: 'table', structure: true, read: cleanStructure, table: { prepareCells, grid, focusEnd } },
+    { tag: 'table', type: 'table', structure: true, read: cleanStructure, table: { cellAt, inputRange, prepareCells, grid, focusEnd } },
+    { tag: 'caption', type: 'tableCaption', structure: true, read: readCell, normalize: normalizeCell },
     { tag: 'tbody', type: 'tableBody', structure: true, read: cleanStructure },
     { tag: 'thead', type: 'tableHead', structure: true, read: cleanStructure },
     { tag: 'tfoot', type: 'tableFoot', structure: true, read: cleanStructure },
@@ -179,8 +175,13 @@ export const Table: Extension = {
     mergeCells,
     splitCell,
   },
-  isActive(editor, command) {
-    if (command === 'mergeCells') return editor.isEditable && !!mergeRegion(editor);
+  buttonState(editor, command, value) {
+    if (!editor) return { disabled: true };
+    if (command === 'insertTable') return { disabled: selectionInTable(editor) || (value !== undefined && !isTableSize(value)) };
+    return { disabled: !editor.isActive(command, value) };
+  },
+  isActive(editor, command, value) {
+    if (command === 'mergeCells') return editor.isEditable && !!mergeRegion(editor, value);
     if (command === 'splitCell') return editor.isEditable && !!splitTarget(editor);
     return !!currentCell(editor);
   },
@@ -188,41 +189,54 @@ export const Table: Extension = {
     const root = editor.el!;
     if (bound.has(root)) return;
     bound.add(root);
-    // Native IME replacement cannot be cancelled. Limit the live selection to one cell
-    // and clear the remaining selected text only after the IME commits.
-    let composition: { first: Cell; last: Cell; tail: ReturnType<typeof selectTail> } | undefined;
+    // Native IME replacement cannot be cancelled. Defer the rest until it commits.
+    let commit: (() => void) | undefined;
     root.addEventListener('compositionstart', () => {
+      commit = undefined;
       const selection = getSelection();
       if (!editor.isEditable || !schema.blocks.has('table') || !selection?.rangeCount) return;
       const range = selection.getRangeAt(0);
-      if (range.collapsed) return;
-      const cells = acrossCells(range);
-      if (!cells) return;
-      composition = { ...cells, tail: selectTail(range, cells.first, cells.last) };
-      range.setEnd(cells.first, cells.first.childNodes.length);
+      if (root.contains(range.commonAncestorContainer)) commit = prepareCells(range)?.compose?.(root);
     }, true);
     root.addEventListener('compositionend', event => {
-      if (composition && event.data && root.contains(composition.first) && root.contains(composition.last)) {
-        composition.tail.clear();
-      }
-      composition = undefined;
+      if (typing.composing && event.data && schema.blocks.has('table')) commit?.();
+      commit = undefined;
     }, true);
     root.addEventListener('beforeinput', event => {
-      if (event.defaultPrevented || !event.cancelable || event.isComposing || typing.composing ||
-          !editor.isEditable || !schema.blocks.has('table')) return;
       const selection = getSelection();
       if (!selection?.rangeCount) return;
       const range = selection.getRangeAt(0);
-      if (range.collapsed || !acrossCells(range)) return;
+      if (range.collapsed) {
+        if (!event.inputType.startsWith('delete')) return;
+        const { startContainer: node, startOffset } = range;
+        if (node instanceof Text && startOffset && startOffset < node.length) return;
+        const target = event.getTargetRanges()[0];
+        if (!target || target.startContainer === target.endContainer) return;
+        const { startContainer, endContainer } = target;
+        if (!(startContainer instanceof HTMLTableElement || endContainer instanceof HTMLTableElement) &&
+            cellAt(startContainer) === cellAt(endContainer)) return;
+      } else if (!cellRange(range)) return;
+      if (event.defaultPrevented || !event.cancelable || event.isComposing || typing.composing ||
+          !editor.isEditable || !schema.blocks.has('table') || !root.contains(range.commonAncestorContainer)) return;
       if (event.inputType === 'insertText' || event.inputType.startsWith('delete') ||
           event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
         event.preventDefault();
-        editor.replaceSelection(event.data ?? (event.inputType.startsWith('insert') ? '\n' : ''));
+        if (!range.collapsed) editor.replaceSelection(event.data ?? (event.inputType.startsWith('insert') ? '\n' : ''));
       }
-    }, true);
+    });
     root.addEventListener('keydown', event => {
-      if (event.key !== 'Tab' || event.defaultPrevented || event.isComposing || typing.composing ||
+      if ((event.key !== 'Tab' && event.key !== 'Backspace') || event.defaultPrevented || event.isComposing || typing.composing ||
           !editor.isEditable || event.altKey || event.ctrlKey || event.metaKey || !schema.blocks.has('table')) return;
+      // WebKit skips beforeinput at the beginning of a cell.
+      if (event.key === 'Backspace') {
+        const selection = getSelection();
+        if (!event.cancelable || selection?.rangeCount !== 1 || selection.anchorOffset) return;
+        const range = selection.getRangeAt(0);
+        if (range.collapsed && root.contains(range.startContainer) && cellAt(range.startContainer)) {
+          typing.liftBlock?.(event, range);
+        }
+        return;
+      }
       const context = currentCell(editor);
       if (!context) return;
       const target = adjacentCell(context.cell, context.row, context.table, event.shiftKey);

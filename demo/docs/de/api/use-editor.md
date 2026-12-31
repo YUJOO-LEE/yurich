@@ -36,7 +36,7 @@ Aktualisiert die Komponente bei Wertänderungen. Ständig neue Objekte verursach
 
 {{member:use-is-active}}
 
-Abonniert den aktiven Zustand eines Befehls oder Formats für die Symbolleiste.
+Abonniere den Zustand einer Formatierung, um ihn auch außerhalb einer Schaltfläche anzuzeigen.
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ Abonniert den aktiven Zustand eines Befehls oder Formats für die Symbolleiste.
 
 Übergib die zurückgegebenen Props an ein `<button>`-Element. Der Hook setzt `type="button"` und deaktiviert die Schaltfläche, wenn der Editor schreibgeschützt oder nicht eingebunden ist. Er behält die Auswahl bei und fokussiert den Editor vor der Ausführung.
 
-Bei einem Befehlsnamen setzt der Hook auch `aria-pressed`. Für einzelne Aktionen erhält eine Callback-Funktion den fokussierten Editor. Für eine eigene Fokussteuerung rufe `editor.execute()` in deinem Event-Handler auf.
+| Befehl | Verhalten der Schaltfläche |
+| --- | --- |
+| `toggleBold`, `setHeading` | Aktualisiert `aria-pressed` je nach Format. Das gilt auch für Umschaltflächen aus `mark()` und `block()`. |
+| `clearFormatting` | Erfordert eine Auswahl. Einmalige Aktionen wie diese und `pickImage` setzen kein `aria-pressed`. |
+| `removeLink` | Ist aktivierbar, wenn der Cursor oder die Auswahl in einem Link liegt. |
+| `updateImage`, `removeImage` | Ist verfügbar, wenn ein Bild ausgewählt ist. |
+| `mergeCells`, `splitCell` | Zum Verbinden wähle mindestens zwei Zellen als Rechteck aus. Eine verbundene Zelle lässt sich teilen. |
+
+Für eine [eigene Schaltfläche](/yurich/extensions/extension-object/) übergib `action` und optional `state`. Beide erhalten denselben Editor. `action` läuft, sobald der Editor wieder den Fokus hat.
+
+`state` kann `disabled` zum Deaktivieren der Schaltfläche und `pressed` für `aria-pressed` zurückgeben. Lass `pressed` bei einmaligen Aktionen weg. Um den Fokus selbst zu steuern, rufe `editor.execute()` im eigenen Event-Handler auf.
 
 {{example:use-toolbar-button}}
 

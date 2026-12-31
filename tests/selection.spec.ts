@@ -92,6 +92,21 @@ test('stale selections cannot move focus or edit a different document', async ({
   expect(results).toEqual([Array(4).fill([true, false]), true]);
 });
 
+test('a rejected edit restores saved ranges in the unchanged document', async ({ page }) => {
+  await select(page, { text: 'World', at: 'end' }, { text: 'World', at: 'start' });
+  expect(await page.evaluate(() => {
+    const { a, b } = window.harness.editors;
+    a.setOptions({ maxLength: 11 });
+    const saved = a.getSelection();
+    const selection = getSelection()!;
+    selection.collapse(a.el!.firstChild!.firstChild!, 2);
+    a.insertText('!');
+    b.focus();
+    return [a.restoreSelection(saved), a.getSelectedText(), selection.anchorOffset, selection.focusOffset];
+  })).toEqual([true, 'World', 11, 6]);
+  await expectHTML(page, '<p>Hello World</p>');
+});
+
 test('an empty document replacement still invalidates saved positions', async ({ page }) => {
   expect(await page.evaluate(() => {
     const { a, b } = window.harness.editors;

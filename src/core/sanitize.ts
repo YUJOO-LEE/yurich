@@ -26,6 +26,7 @@ export const sanitizedElement = (
 };
 
 export type ReadContext = {
+  range?: Range;
   node?: Text;
   html?: string;
   images?: HTMLImageElement[];
@@ -68,15 +69,18 @@ const cleanChildren = (
     // Mapping a history boundary only needs the structure. Don't call attribute rules twice.
     const el = context?.node ? doc.createElement(name) : sanitizedElement(doc, node, name, schema, mark);
     cleanChildren(el, node.childNodes, schema, context, editing);
-    block?.read?.(node, el, schema, editing);
+    block?.read?.(node, el, schema, editing, context);
     if (block || el.firstChild) parent.appendChild(el);
   }
 };
 
+// The HTML parser consumes the first newline after an opening pre tag.
+export const preserveNewline = (html: string) => html.replace(/<pre\b[^>]*>\n/g, '$&\n');
+
 export const sanitizeNodes = (nodes: Iterable<Node>, schema: Schema): string => {
   const container = getOutputDocument().createElement('div');
   cleanChildren(container, nodes, schema);
-  return container.innerHTML;
+  return preserveNewline(container.innerHTML);
 };
 
 export const sanitizeFragment = (source: string | Node, schema: Schema, context?: ReadContext): DocumentFragment => {

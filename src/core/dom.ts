@@ -1,36 +1,47 @@
-import { isBlock, type Schema } from './schema';
+import { endsBlock, isBlock, type Schema } from './schema';
 
-export const wrapLooseContent = (parent: HTMLElement | DocumentFragment, schema: Schema, marker?: Node): HTMLElement[] => {
-  const created: HTMLElement[] = [];
-  let hasBlock = false;
-  const run: ChildNode[] = [];
-  const flush = (): void => {
-    if (!run.length) return;
-    // Whitespace between blocks is source formatting; whitespace on its own is what the user typed
-    if (!hasBlock || run.some(node => node instanceof Element || node.textContent?.trim())) {
-      const p = parent.ownerDocument.createElement('p');
-      parent.insertBefore(p, run[0]);
-      p.append(...run);
-      created.push(p);
+export const isIndentation = (node: Node): boolean =>
+  node instanceof Text && /^[\t\n\f\r ]*$/.test(node.data);
+
+export type Part = HTMLElement | ChildNode[];
+
+// Separate consecutive inline runs from child blocks before moving them.
+export const partsOf = (parent: HTMLElement | DocumentFragment, schema: Schema): Part[] => {
+  const parts: Part[] = [];
+  let inline: ChildNode[] | undefined;
+  for (let child = parent.firstChild; child; child = child.nextSibling) {
+    if (isBlock(child, schema)) {
+      parts.push(child);
+      inline = undefined;
     } else {
-      // Keep the temporary selection boundary until text nodes have been merged.
+      if (!inline) parts.push(inline = []);
+      inline.push(child);
+    }
+  }
+  return parts;
+};
+
+export const paragraph = (parent: HTMLElement | DocumentFragment, run: ChildNode[], tag = 'p') => {
+  const p = parent.ownerDocument.createElement(tag);
+  parent.insertBefore(p, run[0]);
+  p.append(...run);
+  return p;
+};
+
+export const wrapLooseContent = (
+  parent: HTMLElement | DocumentFragment, schema: Schema, marker?: Node, dirty?: Set<Node | MutationRecord>,
+): void => {
+  const parts = partsOf(parent, schema);
+  for (const run of parts) {
+    if (!Array.isArray(run)) continue;
+    // Whitespace between blocks is formatting. On its own it is editable content.
+    if (!run.every(isIndentation) || parts.length === 1) {
+      const block = paragraph(parent, run);
+      dirty?.add(block);
+    } else {
       for (const node of run) if (node !== marker) node.remove();
     }
-    run.length = 0;
-  };
-
-  for (let child = parent.firstChild; child;) {
-    const next = child.nextSibling;
-    if (isBlock(child, schema)) {
-      hasBlock = true;
-      flush();
-    } else if (child instanceof Element || child instanceof Text) run.push(child);
-    else child.remove();
-    child = next;
   }
-  flush();
-
-  return created;
 };
 
 export const renameElement = (el: Element, tag: string): HTMLElement => {
@@ -59,7 +70,6 @@ export const readChildren = (element: Element): NodeListOf<ChildNode> =>
   Reflect.get(Node.prototype, 'childNodes', element);
 
 export const topLevelChild = (root: Node, node: Node | null): Node | null => {
-  if (node === root) return null;
   while (node && node.parentNode !== root) node = node.parentNode;
   return node;
 };
@@ -72,3 +82,11 @@ export const isList = (node: Node | null): node is HTMLElement =>
 export const sameAttributes = (a: Element, b: Element): boolean =>
   a.attributes.length === b.attributes.length &&
   a.getAttributeNames().every(name => a.getAttribute(name) === b.getAttribute(name));
+
+export const repairBreak = (node: ChildNode, schema: Schema): void => {
+  const next = node.nextSibling;
+  if (node.nodeName === 'BR' || node.nodeValue?.endsWith('\n')) {
+    if (next instanceof Text && !next.length) next.remove();
+    if (endsBlock(node, schema)) node.after(document.createElement('br'));
+  } else if (next?.nodeName === 'BR' && !next.nextSibling) next.remove();
+};

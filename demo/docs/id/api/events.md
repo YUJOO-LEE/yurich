@@ -16,12 +16,12 @@ Menerima JSON paling banyak sekali per bingkai. Blok teratas ada di `doc.content
 
 {{member:subscribe}}
 
-Memantau isi, seleksi, mode penyuntingan, dan riwayat. Panggil fungsi hasil untuk berhenti memantau.
+Memantau isi, seleksi, mode penyuntingan, riwayat, dan ekstensi. Panggil fungsi yang dikembalikan untuk berhenti memantau.
 
 {{example:subscribe}}
 
 {{member:revision}}
 
-Bertambah pada setiap pemberitahuan, termasuk ketika hanya seleksi yang berubah.
+Bertambah saat isi, seleksi, mode penyuntingan, riwayat, atau skema berubah. Mengganti perintah dapat memicu pemberitahuan tanpa menaikkan nilai ini. Gunakan `useIsActive` untuk memantau status perintah.
 
 {{example:revision}}

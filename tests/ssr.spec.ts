@@ -12,6 +12,9 @@ import { useToolbarButton } from '../src/toolbar';
 const Button = () => {
   const editor = useEditorContext();
   const bold = useToolbarButton(editor, 'toggleBold');
+  const merge = useToolbarButton(editor, 'mergeCells');
+  expect(merge.disabled).toBe(true);
+  expect(merge['aria-pressed']).toBeUndefined();
   expect(bold['aria-pressed']).toBe(useIsActive(editor, 'toggleBold'));
   expect(useCanUndo(editor)).toBe(false);
   return createElement('button', bold, 'B');

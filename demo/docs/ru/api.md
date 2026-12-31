@@ -1,6 +1,6 @@
 # Справочник API {#api-reference}
 
-Импортируйте хуки React, компоненты и функции сериализации из `yurich`. Для работы с Markdown импортируйте `Markdown` из `yurich/markdown`.
+Импортируйте основные хуки React, компоненты и функции сериализации из `yurich`. Для работы с Markdown импортируйте `Markdown` из `yurich/markdown`. Для кнопок панели инструментов импортируйте [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) из `yurich/toolbar`.
 
 [`yurich/image`](/yurich/api/image/) · [`yurich/suggestion` (v0.6+)](/yurich/api/suggestion/)
 

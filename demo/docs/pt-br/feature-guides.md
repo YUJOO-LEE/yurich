@@ -77,7 +77,7 @@ Ative `Link` e execute `editor.execute('setLink', { href })`. A seleção é pre
 
 # Imagem {#image}
 
-Registre `Image` de `yurich/image` e chame `editor.execute('pickImage')` ao clicar no botão. As fotos aparecem na posição original do cursor. Se já tiver uma URL, passe a URL e o texto alternativo para `insertImage`.
+Registre `Image` de `yurich/image` e vincule o seletor de arquivos com `useToolbarButton(editor, 'pickImage')`. As fotos aparecem na posição original do cursor. Se já tiver uma URL, passe a URL e o texto alternativo para `insertImage`.
 
 1. Posicione o cursor antes de “Yurich” e clique em **{{copy:insertImage}}**.
 2. Selecione o logotipo e arraste um canto com o mouse ou o dedo para redimensioná-lo mantendo as proporções.
@@ -107,7 +107,7 @@ Ative `Heading` e passe a `setHeading` um número de 1 a 6.
 | --- | --- |
 | Atalho de digitação | Digite `#` ou `##` no início de um parágrafo e pressione Espaço para criar um título de nível 1 ou 2. |
 | Vários blocos | O comando vale para todos os blocos selecionados. |
-| Item da lista | Um item convertido em título sai da lista. |
+| Item da lista | Um item que só contém texto sai da lista ao virar título. Se o item contiver um parágrafo, uma sublista ou uma tabela, ele permanece na lista e só os blocos de texto selecionados mudam. |
 
 # Lista numerada {#ordered-list}
 
@@ -149,10 +149,11 @@ Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 | Teclado | `Mod+Enter` Altera o estado da tarefa atual. Também funciona pelo teclado ou pela caixa de seleção. |
 | `[ ]` / `[x]` | No início da linha, digite `[ ]` ou `[x]` e um espaço para criar uma tarefa pendente ou concluída. |
 | Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+| Tarefas numeradas | Basta registrar `TaskList` para manter o número e a marca de conclusão em `1. [x] {{copy:buy}}`. |
 
 # Tabela {#table}
 
-`useEditor({ extensions: [Table] })`
+Registre `Table` e vincule o botão de mesclagem com `useToolbarButton(editor, 'mergeCells')`. O botão fica disponível quando pelo menos duas células formam uma seleção retangular.
 
 1. Arraste de **{{copy:apple}}** até **{{copy:grapes}}** para selecionar as duas células. Clique em **{{copy:mergeCells}}**. Os nomes aparecem em linhas separadas na mesma célula.
 2. Clique em **{{copy:splitCell}}**. A linha volta a ter duas células.
@@ -161,6 +162,7 @@ Ative `UnorderedList` e ligue o botão a `toggleUnorderedList`.
 | Ação | Resultado |
 | --- | --- |
 | Teclado | Tab avança uma célula e Shift+Tab volta. Na última célula, Tab cria uma linha. |
+| Exclusão parcial | Ao arrastar para selecionar parte da tabela e texto de um parágrafo fora dela, a exclusão remove apenas o texto selecionado e mantém as células. Essa regra não se aplica quando a seleção inclui a tabela inteira. |
 | Salvar | Salve o HTML para manter as mesclagens. O Markdown usa a primeira linha como cabeçalho e perde as mesclagens. |
 | HTML | `rowspan` / `colspan` |
 
@@ -190,7 +192,7 @@ Ative `Blockquote` e ligue o botão a `toggleBlockquote`.
 | --- | --- |
 | Atalho de digitação | Digite `>` no início de um parágrafo e pressione Espaço para criar um bloco de citação. |
 | Aparência | Estilize a citação na aplicação. |
-| Item da lista | Transformar um item em citação o tira da lista. |
+| Item da lista | Um item que só contém texto sai da lista ao virar citação. Se o item contiver um parágrafo, uma sublista ou uma tabela, ele permanece na lista e só os blocos de texto selecionados mudam. |
 
 # Bloco de código {#code-block}
 
@@ -297,4 +299,4 @@ Use `useEditorState` para observar um valor derivado do editor. Faça a leitura 
 | --- | --- |
 | Caracteres | `getCharacterCount()` e `maxLength` usam a mesma contagem. `👍🏽`, `👨‍👩‍👧‍👦` e uma quebra de linha contam como um caractere cada. |
 | Valores simples | Retorne um valor primitivo para um indicador simples. |
-| Barra de ferramentas | Use `useIsActive` e os hooks de histórico para estados específicos. |
+| Barra de ferramentas | Use `useToolbarButton` para comandos e `useCanUndo` e `useCanRedo` para o histórico. |

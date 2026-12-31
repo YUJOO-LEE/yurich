@@ -16,6 +16,8 @@ export type Schema = {
   /** @internal Release atoms recorded before their extension was disabled. */
   release?: (body: HTMLElement) => void;
   blocks: ReadonlyMap<string, BlockSpec>;
+  /** @internal Supplied by the optional table extension. */
+  table?: BlockSpec['table'];
   /** @internal Supplied by the optional image extension. */
   image?: Extension['image'];
   /** @internal Apply a pending image policy when composition ends. */
@@ -28,8 +30,10 @@ export type Schema = {
   };
   blockStyles: ReadonlyMap<string, ReadonlySet<string>>;
   blockSelector: string;
-  /** @internal Tags and the inline resolver used to invalidate the normalized DOM. */
+  /** @internal Tags and inline resolver affecting the normalized DOM. */
   tags: (string | Extension['atom'])[];
+  /** @internal Extension names and style rules used to refresh subscriber snapshots. */
+  names: string[];
   readonly isDroppedTag: typeof isDroppedTag;
   readonly markAttributes: typeof validatedMarkAttributes;
 };
@@ -50,6 +54,7 @@ export const createSchema = (extensions: Extension[]): Schema => {
     for (const tag of tags) map.set(tag, validated);
   };
 
+  const names = extensions.map(ext => ext.name);
   let image: Extension['image'];
   let atom: Extension['atom'];
   add(blocks, PARAGRAPH);
@@ -61,18 +66,17 @@ export const createSchema = (extensions: Extension[]): Schema => {
       if (!blocks.get(spec.tag)?.read) add(blocks, spec);
     });
     for (const [property, values] of Object.entries(ext.blockStyles ?? {})) {
+      names.push(property, ...values);
       blockStyles.set(property, new Set(values));
     }
   }
 
   return {
-    marks, blocks, blockStyles,
+    marks, blocks, blockStyles, names,
     blockSelector: atom?.blockSelector(blocks) ?? [...blocks.keys()].join(),
     tags: [...marks.keys(), atom, ...blocks.keys()],
-    image, atom,
-    mark(el) {
-      return atom?.read(el) ?? marks.get(el.localName);
-    },
+    image, atom, table: blocks.get('table')?.table,
+    mark: el => atom?.read(el) ?? marks.get(el.localName),
     isDroppedTag, markAttributes: validatedMarkAttributes,
   };
 };

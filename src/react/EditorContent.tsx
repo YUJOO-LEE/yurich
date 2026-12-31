@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { createElement, useEffect, useRef } from 'react';
 import type { EditorContentProps } from '../core/types';
 import { useEditorContext } from './EditorContext';
 
@@ -25,5 +25,6 @@ export const EditorContent = ({ className, ariaLabel, ariaDescribedBy, placehold
     el.toggleAttribute('data-empty', !!placeholder && editor.isEmpty());
   }, [editor, className, ariaLabel, ariaDescribedBy, placeholder]);
 
-  return <div ref={host} style={{ display: 'contents' }} />;
+  // eslint-disable-next-line react-hooks/refs -- createElement forwards the ref without reading host.current.
+  return createElement('div', { ref: host, style: { display: 'contents' } });
 };

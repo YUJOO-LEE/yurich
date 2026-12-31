@@ -16,12 +16,12 @@ Empfängt JSON höchstens einmal pro Frame. `doc.content` enthält die obersten 
 
 {{member:subscribe}}
 
-Abonniert Änderungen an Inhalt, Auswahl, Modus und Verlauf. Die zurückgegebene Funktion beendet das Abonnement.
+Abonniert Änderungen an Inhalt, Auswahl, Modus, Verlauf und Erweiterungen. Die zurückgegebene Funktion beendet das Abonnement.
 
 {{example:subscribe}}
 
 {{member:revision}}
 
-Steigt bei jeder Benachrichtigung, auch wenn sich nur die Auswahl ändert.
+Steigt bei Änderungen an Inhalt, Auswahl, Modus, Verlauf oder Schema. Ein Befehlswechsel kann Abonnenten benachrichtigen, ohne den Wert zu erhöhen. Verwende `useIsActive` für den Befehlsstatus.
 
 {{example:revision}}

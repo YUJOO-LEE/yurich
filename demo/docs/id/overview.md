@@ -20,7 +20,7 @@ Ekstensi aktif menentukan HTML yang diizinkan. Jika hanya `Bold` aktif, judul ya
 
 ### Dukung keyboard dan komposisi teks
 
-Editor menyediakan kotak teks multibaris yang aksesibel serta pintasan ekstensi. Beri label lewat `ariaLabel` dan umumkan status tombol lewat `aria-pressed`. Yurich menunggu komposisi IME selesai sebelum merapikan blok. [Lihat perilaku IME](/yurich/features/ime/)
+Editor menyediakan kotak teks multibaris yang aksesibel serta pintasan ekstensi. Beri nama bidang dengan `ariaLabel`. Hook bilah alat mengatur `aria-pressed` pada tombol alih. Yurich menunggu komposisi IME selesai sebelum merapikan blok. [Lihat perilaku IME](/yurich/features/ime/)
 
 ## Cara kerja tombol tebal {#architecture}
 

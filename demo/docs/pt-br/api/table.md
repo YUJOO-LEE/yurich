@@ -8,6 +8,8 @@
 
 O padrão é uma tabela com duas linhas e duas colunas. Informe números inteiros positivos para mudar o tamanho.
 
+Antes de chamar `insertTable` diretamente, coloque o cursor no editor, fora de uma tabela. Com `useToolbarButton(editor, 'insertTable')`, o primeiro clique no botão já coloca o foco no editor.
+
 {{example:grid}}
 
 {{member:merge-cells}}
@@ -16,6 +18,8 @@ Mescla uma seleção retangular ou uma área com o tamanho indicado a partir da 
 O conteúdo segue a ordem das linhas a partir do canto superior esquerdo. Cada célula preenchida começa em uma nova linha e mantém a formatação e as imagens. Células vazias não adicionam linhas em branco.
 
 Sem tamanho explícito, selecione pelo menos duas células. Use `isActive('mergeCells')` para verificar se pode mesclar a seleção e `isActive('splitCell')` para verificar se pode dividir a célula atual.
+
+Na barra de ferramentas, [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) verifica se a seleção permite usar `mergeCells` e `splitCell`.
 
 | Ação | Resultado |
 | --- | --- |
@@ -28,5 +32,6 @@ Sem tamanho explícito, selecione pelo menos duas células. Use `isActive('merge
 | Formato | Resultado |
 | --- | --- |
 | HTML | `rowspan` / `colspan` |
+| `<caption>` | `getJSON().content[0]` → `table` → `tableCaption` |
 | JSON | `getJSON().content[0]` → `table` → `tableHead` / `tableBody` / `tableFoot` → `tableRow` → `tableHeader` / `tableCell` (`attrs.rowSpan`, `attrs.colSpan`) |
 | Markdown | Salve o HTML para manter as mesclagens. O Markdown usa a primeira linha como cabeçalho e perde as mesclagens. |

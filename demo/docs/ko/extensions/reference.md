@@ -10,7 +10,7 @@
 | `blockStyles` | 허용할 블록 CSS 속성과 값 |
 | `commands` | 명령 이름을 에디터와 값을 받는 함수에 연결 |
 | `keyboardShortcuts` | 키 조합을 명령에 연결 |
-| `isActive` | 현재 선택 영역에서 활성 여부 반환 |
+| `isActive` | 현재 서식의 적용 여부를 반환합니다. 커스텀 토글 명령을 이름으로 연결하면 `useToolbarButton`이 이 값으로 `aria-pressed`를 설정합니다. |
 
 속성 규칙은 유지할 값 또는 `null`을 반환합니다. `setMark`, `setBlock`, `setBlockStyle` 같은 공개 메서드를 사용할 수 있습니다. DOM을 직접 편집해야 한다면 [`editor.change(edit)`](/yurich/api/content/#change)로 감싸 문서를 정규화하고 이력에 기록하세요. 서식과 목록을 다룰 때는 [서식 API](/yurich/api/commands-and-state/)를 참고하세요.
 

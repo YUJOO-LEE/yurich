@@ -31,7 +31,7 @@ Passe `{ href: 'https://example.com' }` a `editor.execute('setLink', value)`. Co
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Realce de sintaxe |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Bloco pré-formatado |
 
-Os comandos de bloco afetam os blocos selecionados. Os de lista afetam os itens selecionados e dividem a lista se necessário. Aplicar um título, uma citação ou um bloco de código a um item o retira da lista.
+Os comandos de bloco afetam os blocos selecionados. Os de lista afetam os itens selecionados e dividem a lista se necessário. Aplicar um título, uma citação ou um bloco de código a um item que só contém texto o retira da lista. Se o item contiver um parágrafo, uma sublista ou uma tabela, ele permanece na lista e só os blocos de texto selecionados mudam.
 
 ## Alinhamento de texto {#text-alignment}
 
@@ -61,7 +61,7 @@ Veja o exemplo completo em [Salvar e restaurar HTML](/yurich/#save-and-restore-h
 [Estado reativo no React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Crie o editor com `useEditor`, passe a instância para `EditorProvider` e exiba a área editável com `EditorContent`.
-- Dentro do provider, use `useEditorContext` para acessar o editor e `useIsActive` para sincronizar os botões. `useEditorState` permite acompanhar um valor derivado do editor.
+- No provider, acesse o editor com `useEditorContext` e vincule os botões com `useToolbarButton`. Acompanhe o formato ativo com `useIsActive` ou um valor calculado com `useEditorState`.
 - Estilize a área com `className` e dê um nome ou descrição acessível com `ariaLabel` ou `ariaDescribedBy`.
 
 Veja [Extensões personalizadas](/yurich/extensions/) para adicionar formatos, blocos ou comandos. As assinaturas estão na [referência da API](/yurich/api/).

@@ -1,35 +1,14 @@
-import { isList, renameElement } from './dom';
-import { isBlock, type Schema } from './schema';
-
-type Part = HTMLElement | Node[];
-
-export const isIndentation = (node: Node): boolean =>
-  node instanceof Text && /^[\t\n\f\r ]*$/.test(node.data);
+import { paragraph, isIndentation, isList, partsOf, renameElement, type Part } from './dom';
+import type { Schema } from './schema';
 
 const hasContent = (node: Node): boolean => ![...node.childNodes].every(isIndentation);
-
-const partsOf = (container: HTMLElement, schema: Schema): Part[] => {
-  const parts: Part[] = [];
-  let inline: Node[] | null = null;
-  for (const child of container.childNodes) {
-    if (isBlock(child, schema)) {
-      parts.push(child);
-      inline = null;
-    } else {
-      if (!inline) parts.push(inline = []);
-      inline.push(child);
-    }
-  }
-  return parts;
-};
 
 const fillEmpty = (block: HTMLElement): void => {
   if (!block.firstChild) block.append(block.ownerDocument.createElement('br'));
 };
 
 const liftedBlock = (container: HTMLElement, schema: Schema, part: Part): HTMLElement => {
-  const block = Array.isArray(part) ? container.ownerDocument.createElement('p') : part;
-  if (Array.isArray(part)) block.append(...part);
+  const block = Array.isArray(part) ? paragraph(container, part) : part;
   for (const property of schema.blockStyles.keys()) {
     const value = container.style.getPropertyValue(property);
     if (value && !block.style.getPropertyValue(property)) block.style.setProperty(property, value);
@@ -54,25 +33,21 @@ const liftParts = <T extends Node | Node[]>(
   const output = container.ownerDocument.createDocumentFragment();
   let remainder: HTMLElement | null = null;
   let last: HTMLElement | null = null;
-  const retainRemainder = (): void => {
-    // Remaining inner siblings stay beneath the preceding outdented item.
-    if (parent && last && remainder) last.append(remainder);
-    else if (remainder && hasContent(remainder)) output.append(remainder);
-    remainder = null;
-  };
   for (const part of parts) {
     const moved = lift(part);
     if (moved) {
-      retainRemainder();
+      remainder = null;
       output.append(...moved);
       last = moved[collapsed ? 0 : moved.length - 1];
     } else if (last) {
       remainder ??= container.cloneNode(false) as HTMLElement;
       remainder.append(...(Array.isArray(part) ? part : [part]));
+      if (!remainder.parentNode && (parent || hasContent(remainder))) {
+        (parent ? last : output).append(remainder);
+      }
     }
   }
   if (!last) return null;
-  retainRemainder();
   if (parent) {
     while (container.nextSibling) last.append(container.nextSibling);
   }
@@ -81,11 +56,11 @@ const liftParts = <T extends Node | Node[]>(
   return last;
 };
 
-export const liftQuote = (quote: HTMLElement, selected: ReadonlySet<Node>, schema: Schema): HTMLElement | null => {
+export const liftQuote = (quote: HTMLElement, selected: (node: Node) => boolean, schema: Schema): HTMLElement | null => {
   const parts = partsOf(quote, schema);
   if (parts.every(Array.isArray)) return toParagraph(quote);
   return liftParts(quote, parts, part => {
-    const included = Array.isArray(part) ? part.some(node => selected.has(node)) : selected.has(part);
+    const included = Array.isArray(part) ? part.some(selected) : selected(part);
     return included ? [liftedBlock(quote, schema, part)] : null;
   });
 };
@@ -94,12 +69,8 @@ const unwrapItem = (item: HTMLElement, schema: Schema): HTMLElement[] => {
   if (item.firstChild?.nodeName === 'INPUT') item.firstChild.remove();
   const parts = partsOf(item, schema);
   if (parts.every(Array.isArray)) return [toParagraph(item)];
-  const blocks: HTMLElement[] = [];
-  for (const part of parts) {
-    if (Array.isArray(part) && part.every(isIndentation)) continue;
-    blocks.push(liftedBlock(item, schema, part));
-  }
-  return blocks;
+  return parts.filter(part => !Array.isArray(part) || !part.every(isIndentation))
+    .map(part => liftedBlock(item, schema, part));
 };
 
 export const liftListItems = (items: HTMLElement[], schema: Schema, collapsed?: boolean): HTMLElement | null => {
@@ -118,7 +89,7 @@ export const liftListItems = (items: HTMLElement[], schema: Schema, collapsed?: 
 
   for (const list of lists) {
     const parent = list.parentElement?.localName === 'li' ? list.parentElement : undefined;
-    const children: ChildNode[] = [...(parent ? list.childNodes : list.children)];
+    const children = [...list.childNodes];
     last = liftParts(list, children, item => {
       // An outdented item can reappear when a later group lifts its new siblings.
       if (!(item instanceof HTMLElement) || !selected.delete(item)) return null;

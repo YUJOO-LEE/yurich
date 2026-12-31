@@ -2,15 +2,15 @@ import type {
   EditorInstance, EditorOptions, EditorSelection, MarkdownAdapter, MarkdownEditorInstance, MarkdownEditorOptions, ReplaceDocumentOptions,
 } from './types';
 import { canonicalSpec, createSchema, type Schema } from './schema';
-import { getRange, restoreSelection, saveSelection, textOffset, type SelectionPath } from './selection';
-import { applyMark, clearFormatting, type MarkAction } from './marks';
+import { getRange, restoreSelection, saveSelection, SHOW_TEXT, textOffset, type SelectionPath } from './selection';
+import { applyMark, clearFormatting, isMarkActive, type MarkAction } from './marks';
 import { isBlockActive, selectedTargets, setBlock, setBlockStyle } from './blocks';
 import { selectedFormats } from './auto-link';
-import { createEditableDocument, historyHTML, type EditableDocument } from './editable-document';
-import { bindEditorEvents } from './editor-events';
+import { createEditableDocument, type EditableDocument } from './editable-document';
+import { bindEditorEvents, type PendingMarks, type TypingMarks } from './editor-events';
 import { lookup } from './commands';
-import { createTypingMarks, type PendingMarks } from './typing-marks';
 import { insertInline, pasteContent, insertText } from './clipboard';
+import { preserveNewline } from './sanitize';
 import { selectedText } from './serialize';
 
 const sameItems = <T>(a: T[], b: T[]): boolean =>
@@ -25,7 +25,26 @@ export function createEditor(options: EditorOptions): EditorInstance;
 export function createEditor(initialOptions: EditorOptions & { markdown?: MarkdownAdapter }): EditorInstance {
   const options: Omit<EditorOptions, 'initialValue'> & { initialValue?: string | DocumentFragment } = { ...initialOptions };
   const schema = createSchema(options.extensions);
-  const typingMarks = createTypingMarks();
+  let caret: Node | undefined;
+  let offset: number | undefined;
+
+  const pendingAt = (range: Range | null) => {
+    if (range?.collapsed && caret === range.startContainer && offset === range.startOffset) {
+      return typingMarks.pending;
+    }
+  };
+
+  const followCaret = (range?: Range | null, marks?: PendingMarks) => {
+    caret = range?.collapsed ? range.startContainer : undefined;
+    typingMarks.pending = caret && marks;
+    offset = range?.startOffset;
+  };
+
+  const typingMarks: TypingMarks = {
+    sync(range) {
+      if (typingMarks.pending && !pendingAt(range)) followCaret();
+    },
+  };
 
   let root: HTMLElement | null = null;
   let content: EditableDocument | null = null;
@@ -43,10 +62,13 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   let recordedSelector: string;
   let recordedCount = 0;
   let lastSelection: SelectionPath | null = null;
-  // Only history needs paths. Live selections expire as soon as the document changes.
-  let selections: WeakMap<EditorSelection, Parameters<Selection['setBaseAndExtent']>> | undefined;
+  // Rejecting an edit can recreate the original text nodes without changing the document.
+  let selections = new WeakMap<EditorSelection, SelectionPath>();
 
-  const currentRange = () => root && getRange(root, undefined, changing);
+  const currentRange = (action?: (...args: never[]) => unknown) => root && (
+    (action === insertText || action === pasteContent || action === selectedText ? schema.table?.inputRange(root) : null) ??
+    getRange(root, undefined, changing)
+  );
   const canEdit = (event?: InputEvent | KeyboardEvent) => editor.isEditable && !typingMarks.composing && !event?.isComposing;
 
   const scheduleChange = (): void => {
@@ -61,8 +83,8 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     }) : undefined;
   };
 
-  const notify = (): void => {
-    revision++;
+  const notify = (changed = true): void => {
+    if (changed) revision++;
     listeners.forEach(listener => listener());
   };
 
@@ -70,35 +92,31 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     if (root?.getAttribute('aria-placeholder')) {
       root.toggleAttribute('data-empty', editor.isEmpty());
     }
-    if (changed === undefined) return;
     if (changed) scheduleChange();
-    notify();
+    if (changed !== undefined) notify();
   };
 
   const flush = (isTyping?: boolean, before?: PendingMarks, loading = false): void => {
-    if (typingMarks.composing) {
-      content?.collect();
-      return updateDocument();
-    }
+    if (typingMarks.composing) return updateDocument();
     if (changeFrame === null) scheduleChange();
-    if (!content?.normalize(schema)) return;
+    if (!content?.normalize()) return;
     const blocks = content.blocks();
     if (options.maxLength != null) {
-      const count = content.count(schema);
+      const count = content.count();
       if (!loading && count > options.maxLength && count > recordedCount) {
         typingMarks.rejected = true;
-        if (content.restore(blocks, recordedBlocks, schema, recordedSelector)) {
+        if (content.restore(blocks, recordedBlocks, recordedSelector)) {
           restoreSelection(root!, lastSelection, schema);
-          if (typingMarks.pending) typingMarks.follow(currentRange(), typingMarks.pending);
+          followCaret(currentRange(), typingMarks.pending);
           updateDocument(false);
         }
         return;
       }
       recordedCount = count;
     }
-    selections = undefined;
+    selections = new WeakMap();
     const pending = typingMarks.pending;
-    if (pending && (isTyping || before !== pending)) typingMarks.follow(currentRange(), pending);
+    if (pending && (isTyping || before !== pending)) followCaret(currentRange(), pending);
     const selection = saveSelection(root!);
     const changed = !sameItems(blocks, recordedBlocks);
     if (changed) {
@@ -128,7 +146,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
   const recordDocument = (editable: EditableDocument): void => {
     recordedBlocks = editable.blocks();
-    if (options.maxLength != null) recordedCount = editable.count(schema);
+    if (options.maxLength != null) recordedCount = editable.count();
     recordedSelector = schema.blockSelector;
   };
 
@@ -139,15 +157,16 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     const entry = history[undo ? cursor - 1 : cursor];
     if (!entry) return;
     const [blocks, selection, originalSelector, pending, unlinked] = entry[undo ? 0 : 1];
-    if (!content.restore(recordedBlocks, blocks, schema, originalSelector)) return;
+    if (!content.restore(recordedBlocks, blocks, originalSelector)) return;
     // Commit after parsing succeeds, before restoring the selection can trigger focus handlers.
     cursor += undo ? -1 : 1;
-    selections = undefined;
+    selections = new WeakMap();
     recordDocument(content);
-    restoreSelection(root!, selection, schema,
-      sameItems(recordedBlocks, blocks) ? undefined : historyHTML(blocks), originalSelector);
     typingMarks.unlinked = unlinked;
-    typingMarks.follow(currentRange(), pending);
+    typingMarks.pending = pending;
+    restoreSelection(root!, selection, schema,
+      sameItems(recordedBlocks, blocks) ? undefined : preserveNewline(blocks.join('')), originalSelector);
+    followCaret(currentRange(), typingMarks.pending);
     lastSelection = saveSelection(root!);
     updateDocument(true);
   };
@@ -166,7 +185,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   };
 
   const resetDocumentState = (editable: EditableDocument): void => {
-    editable.normalize(schema, true);
+    editable.normalize(true);
     recordDocument(editable);
     history.length = cursor = 0;
     typingUntil = 0;
@@ -188,10 +207,10 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
       return;
     }
 
-    content.replace(source, schema, finishEditing);
+    content.replace(source, finishEditing);
     typingMarks.unlinked = undefined;
-    selections = undefined;
-    typingMarks.follow();
+    selections = new WeakMap();
+    followCaret();
     if (keepHistory) return flush(false, undefined, true);
 
     resetDocumentState(content);
@@ -210,8 +229,8 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     el.setAttribute('aria-multiline', 'true');
     el.tabIndex = 0;
 
-    const editable = createEditableDocument(el, flushTyping);
-    editable.replace(options.initialValue ?? '', schema);
+    const editable = createEditableDocument(el, schema, flushTyping);
+    editable.replace(options.initialValue ?? '');
     resetDocumentState(editable);
     options.initialValue = undefined;
     root = el;
@@ -221,7 +240,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
   type RangeAction<A extends unknown[], T> = (root: HTMLElement, range: Range, schema: Schema, ...args: A) => T;
   const withRange = <A extends unknown[], T>(run: RangeAction<A, T>, ...args: A): T | undefined => {
-    const range = currentRange();
+    const range = currentRange(run);
     if (range) return run(root!, range, schema, ...args);
   };
 
@@ -239,7 +258,9 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
         const spec = canonicalSpec(schema.marks, tag);
         if (!spec) return;
         if (action === 'toggle' && range.collapsed) {
-          typingMarks.toggle(root, range, spec);
+          const marks = pendingAt(range);
+          const active = marks?.get(tag) ?? isMarkActive(root, range, spec);
+          followCaret(range, new Map(marks).set(tag, !active));
           typingUntil = 0;
           notify();
         } else applyMark(root, range, spec, action, attrs, text);
@@ -250,9 +271,9 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
   const syncExtensions = (previous = schema.image) => {
     if (!content) return;
     const publish = (removed?: boolean) => {
-      content!.normalize(schema);
+      content!.normalize();
       recordDocument(content!);
-      if (removed) selections = undefined;
+      if (removed) selections = new WeakMap();
       updateDocument(true);
     };
     for (const extension of options.extensions) extension.bind?.(editor, publish, typingMarks, schema, notify);
@@ -287,7 +308,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
     unmount() {
       finishEditing();
-      typingMarks.follow();
+      followCaret();
       root?.remove();
       document.removeEventListener('selectionchange', handleSelectionChange);
       notify();
@@ -301,23 +322,25 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
     setOptions(next) {
       const { readOnly, extensions } = options;
+      const { names, image, tags } = schema;
       if (next.maxLength != null && options.maxLength == null) recordedCount = editor.getCharacterCount();
       Object.assign(options, next);
       const modeChanged = !readOnly !== !options.readOnly;
+      let tagsChanged = false;
       if (!sameItems(options.extensions, extensions)) {
-        const { image, tags } = schema;
         // Event handlers and deferred image updates share this editor's current schema.
         Object.assign(schema, createSchema(options.extensions));
-        content?.invalidate(!sameItems(tags, schema.tags) && recordedSelector);
+        tagsChanged = !sameItems(tags, schema.tags);
+        content?.invalidate(tagsChanged && recordedSelector);
         syncExtensions(image);
       } else if (!modeChanged) return;
       if (modeChanged && root) {
         finishEditing();
-        typingMarks.follow();
+        followCaret();
         updateEditable(root);
       }
-      // Inline React extensions can be recreated on every subscriber render.
-      if (modeChanged || !sameItems(extensions.map(ext => ext.name), options.extensions.map(ext => ext.name))) notify();
+      // Recheck command state even when React recreates an equivalent inline extension.
+      notify(modeChanged || tagsChanged || !sameItems(names, schema.names));
     },
 
     subscribe(listener) {
@@ -334,7 +357,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
     isActive(commandOrName, value) {
       const extension = root && lookup(options.extensions, commandOrName);
-      return !!((extension?.ownSelection || currentRange()) && extension?.isActive?.(editor, commandOrName, value));
+      return !!(extension && (extension.ownSelection || currentRange()) && extension.isActive?.(editor, commandOrName, value));
     },
 
     get isEditable() {
@@ -346,34 +369,35 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     },
     getSelection() {
       flush();
-      const range = root && !typingMarks.composing && getRange(root);
-      if (!range) return null;
-      const sel = getSelection()!;
-      const snapshot = { collapsed: range.collapsed };
-      (selections ??= new WeakMap()).set(snapshot, [sel.anchorNode!, sel.anchorOffset, sel.focusNode!, sel.focusOffset]);
+      const path = root && !typingMarks.composing && saveSelection(root);
+      if (!path) return null;
+      const snapshot = { collapsed: path[0] === path[1] };
+      selections.set(snapshot, path);
       return snapshot;
     },
+    hasSelection: snapshot => selections.has(snapshot),
     restoreSelection(snapshot) {
       flush();
-      const current = () => snapshot && root?.isConnected && !typingMarks.composing && selections?.get(snapshot);
+      const current = () => snapshot && root?.isConnected && !typingMarks.composing && selections.get(snapshot);
       if (!current()) return false;
       editor.focus();
       // Focus handlers can load a different document.
       flush();
-      const points = current();
-      if (points) getSelection()!.setBaseAndExtent(...points);
-      return !!points;
+      const path = current();
+      if (!path || root !== document.activeElement) return false;
+      restoreSelection(root!, path, schema);
+      return true;
     },
-    getSelectedText: () => selectedText(currentRange(), schema, ''),
+    getSelectedText: () => selectedText(currentRange(selectedText), schema, ''),
     getSelectionRect: () => currentRange()?.getBoundingClientRect() ?? null,
 
     insertText: text => edit(insertText, text),
     insertHTML: html => edit(pasteContent, html),
     replaceSelection: text => edit(insertText, text, true),
-    getText: () => content?.getText(schema) ?? '',
-    getCharacterCount: () => content?.count(schema) ?? 0,
-    getWordCount: () => content?.count(schema, true) ?? 0,
-    isEmpty: () => !root || (!document.createTreeWalker(root, NodeFilter.SHOW_TEXT).nextNode() &&
+    getText: () => content?.getText() ?? '',
+    getCharacterCount: () => content?.count() ?? 0,
+    getWordCount: () => content?.count(true) ?? 0,
+    isEmpty: () => !root || (!document.createTreeWalker(root, SHOW_TEXT).nextNode() &&
       !root.querySelector('img,table,input')),
     clearContent() {
       if (canEdit()) replace('');
@@ -381,12 +405,12 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
 
     getHTML() {
       flush();
-      return content?.getHTML(schema, options.sanitize !== false) ?? '';
+      return content?.getHTML(options.sanitize !== false) ?? '';
     },
 
     getJSON() {
       flush();
-      return { type: 'doc', content: content?.getJSON(schema) ?? [] };
+      return { type: 'doc', content: content?.getJSON() ?? [] };
     },
 
     setHTML: replace,
@@ -413,7 +437,7 @@ export function createEditor(initialOptions: EditorOptions & { markdown?: Markdo
     removeMark: tag => editMark(tag, 'remove'),
     isMarkActive: tag => !!withRange((root, range) => {
       const spec = canonicalSpec(schema.marks, tag);
-      return spec && typingMarks.isActive(root, range, spec);
+      return spec && (pendingAt(range)?.get(tag) ?? isMarkActive(root, range, spec));
     }),
 
     selectedBlocks: () => withRange(selectedTargets) ?? [],

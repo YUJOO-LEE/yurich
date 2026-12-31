@@ -6,6 +6,6 @@
 
 {{example:citation}}
 
-`Citation` को एक्सटेंशन सूची में जोड़ें। टेक्स्ट चुनकर `editor.execute('setCitation', '42')` चलाएँ और `editor.getHTML()` से नतीजा देखें। टूलबार की स्थिति के लिए `useIsActive(editor, 'citation')` इस्तेमाल करें।
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) का तीसरा आर्ग्युमेंट बटन की स्थिति तय करता है। टेक्स्ट चुनने पर बटन उपलब्ध हो जाता है। पहले से फ़ॉर्मैट किए गए शीर्षक में कर्सर रखते ही बटन दबा हुआ दिखता है और उससे फ़ॉर्मैट हटा सकते हैं।
 
 [एक्सटेंशन की जाँच करें](/yurich/extensions/verify/)

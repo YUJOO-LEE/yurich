@@ -3,6 +3,38 @@ import { openHarness, setContent, select, caret, execute, expectHTML, html, getH
 
 test.beforeEach(({ page }) => openHarness(page));
 
+test('editing code keeps an explicit trailing break', async ({ page }) => {
+  await setContent(page, '<pre>abc<br>def<br></pre>');
+  await caret(page, 'def', 1);
+  await page.keyboard.type('X');
+  expect(await getHTML(page)).toBe('<pre>abc<br>dXef<br></pre>');
+  expect(await page.evaluate(() => window.harness.editors.a.getText())).toBe('abc\ndXef\n');
+});
+
+test('a leading blank line in code survives saving and reopening', async ({ page }) => {
+  await setContent(page, '<pre>abc</pre>');
+  await caret(page, 'abc', 0);
+  await page.keyboard.press('Enter');
+  const read = () => page.evaluate(() => window.harness.editors.a.getText());
+  expect(await read()).toBe('\nabc');
+  await setContent(page, await getHTML(page));
+  expect(await read()).toBe('\nabc');
+});
+
+for (const key of ['Enter', 'Shift+Enter']) {
+  test('a code block keeps exactly one newline for ' + key, async ({ page }) => {
+    await setContent(page, '<pre>one\ntwo\nthree</pre>');
+    await caret(page, 'two', 1);
+    await page.keyboard.press(key);
+    await page.keyboard.type('X');
+    expect(await getHTML(page)).toBe('<pre>one\nt\nXwo\nthree</pre>');
+    await caret(page, 'three');
+    await page.keyboard.press(key);
+    await page.keyboard.type('Y');
+    expect(await getHTML(page)).toBe('<pre>one\nt\nXwo\nthree\nY</pre>');
+  });
+}
+
 test('heading changes the block under the caret', async ({ page }) => {
   await setContent(page, '<p>title</p><p>body</p>');
   await caret(page, 'title');
@@ -17,6 +49,26 @@ test('heading applies to every selected block', async ({ page }) => {
   await select(page, 'one', 'two');
   await execute(page, 'setHeading', 1);
   await expectHTML(page, '<h1>one</h1><h1>two</h1><p>three</p>');
+});
+
+test('backward root boundaries follow list items when each becomes a heading', async ({ page }) => {
+  await setContent(page, '<p>before</p><ul><li>one</li><li>two</li></ul><p>after</p>');
+  const selected = await page.evaluate(() => {
+    const a = window.harness.editors.a;
+    const selection = getSelection()!;
+    selection.setBaseAndExtent(a.el!, 2, a.el!, 1);
+    a.execute('setHeading', 2);
+    return [a.getSelectedText(), selection.anchorNode === selection.getRangeAt(0).endContainer];
+  });
+  expect(await getHTML(page)).toBe('<p>before</p><h2>one</h2><h2>two</h2><p>after</p>');
+  expect(selected).toEqual(['one\ntwo', true]);
+});
+
+test('inline formatting before the start of a selection does not hide later blocks', async ({ page }) => {
+  await setContent(page, '<p><strong>one</strong> <em>two</em></p><p>three</p><p>four</p>');
+  await select(page, { text: 'two', at: 1 }, 'three');
+  await execute(page, 'setHeading', 2);
+  await expectHTML(page, '<h2><strong>one</strong> <em>two</em></h2><h2>three</h2><p>four</p>');
 });
 
 test('a heading level outside 1-6 is ignored', async ({ page }) => {

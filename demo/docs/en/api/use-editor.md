@@ -65,7 +65,7 @@ const empty = useEditorState(editor, e => e.isEmpty());
 
 `useIsActive(editor: EditorInstance, commandOrName: string, value?: unknown): boolean`
 
-Subscribes to a command or format for a toolbar button’s pressed state.
+Subscribe to the active format when you need its value outside a toolbar button.
 
 <!-- example:use-is-active -->
 ```ts
@@ -76,11 +76,21 @@ const h2 = useIsActive(editor, 'setHeading', 2);
 ## useToolbarButton() {#use-toolbar-button}
 
 `useToolbarButton(editor: EditorInstance, command: string, value?: unknown)`
-`useToolbarButton(editor: EditorInstance, action: (editor: EditorInstance) => void)`
+`useToolbarButton<E extends EditorInstance>(editor: E, action: (editor: E) => void, state?: (editor: E) => { disabled?: boolean, pressed?: boolean })`
 
 Spread the returned props onto a `<button>`. The hook sets `type="button"`, disables the button while the editor is read-only or unmounted, preserves the selection and focuses the editor before running the command.
 
-A command name also sets `aria-pressed`. For a one-time action, pass a callback that receives the focused editor. To control focus yourself, use your own event handlers and `editor.execute()`.
+| Command | Button behavior |
+| --- | --- |
+| `toggleBold`, `setHeading` | Updates `aria-pressed` for the active format. This also works for toggles created with `mark()` and `block()`. |
+| `clearFormatting` | Requires a selection. Like `pickImage`, this one-time action omits `aria-pressed`. |
+| `removeLink` | Requires a link at the selection. |
+| `updateImage`, `removeImage` | Requires a selected image. |
+| `mergeCells`, `splitCell` | Enables merging for a rectangular selection of at least two cells and splitting for a merged cell. |
+
+For a [custom button](/yurich/extensions/extension-object/), pass `action` and optionally `state`. Both receive the same editor. `action` runs after focus returns.
+
+`state` can return `disabled` to prevent execution and `pressed` to set `aria-pressed`. Omit `pressed` for one-time actions. To manage focus yourself, use `editor.execute()` directly.
 
 <!-- example:use-toolbar-button -->
 ```tsx

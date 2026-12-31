@@ -6,6 +6,6 @@ Pilih **{{copy:citationTitle}}** lalu klik **{{copy:citation}}**. Hasil HTML men
 
 {{example:citation}}
 
-Masukkan `Citation` ke daftar ekstensi. Pilih teks, jalankan `editor.execute('setCitation', '42')`, lalu periksa hasil dengan `editor.getHTML()`. Gunakan `useIsActive(editor, 'citation')` untuk menyinkronkan toolbar.
+Argumen ketiga [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) mengatur status tombol. Memilih teks akan mengaktifkan tombol. Jika kursor berada di judul yang sudah diformat, tombol terlihat ditekan dan dapat menghapus format tersebut.
 
 [Memeriksa ekstensi](/yurich/extensions/verify/)

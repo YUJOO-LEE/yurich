@@ -36,7 +36,7 @@ React 컴포넌트 최상위에서 훅을 호출하세요. `useToolbarButton`은
 
 {{member:use-is-active}}
 
-선택 영역에 적용된 서식을 구독해 툴바 버튼의 눌림 상태를 갱신합니다.
+툴바 버튼 외에 다른 곳에서도 현재 서식을 표시하려면 이 훅으로 활성 상태를 구독하세요.
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ React 컴포넌트 최상위에서 훅을 호출하세요. `useToolbarButton`은
 
 반환한 속성을 `<button>`에 펼쳐 넣으세요. 훅은 `type="button"`을 지정하고 편집기가 읽기 전용이거나 마운트되지 않았을 때 버튼을 비활성화합니다. 버튼을 누르면 선택 영역을 유지하고 편집기에 포커스를 옮긴 뒤 명령을 실행합니다.
 
-명령 이름을 넘기면 `aria-pressed`도 갱신합니다. 한 번만 실행하는 작업에는 콜백을 넘기세요. 콜백은 포커스를 받은 편집기를 인수로 받습니다. 포커스를 직접 제어하려면 이벤트 핸들러에서 `editor.execute()`를 호출하세요.
+| 명령 | 버튼 동작 |
+| --- | --- |
+| `toggleBold`, `setHeading` | 현재 서식에 맞춰 `aria-pressed`를 갱신합니다. `mark()`나 `block()`으로 만든 토글도 같습니다. |
+| `clearFormatting` | 선택 영역이 있어야 활성화됩니다. `pickImage`처럼 한 번 실행하는 명령에는 `aria-pressed`가 붙지 않습니다. |
+| `removeLink` | 커서나 선택 영역에 링크가 있을 때 활성화됩니다. |
+| `updateImage`, `removeImage` | 이미지를 선택하면 활성화됩니다. |
+| `mergeCells`, `splitCell` | 두 칸 이상을 직사각형으로 선택하면 병합할 수 있고, 병합된 셀에서는 분할할 수 있습니다. |
+
+[커스텀 버튼](/yurich/extensions/extension-object/)에는 실행 함수 `action`을 넘기고, 필요하면 상태 함수 `state`를 추가하세요. 두 함수는 같은 에디터를 받습니다. `action`은 에디터에 포커스가 돌아온 뒤 실행됩니다.
+
+`state`가 반환한 `disabled`는 버튼을 비활성화하고 `pressed`는 `aria-pressed`를 설정합니다. 한 번 실행하는 작업에는 `pressed`를 생략하세요. 포커스를 직접 관리하려면 이벤트 핸들러에서 `editor.execute()`를 호출하세요.
 
 {{example:use-toolbar-button}}
 

@@ -26,6 +26,8 @@ Registre `Image` para prévias locais ou `image` abaixo para uploads. Use em `sr
 | `updateImage` | `ImageUpdate` | Editar a imagem selecionada |
 | `removeImage` | — | Excluir a imagem selecionada |
 
+Com [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button), os botões `updateImage` e `removeImage` só ficam disponíveis quando uma imagem está selecionada.
+
 Use números inteiros positivos em pixels. `updateImage` mantém campos omitidos e `null` restaura o tamanho automático. `removeImage` remove a imagem só do documento.
 
 {{example:image-commands}}

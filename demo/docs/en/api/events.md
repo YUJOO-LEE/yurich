@@ -34,7 +34,7 @@ const editor = useEditor({
 
 `editor.subscribe(listener: () => void): () => void`
 
-Registers a listener for content, selection, editing mode and history updates. Call the returned function to unsubscribe.
+Registers a listener for content, selection, editing mode, history and extension changes. Call the returned function to unsubscribe.
 
 <!-- example:subscribe -->
 ```ts
@@ -50,7 +50,7 @@ useEffect(() => {
 
 `editor.revision: number`
 
-Increases whenever the editor notifies subscribers, including selection-only changes.
+Increases when content, selection, editing mode, history or the schema changes. Replacing a command can notify subscribers without increasing this number. Use `useIsActive` to track the command.
 
 <!-- example:revision -->
 ```ts

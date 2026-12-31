@@ -46,6 +46,8 @@ const image = Image.configure({
 | `updateImage` | `ImageUpdate` | Edit the selected image |
 | `removeImage` | — | Delete the selected image |
 
+With [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button), `updateImage` and `removeImage` are available only when an image is selected.
+
 Use positive integers for pixel dimensions. With `updateImage`, omitted fields stay unchanged and `null` restores automatic sizing. `removeImage` affects only the document.
 
 <!-- example:image-commands -->

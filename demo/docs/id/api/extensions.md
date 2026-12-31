@@ -51,6 +51,6 @@ Gunakan bidang ini untuk mendefinisikan objek `Extension`. Lihat contoh validasi
 | `blockStyles?` | `Record<string, readonly string[]>` | Properti dan nilai CSS yang diizinkan pada blok |
 | `commands?` | `Record<string, CommandFn>` | Memetakan nama ke fungsi yang menerima editor dan nilai |
 | `keyboardShortcuts?` | `Record<string, string>` | Memetakan kombinasi tombol ke perintah |
-| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Menunjukkan status aktif pada pilihan saat ini |
+| `isActive?` | `(editor: EditorInstance, command?: string, value?: unknown) => boolean` | Menunjukkan format aktif. Saat Anda menghubungkan tombol alih kustom dengan nama perintah, `useToolbarButton` memakai nilai ini untuk `aria-pressed`. |
 
 [Extension](/yurich/extensions/reference/) · [editor.execute()](/yurich/api/commands-and-state/#execute)

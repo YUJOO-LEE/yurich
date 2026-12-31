@@ -2,6 +2,11 @@ import { parseHTMLDocument } from './html-parser';
 import { isAtomic } from './dom';
 import { historyFragment } from './sanitize';
 import type { Schema } from './schema';
+import type { plainText } from './serialize';
+
+// Keep the DOM masks available without reading browser globals during SSR.
+export const SHOW_ELEMENT: typeof NodeFilter.SHOW_ELEMENT = 1;
+export const SHOW_TEXT: typeof NodeFilter.SHOW_TEXT = 4;
 
 /** DOM boundary in the recorded document, including element offsets beside a line break. */
 type Position = [path: number[], offset: number];
@@ -11,15 +16,45 @@ export type SelectionPath = [anchor: Position, focus: Position];
 export const isBackward = (sel: Selection, range: Range): boolean =>
   !range.collapsed && sel.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset;
 
-export const getRange = (root: Node, sel = getSelection(), editing?: boolean): Range | null => {
+export type InputRange = Range & {
+  cells?: (read: typeof plainText, schema: Schema, image?: string) => string;
+};
+
+export const getRange = (root: Node, sel = getSelection(), editing?: boolean): InputRange | null => {
   if (sel?.rangeCount !== 1) return null;
   const range = sel.getRangeAt(0);
   if (editing && (isAtomic(range.startContainer) || isAtomic(range.endContainer))) return null;
   return root.contains(range.commonAncestorContainer) ? range : null;
 };
 
-export const childIndex = (node: Node): number =>
-  Array.prototype.indexOf.call(node.parentNode!.childNodes, node);
+// Start in the first selected block or text node, skipping any children before the selection.
+export function selectedNodes<T extends Node>(
+  root: Node, range: Range, first: Node, mask: number, select: (node: Node) => T | undefined,
+): T[] {
+  const walker = document.createTreeWalker(root, mask);
+  const nodes: T[] = [];
+  walker.currentNode = first;
+  for (let node: Node | null = first; node; node = walker.nextNode()) {
+    if (!range.intersectsNode(node)) {
+      if (range.comparePoint(node, 0) > 0) break;
+      continue;
+    }
+    const target = select(node);
+    if (!target) continue;
+    // A mark can split the start text while we walk it.
+    if (target !== node) walker.currentNode = target;
+    nodes.push(target);
+  }
+  return nodes;
+}
+
+const positions = new WeakMap<Node, number>();
+export const childIndex = (node: Node): number => {
+  const siblings = node.parentNode!.childNodes;
+  let index = positions.get(node) ?? 0;
+  if (siblings[index] !== node) positions.set(node, index = Array.prototype.indexOf.call(siblings, node));
+  return index;
+};
 
 export const clampPosition = (node: Node, offset: number): [Node, number] =>
   [node, Math.min(offset, node instanceof Text ? node.length : node.childNodes.length)];
@@ -32,7 +67,7 @@ export const keepTextSelection = (mutate: () => void): void => {
   mutate();
   if (!anchorNode?.isConnected || !focusNode?.isConnected) return;
   // The caret of an empty list item rests on the item itself.
-  if (!anchorOffset && !focusOffset && anchorNode === focusNode && anchorNode.nodeName === 'LI') {
+  if (anchorNode === focusNode && anchorNode.nodeName === 'LI' && !anchorOffset && !focusOffset) {
     sel.collapse(anchorNode, anchorNode.firstChild?.nodeName === 'INPUT' ? 1 : 0);
   } else if (anchorNode instanceof Text && focusNode instanceof Text) {
     sel.setBaseAndExtent(...clampPosition(anchorNode, anchorOffset), ...clampPosition(focusNode, focusOffset));
@@ -63,11 +98,10 @@ export const collapseToEnd = (node: Node, beforeBreak = false): void => {
     last = last.lastChild;
   }
 
-  const sel = getSelection();
-  if (last instanceof Text) sel?.collapse(last, last.length);
-  else if (last === node && last.nodeName !== 'BR' && last.nodeName !== 'IMG') sel?.collapse(node, 0);
-  // Empty blocks keep a placeholder break. Pasted breaks belong before the new caret.
-  else collapseAfter(last, beforeBreak ? 0 : 1);
+  // A lone break inside an empty block is a placeholder. A directly inserted break is content.
+  if (last.nodeName === 'BR') collapseAfter(last, beforeBreak || (!last.previousSibling && last !== node) ? 0 : 1);
+  else if (last.nodeName === 'IMG' || isAtomic(last)) collapseAfter(last);
+  else getSelection()?.collapse(last, last.nodeValue?.length);
 };
 
 const toPosition = (root: Node, node: Node, offset: number): Position => {

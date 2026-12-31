@@ -77,7 +77,7 @@ Activez `Link` et appelez `editor.execute('setLink', { href })`. L’exemple con
 
 # Image {#image}
 
-Enregistrez `Image` depuis `yurich/image` et appelez `editor.execute('pickImage')` au clic sur un bouton. Les photos apparaissent à la position initiale du curseur. Si vous avez une URL, passez-la à `insertImage` avec le texte alternatif.
+Enregistrez `Image` depuis `yurich/image` et reliez le bouton de sélection de fichiers à `useToolbarButton(editor, 'pickImage')`. Les photos apparaissent à la position initiale du curseur. Si vous avez une URL, passez-la à `insertImage` avec le texte alternatif.
 
 1. Placez le curseur avant « Yurich » et cliquez sur **{{copy:insertImage}}**.
 2. Sélectionnez le logo et faites glisser un coin avec la souris ou le doigt pour le redimensionner en conservant ses proportions.
@@ -107,7 +107,7 @@ Activez `Heading` et passez à `setHeading` un niveau de 1 à 6.
 | --- | --- |
 | Format automatique | Tapez `#` ou `##` en début de paragraphe puis appuyez sur Espace pour obtenir un titre de niveau 1 ou 2. |
 | Plusieurs blocs | La commande peut s’appliquer à plusieurs blocs. |
-| Élément de liste | Un élément de liste transformé en titre quitte la liste. |
+| Élément de liste | Un élément contenant uniquement du texte quitte la liste quand il devient un titre. Si l’élément contient un paragraphe, une sous-liste ou un tableau, il reste dans la liste. Seuls les blocs de texte sélectionnés changent. |
 
 # Liste numérotée {#ordered-list}
 
@@ -149,10 +149,11 @@ Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 | Clavier | `Mod+Enter` Changez l’état de la tâche courante avec la commande, la case ou le clavier. |
 | `[ ]` / `[x]` | En début de ligne, tapez `[ ]` ou `[x]` puis une espace pour créer une tâche ouverte ou terminée. |
 | Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+| Tâches numérotées | `TaskList` suffit pour conserver le numéro et la case cochée dans `1. [x] {{copy:buy}}`. |
 
 # Tableau {#table}
 
-`useEditor({ extensions: [Table] })`
+Enregistrez `Table` et reliez le bouton de fusion à `useToolbarButton(editor, 'mergeCells')`. La sélection doit former un rectangle d’au moins deux cellules pour activer le bouton.
 
 1. Faites glisser le pointeur de **{{copy:apple}}** à **{{copy:grapes}}** pour sélectionner les deux cellules. Cliquez sur **{{copy:mergeCells}}**. Les deux noms apparaissent sur deux lignes dans la même cellule.
 2. Cliquez sur **{{copy:splitCell}}**. La ligne retrouve ses deux cellules.
@@ -161,6 +162,7 @@ Activez `UnorderedList` et reliez le bouton à `toggleUnorderedList`.
 | Action | Résultat |
 | --- | --- |
 | Clavier | Tab passe à la cellule suivante et Maj+Tab revient en arrière. Tab dans la dernière cellule ajoute une ligne. |
+| Suppression partielle | Faites glisser le pointeur pour sélectionner une partie du tableau et du texte dans un paragraphe extérieur. La suppression efface le texte sélectionné et conserve les cellules. Cette règle ne s’applique pas si la sélection englobe tout le tableau. |
 | Enregistrement | Enregistrez le HTML pour conserver les fusions. Markdown traite la première ligne comme en-tête et perd les fusions. |
 | HTML | `rowspan` / `colspan` |
 
@@ -190,7 +192,7 @@ Activez `Blockquote` et appelez `toggleBlockquote` pour mettre les blocs en cita
 | --- | --- |
 | Format automatique | Tapez `>` en début de paragraphe puis appuyez sur Espace pour créer un bloc de citation. |
 | Apparence | Définissez le style de la citation dans l’application. |
-| Élément de liste | Transformer un élément de liste en citation le retire de la liste. |
+| Élément de liste | Un élément contenant uniquement du texte quitte la liste quand il devient une citation. Si l’élément contient un paragraphe, une sous-liste ou un tableau, il reste dans la liste. Seuls les blocs de texte sélectionnés changent. |
 
 # Bloc de code {#code-block}
 
@@ -297,4 +299,4 @@ Utilisez `useEditorState` pour suivre une valeur dérivée. Lisez-la à l’int�
 | --- | --- |
 | Nombre de caractères | `getCharacterCount()` et `maxLength` comptent de la même façon. `👍🏽`, `👨‍👩‍👧‍👦` et un saut de ligne comptent chacun pour un caractère. |
 | Valeurs simples | Renvoyez une valeur primitive pour un indicateur simple. |
-| Barre d’outils | Les états de format et d’historique ont des hooks dédiés. |
+| Barre d’outils | Utilisez `useToolbarButton` pour les commandes et `useCanUndo` et `useCanRedo` pour l’historique. |

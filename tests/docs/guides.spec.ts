@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { settle } from '../helpers';
+import { pasteInto, settle } from '../helpers';
 import { contrastRatio } from './contrast';
 import { test } from './fixtures';
 
@@ -21,7 +21,7 @@ test('the image walkthrough separates the steps and compares upload options in H
   const markdown = await (await request.get(docsUrl + 'ko/features/image.md')).text();
   expect(markdown).toContain('autoUpload: false');
   expect(markdown.match(/upload\(files, signal\)/g)).toHaveLength(2);
-  expect(markdown).toContain("onClick={() => editor.execute('pickImage')}");
+  expect(markdown).toContain("useToolbarButton(editor, 'pickImage')");
   expect(markdown).not.toContain("document.createElement('input')");
   expect(markdown).toMatch(/\{#try-it\}\n\n1\. .*이미지 삽입.*\n2\. /);
   expect(markdown).toMatch(/\{#behavior\}\n\n\|.*\|\n\| --- \| --- \|/);
@@ -69,6 +69,25 @@ test('the image guide inserts, resizes and removes an inline logo in both panes'
   await page.getByRole('button', { name: '삭제', exact: true }).click();
   await expect(output).toHaveCount(0);
   await expect(editor).toHaveText('에디터 이름은 Yurich입니다.');
+});
+
+test('the image picker replaces the original selection from the keyboard', async ({ docsUrl, page }) => {
+  await page.goto(docsUrl + 'ko/features/image/');
+  const editor = page.getByRole('textbox');
+  await editor.evaluate(root => {
+    root.focus();
+    const text = root.querySelector('p')!.firstChild!;
+    const start = text.textContent!.indexOf('Yurich');
+    getSelection()!.setBaseAndExtent(text, start, text, start + 6);
+  });
+  await settle(page);
+  const picker = page.waitForEvent('filechooser');
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: '파일 선택' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await (await picker).setFiles('demo/public/favicon.png');
+  await expect(editor.locator('img')).toHaveAttribute('src', /^blob:/);
+  await expect(editor).toHaveText('에디터 이름은 입니다.');
 });
 
 test('chosen and dropped files stay local in the image guide', async ({ docsUrl, page }) => {
@@ -170,6 +189,58 @@ test('linking without a selection inserts the URL, and linking a selection keeps
   await page.getByRole('button', { name: '링크 해제' }).click();
   await expect(editor.locator('a')).toHaveCount(0);
   await expect(editor).toHaveText('Yurich');
+});
+
+test('the merge button stays available during keyboard navigation', async ({ docsUrl, page }) => {
+  await page.goto(docsUrl + 'ko/features/table/');
+  const editor = page.getByRole('textbox');
+  await editor.scrollIntoViewIfNeeded();
+  const cells = editor.locator('td p');
+  const left = (await cells.nth(0).boundingBox())!;
+  const right = (await cells.nth(1).boundingBox())!;
+  await page.mouse.move(left.x + 1, left.y + left.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(right.x + right.width - 2, right.y + right.height / 2, { steps: 10 });
+  await page.mouse.up();
+  const merge = page.getByRole('button', { name: '셀 병합' });
+  await expect(merge).toBeEnabled();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: '표 삭제' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(merge).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('td[colspan="2"] p')).toHaveText(['사과', '포도']);
+});
+
+test('checklist controls align with the first line and wrapped text in both panels', async ({ docsUrl, page }) => {
+  await page.goto(docsUrl + 'ko/features/task-list/');
+  const editor = page.getByRole('textbox');
+  await editor.evaluate(el => {
+    el.focus();
+    getSelection()!.selectAllChildren(el);
+  });
+  await pasteInto(editor, { html: '<ol><li data-checked="true">집에 가는 길에 과일 가게에 들러 빨간 사과 세 개 사기' +
+    '<ul><li data-checked="false">포도 씻기</li></ul></li></ol>' });
+  const items = page.locator('#task-list-preview .example-frame ol li[data-checked]');
+  await expect(items).toHaveCount(4);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rows = await items.evaluateAll(items => items.map(item => {
+      const box = item.querySelector('input')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(item.childNodes[1]);
+      const lines = [...range.getClientRects()];
+      return {
+        center: Math.abs(box.y + box.height / 2 - lines[0].y - lines[0].height / 2),
+        indent: lines.map(line => Math.round(line.left - lines[0].left)),
+      };
+    }));
+    expect(rows[0].indent.length).toBeGreaterThan(1);
+    for (const row of rows) {
+      expect(row.center).toBeLessThanOrEqual(1);
+      expect(row.indent.every(offset => offset === 0)).toBe(true);
+    }
+  }
 });
 
 test('checklist and table examples show the effects of their controls', async ({ docsUrl, page }) => {

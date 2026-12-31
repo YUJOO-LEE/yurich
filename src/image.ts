@@ -255,7 +255,7 @@ function configure(options: ImageOptions): Extension {
           const { uploads } = bindings.get(editor)!;
           const images: HTMLImageElement[] = [];
           context.images = images;
-          context.fallback = () => images.length !== files.length && addFiles(editor, files, selection(root));
+          context.fallback = () => images.length !== files.length && addFiles(editor, files, context.range);
           context.finish = () => {
             // Keep the original indices when maxLength clips a photo or a local copy shares an upload.
             const previews: HTMLImageElement[] = [];
@@ -266,7 +266,7 @@ function configure(options: ImageOptions): Extension {
           };
           return false;
         }
-        return addFiles(editor, files, selection(root));
+        return addFiles(editor, files, context.range);
       },
     },
     commands: {
@@ -295,6 +295,9 @@ function configure(options: ImageOptions): Extension {
       },
       removeImage: editor => selectedImage(editor)?.remove(),
     },
+    buttonState: (editor, command) => ({
+      disabled: !editor || ((command === 'removeImage' || command === 'updateImage') && !selectedImage(editor)),
+    }),
     isActive: editor => !!selectedImage(editor),
   };
 }

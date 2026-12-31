@@ -23,3 +23,4 @@ Am Zeilenanfang erzeugt `[ ]` oder `[x]` mit anschließendem Leerzeichen eine of
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| Nummerierte Aufgaben | `TaskList` allein erhält die Nummer und das Häkchen in `1. [x] {{copy:buy}}`. |

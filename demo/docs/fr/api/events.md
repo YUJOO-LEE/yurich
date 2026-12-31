@@ -16,12 +16,12 @@ Reçoit le JSON au plus une fois par image. Les blocs de premier niveau figurent
 
 {{member:subscribe}}
 
-Écoute les changements de contenu, de sélection, de mode et d’historique. Appelez la fonction renvoyée pour vous désabonner.
+Écoute les changements de contenu, de sélection, de mode, d’historique et d’extensions. Appelez la fonction renvoyée pour vous désabonner.
 
 {{example:subscribe}}
 
 {{member:revision}}
 
-Augmente à chaque notification, même si seule la sélection change.
+Augmente quand le contenu, la sélection, le mode, l’historique ou le schéma change. Le remplacement d’une commande peut avertir les abonnés sans modifier ce nombre. Suivez son état avec `useIsActive`.
 
 {{example:revision}}

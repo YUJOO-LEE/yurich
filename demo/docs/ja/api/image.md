@@ -26,6 +26,8 @@
 | `updateImage` | `ImageUpdate` | 選択した画像を編集 |
 | `removeImage` | — | 選択した画像を削除 |
 
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) で `updateImage` と `removeImage` を設定すると、画像を選択したときだけボタンが有効になります。
+
 サイズはピクセル単位の正の整数です。`updateImage` は省略した値を保持し、`null` で自動サイズに戻します。`removeImage` は文書からだけ削除します。
 
 {{example:image-commands}}

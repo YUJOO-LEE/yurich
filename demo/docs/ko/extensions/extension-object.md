@@ -6,6 +6,6 @@
 
 {{example:citation}}
 
-`Citation`을 확장 목록에 추가하고, 텍스트를 선택한 뒤 `editor.execute('setCitation', '42')`를 호출합니다. `editor.getHTML()`로 결과를 확인하고 `useIsActive(editor, 'citation')`으로 툴바 상태를 연결하세요.
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button)의 세 번째 인수로 버튼 상태를 지정합니다. 글자를 선택하면 버튼이 활성화됩니다. 이미 작품명 서식이 적용된 곳에서는 커서만 놓아도 버튼이 눌린 상태로 표시되고 서식을 해제할 수 있습니다.
 
 [확장 검증하기](/yurich/extensions/verify/)

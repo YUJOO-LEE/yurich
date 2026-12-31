@@ -78,7 +78,7 @@ Enable `Link` and call `editor.execute('setLink', { href })`. This example opens
 
 # Image {#image}
 
-Register `Image` from `yurich/image` and call `editor.execute('pickImage')` from a button. Photos appear at the original caret position. For an existing URL, pass it and the alt text to `insertImage`.
+Register `Image` from `yurich/image`. Bind the file picker with `useToolbarButton(editor, 'pickImage')`. Photos appear at the original caret position. To insert an image by URL, pass its address and alt text to `insertImage`.
 
 1. Place the caret before “Yurich” and click **{{copy:insertImage}}**.
 2. Select the logo and drag a corner with the mouse or a finger to resize it proportionally.
@@ -108,7 +108,7 @@ Enable `Heading` and pass a level from 1 to 6. Use `useToolbarButton(editor, 'se
 | --- | --- |
 | Typing shortcut | Start a paragraph with `#` or `##` and press Space for a level 1 or 2 heading. |
 | Multiple blocks | A selection covering multiple blocks applies the heading to each of those blocks. `removeHeading` converts the selected blocks to paragraphs. |
-| List item | A heading applied to a list item takes it out of the list. |
+| List item | A heading moves a text-only item out of the list. If the item contains a paragraph, nested list, or table, the item stays in the list and only the selected text blocks change. |
 
 # Numbered list {#ordered-list}
 
@@ -150,10 +150,11 @@ Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The comman
 | Keyboard | `Mod+Enter` Toggle completion on the current item. This works with the keyboard or a checkbox. |
 | `[ ]` / `[x]` | Enter `[ ]` or `[x]` followed by a space to start an unfinished or completed task. |
 | Markdown | `- [ ] {{copy:buy}}` → `- [x] {{copy:buy}}` |
+| Numbered tasks | `TaskList` alone preserves the number and checked state in `1. [x] {{copy:buy}}`. |
 
 # Table {#table}
 
-`useEditor({ extensions: [Table] })`
+Register `Table` and bind `useToolbarButton(editor, 'mergeCells')`. The button is enabled only for a rectangular selection of two or more cells.
 
 1. Drag from **{{copy:apple}}** to **{{copy:grapes}}** to select both cells. Click **{{copy:mergeCells}}**. Both names now appear on separate lines in one cell.
 2. Click **{{copy:splitCell}}**. The row has two cells again.
@@ -162,6 +163,7 @@ Enable `UnorderedList` and connect a button to `toggleUnorderedList`. The comman
 | Action | Result |
 | --- | --- |
 | Keyboard | Tab moves to the next cell. Shift+Tab goes back. Tab in the last cell adds a row. |
+| Partial deletion | If you drag to select part of a table and text in a paragraph outside it, deleting the selection removes the selected text and keeps the cells. This rule excludes selections that contain the entire table. |
 | Save | Save HTML to retain merged cells. Markdown treats the first row as the header and cannot store spans. |
 | HTML | `rowspan` / `colspan` |
 
@@ -191,7 +193,7 @@ Enable `Blockquote` and call `toggleBlockquote` to style one or more blocks as a
 | --- | --- |
 | Typing shortcut | Type `>` at the start of a paragraph and press Space to create a blockquote. |
 | Appearance | Yurich is headless, so add your own quote styling to the editable area and rendered content. |
-| List item | Applying a quote to a list item removes that item from the list. |
+| List item | A quote moves a text-only item out of the list. If the item contains a paragraph, nested list, or table, the item stays in the list and only the selected text blocks change. |
 
 # Code block {#code-block}
 
@@ -300,5 +302,5 @@ Use `useEditorState` when your UI depends on a derived value from the editor. Ke
 | --- | --- |
 | Character count | `getCharacterCount()` and `maxLength` count the same graphemes. `👍🏽`, `👨‍👩‍👧‍👦` and a line break each count as one. |
 | Simple values | Return a primitive for a small status value. |
-| Toolbar buttons | For formatting buttons and history controls, prefer `useIsActive`, `useCanUndo`, and `useCanRedo`. |
+| Toolbar buttons | Use `useToolbarButton` for commands and `useCanUndo` and `useCanRedo` for history. |
 | Child components | Use `useEditorContext` when a control receives the editor through `EditorProvider`. |

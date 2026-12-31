@@ -414,6 +414,28 @@ test('undo keeps the caret after a discarded comment', async ({ page }) => {
   expect(html).toBe('<p>bef!ore</p>');
 });
 
+test('undo does not carry pending formatting into a document loaded on focus', async ({ page }) => {
+  const active = await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setHTML('<p>before</p>', { history: false });
+    a.focus();
+    const root = a.el!;
+    const selection = getSelection()!;
+    selection.collapse(root.firstChild!.firstChild, 2);
+    a.execute('toggleBold');
+    a.insertText('!');
+    root.blur();
+    selection.removeAllRanges();
+    root.addEventListener('focus', () => {
+      a.setHTML('<p>switched</p>', { history: false });
+      selection.collapse(root.firstChild!.firstChild, 0);
+    }, { once: true });
+    a.history.undo();
+    return a.isActive('toggleBold');
+  });
+  expect(active).toBe(false);
+});
+
 test('a document loaded on focus during undo starts its own history', async ({ page }) => {
   const result = await page.evaluate(() => {
     const { a } = window.harness.editors;

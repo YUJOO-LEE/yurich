@@ -1,7 +1,7 @@
 import type { EditorInstance } from '../core/types';
 import type { TableSize } from '../table';
 import { maxRowSpan, maxColSpan, type Cell } from './cells';
-import { acrossCells, anchorCell, cellAt, currentCell } from './selection';
+import { anchorCell, cellAt, cellRange, currentCell } from './selection';
 
 export function isTableSize(value: unknown): value is TableSize {
   return !!value && typeof value === 'object' && 'rows' in value && 'columns' in value &&
@@ -63,40 +63,47 @@ export function cellAtOrAfter({ byRow }: Grid, row: number, column: number) {
 export function mergeRegion(editor: EditorInstance, size?: unknown) {
   const selection = getSelection();
   if (!selection?.rangeCount) return;
-  const range = selection.getRangeAt(0);
-  if (size === undefined && selection.rangeCount === 1 && (range.collapsed || !acrossCells(range))) return;
+  const single = size === undefined && selection.rangeCount === 1;
+  const range = single && cellRange(selection.getRangeAt(0));
+  if (single && (!range || range.startTable !== range.endTable)) return;
   const layout = selectionGrid(editor);
   if (!layout) return;
   const { rows, slots, selected, selectedCells } = layout;
   let { top, left, bottom, right } = selected;
-  if (size === undefined) {
-    const last = cellAt(selection.focusNode);
-    for (const slot of slots) {
-      if (selectedCells ? !selectedCells.has(slot.cell) : slot.cell !== last) continue;
-      top = Math.min(top, slot.top);
-      left = Math.min(left, slot.left);
-      bottom = Math.max(bottom, slot.bottom);
-      right = Math.max(right, slot.right);
-      if (!selectedCells) break;
-    }
-  } else {
+  // Within a row group a text range covers consecutive slots, including both endpoints.
+  let start = 0;
+  let end = slots.length;
+  if (range) {
+    while (start < end && slots[start].cell !== range.first) start++;
+    while (start < end && slots[end - 1].cell !== range.last) end--;
+  }
+  if (size !== undefined) {
     if (!isTableSize(size)) return;
     bottom = top + size.rows;
     right = left + size.columns;
   }
 
-  // A native span cannot cross a row group or include part of another merged cell.
-  if (bottom > rows.length || right > layout.width || rows[top].parentNode !== rows[bottom - 1].parentNode ||
-      bottom - top > maxRowSpan || right - left > maxColSpan) return;
   const cells: Cell[] = [];
   let area = 0;
-  for (const slot of slots) {
-    if (slot.right <= left || slot.left >= right || slot.bottom <= top || slot.top >= bottom) continue;
-    if (selectedCells && !selectedCells.has(slot.cell)) return;
-    if (slot.top < top || slot.left < left || slot.bottom > bottom || slot.right > right) return;
+  for (let i = start; i < end; i++) {
+    const slot = slots[i];
+    if (selectedCells && !selectedCells.has(slot.cell)) continue;
+    if (size === undefined) {
+      top = Math.min(top, slot.top);
+      left = Math.min(left, slot.left);
+      bottom = Math.max(bottom, slot.bottom);
+      right = Math.max(right, slot.right);
+    } else {
+      if (slot.right <= left || slot.left >= right || slot.bottom <= top || slot.top >= bottom) continue;
+      if (slot.top < top || slot.left < left || slot.bottom > bottom || slot.right > right) return;
+    }
     area += (slot.bottom - slot.top) * (slot.right - slot.left);
     cells.push(slot.cell);
   }
+
+  // Grid slots do not overlap, so matching areas prove there are no missing cells.
+  if (bottom > rows.length || right > layout.width || rows[top].parentNode !== rows[bottom - 1].parentNode ||
+      bottom - top > maxRowSpan || right - left > maxColSpan) return;
   if (selectedCells && selectedCells.size !== cells.length) return;
   if (cells.length < 2 || area !== (bottom - top) * (right - left)) return;
   return { cells, rowSpan: bottom - top, colSpan: right - left };

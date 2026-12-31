@@ -159,10 +159,13 @@ function bindMention(
     const end = mentionAt(selected.endContainer);
     if (!start && !end && (!(ancestor instanceof Element) || !ancestor.querySelector(selector))) return;
 
-    // cloneContents omits common ancestors, including the list around sibling items.
+    // cloneContents omits shared containers. Sibling cells need a row, section and table to parse as HTML.
     let content: Node = selected.cloneContents();
     let parent = ancestor instanceof Text ? ancestor.parentNode! : ancestor;
-    while (inline(parent) || (parent === ancestor && parent instanceof HTMLElement && parent.matches('ul,ol,blockquote'))) {
+    while (parent instanceof HTMLElement && parent !== root && (
+      inline(parent) || parent.matches('tr,thead,tbody,tfoot,table') ||
+      (parent === ancestor && parent.matches('ul,ol,blockquote'))
+    )) {
       const wrapper = parent.cloneNode(false);
       wrapper.appendChild(content);
       content = wrapper;

@@ -31,7 +31,7 @@ Kirim `{ href: 'https://example.com' }` ke `editor.execute('setLink', value)`. T
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Pewarnaan sintaks |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Blok berformat tetap |
 
-Perintah blok berlaku pada blok yang dipilih. Perintah daftar mengubah item terpilih dan membagi daftar jika perlu. Mengubah item menjadi judul, kutipan, atau blok kode mengeluarkannya dari daftar.
+Perintah blok berlaku pada blok yang dipilih. Perintah daftar mengubah item terpilih dan membagi daftar jika perlu. Mengubah item yang hanya berisi teks menjadi judul, kutipan, atau blok kode akan mengeluarkannya dari daftar. Jika item berisi paragraf, subdaftar, atau tabel, item tetap dalam daftar dan hanya blok teks yang dipilih yang berubah.
 
 ## Perataan teks {#text-alignment}
 
@@ -61,7 +61,7 @@ Lihat [Menyimpan dan memulihkan HTML](/yurich/#save-and-restore-html) untuk cont
 [State reaktif di React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Buat editor dengan `useEditor`, teruskan ke `EditorProvider`, lalu pasang area penyuntingan melalui `EditorContent`.
-- Di dalam provider, ambil editor dengan `useEditorContext` dan sinkronkan status tombol dengan `useIsActive`. `useEditorState` dapat memantau nilai turunan dari editor.
+- Di dalam provider, ambil editor dengan `useEditorContext` dan hubungkan tombol dengan `useToolbarButton`. Pantau format aktif dengan `useIsActive` atau nilai turunan dengan `useEditorState`.
 - Atur gaya melalui `className` dan berikan nama atau deskripsi dengan `ariaLabel` atau `ariaDescribedBy`.
 
 Lihat [Ekstensi kustom](/yurich/extensions/) untuk menambahkan format, blok, atau perintah. Tanda tangan lengkap tersedia di [referensi API](/yurich/api/).

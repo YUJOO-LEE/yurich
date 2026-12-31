@@ -226,6 +226,20 @@ test('Markdown preserves paragraphs in a loose list', async ({ page }) => {
   expect(result).toBe('- first\n\n  second\n\n- third');
 });
 
+test('tasks starting with a code fence, heading or quote keep their blocks through Markdown', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { editors: { a }, TaskList, CodeHighlight } = window.harness;
+    const editor = a as MarkdownEditorInstance;
+    editor.setOptions({ extensions: [...editor.extensions, TaskList, CodeHighlight] });
+    editor.setHTML('<ul><li data-checked="true"><pre data-language="ts"><code>const price = 3;\n</code></pre></li>' +
+      '<li data-checked="false"><h2>제목</h2></li><li data-checked="true"><blockquote><p>인용</p></blockquote></li></ul>');
+    const html = editor.getHTML();
+    editor.setMarkdown(editor.getMarkdown());
+    return { html, restored: editor.getHTML() };
+  });
+  expect(result.restored).toBe(result.html);
+});
+
 test('a custom Markdown adapter can still wrap createMarkdownMethods', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const entry = '/src/core/editor.ts';

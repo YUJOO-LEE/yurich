@@ -31,7 +31,7 @@ Pass `{ href: 'https://example.com' }` to `editor.execute('setLink', value)`. Wi
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Syntax highlighting |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Preformatted block |
 
-Block commands act on the selected blocks. List commands act on the selected items, splitting the surrounding list when necessary. Applying a heading, quote, or code block to a list item takes the item out of the list.
+Block commands act on the selected blocks. List commands act on the selected items, splitting the surrounding list when necessary. Applying a heading, quote, or code block to an item with only inline content moves it out of the list. If the item contains a paragraph, nested list, or table, the item stays in the list and only the selected text blocks change.
 
 ## Text alignment
 
@@ -61,7 +61,7 @@ See [Save and restore HTML](/yurich/#save-and-restore-html) for a full example.
 [Reactive React state](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Create the editor with `useEditor`, pass it to `EditorProvider`, and mount the editable area with `EditorContent`.
-- Use `useEditorContext` for controls inside the provider and `useIsActive` for pressed states. `useEditorState` can subscribe to a value derived from the editor.
+- Inside a provider, get the editor with `useEditorContext`. Bind buttons with `useToolbarButton`. Read a format with `useIsActive` or a derived value with `useEditorState`.
 - Style the editable element via `className` and label it with `ariaLabel` or `ariaDescribedBy`.
 
 Use [Custom extensions](/yurich/extensions/) to add formats, blocks, or commands to the schema. The [API reference](/yurich/api/) lists the full public signatures.

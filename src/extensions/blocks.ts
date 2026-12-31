@@ -17,8 +17,8 @@ export const Heading: Extension = {
   },
   isActive: (editor, command, value) => {
     if (command === 'setHeading') return LEVELS.includes(value as number) && editor.isBlockActive(`h${value}`);
-    const isHeading = LEVELS.some(level => editor.isBlockActive(`h${level}`));
-    return command === 'removeHeading' ? !isHeading : isHeading;
+    if (command === 'removeHeading') return editor.isBlockActive('p');
+    return LEVELS.some(level => editor.isBlockActive(`h${level}`));
   },
 };
 

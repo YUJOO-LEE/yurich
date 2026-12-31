@@ -15,6 +15,24 @@ async function requireHighlights(page: Page) {
 const active = (page: Page, language: string) =>
   page.evaluate(value => window.harness.editors.a.isActive('setCodeLanguage', value), language);
 
+test('repeated line breaks in highlighted code count once and undo independently', async ({ page }) => {
+  await openCode(page, '<pre data-language="ts">한글</pre>');
+  await caret(page, '한글');
+  const text = () => page.evaluate(() => {
+    const { a } = window.harness.editors;
+    return [a.getText(), a.getCharacterCount()];
+  });
+  await page.keyboard.press('Enter');
+  expect(await text()).toEqual(['한글\n', 3]);
+  await page.keyboard.press('Shift+Enter');
+  expect(await text()).toEqual(['한글\n\n', 4]);
+  await undo(page);
+  expect(await text()).toEqual(['한글\n', 3]);
+  await redo(page);
+  await page.keyboard.insertText('끝');
+  expect(await getHTML(page)).toBe('<pre data-language="ts">한글\n\n끝</pre>');
+});
+
 test('language aliases agree with the toolbar while saved labels keep their spelling', async ({ page }) => {
   await openCode(page, '<pre>let price</pre><pre class="language-py">fruit</pre>' +
     '<pre class="language-json"><code class="hljs language-TS">const pears</code></pre>');
@@ -67,6 +85,54 @@ test('the whole block selection gets one language and one undo step in either di
     expect(await getHTML(page)).toBe(after);
     await undo(page);
   }
+});
+
+test('a root selection keeps every converted block selected with the requested language', async ({ page }) => {
+  const before = '<p></p><p>one</p><p>two</p><p><br></p>';
+  await openCode(page, before);
+  await page.locator('.editor-a').evaluate(root => getSelection()!.selectAllChildren(root));
+  await execute(page, 'setCodeLanguage', 'ts');
+  expect(await getHTML(page)).toBe(['', 'one', 'two', '<br>'].map(text => `<pre data-language="ts">${text}</pre>`).join(''));
+  expect(await page.evaluate(() => window.harness.editors.a.getSelectedText())).toBe('\none\ntwo\n');
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+});
+
+test('converting parent text to code leaves child lists, tasks and tables attached', async ({ page }) => {
+  await openHarness(page);
+  await page.evaluate(() => {
+    const { editors: { a }, extensions, TaskList, Table, CodeHighlight } = window.harness;
+    a.setOptions({ extensions: [CodeHighlight, Table, TaskList, ...extensions] });
+  });
+  const nested = '<ul><li data-checked="false">child</li></ul>';
+  const table = '<table><tr><td>child</td></tr></table>';
+  for (const source of [
+    '<ol><li>parent' + nested + '</li></ol>',
+    '<ul><li data-checked="true">parent' + nested + '</li></ul>',
+    '<ul><li data-checked="true">parent' + table + '</li></ul>',
+    '<blockquote>parent' + table + '</blockquote>',
+  ]) {
+    await page.evaluate(html => window.harness.editors.a.setHTML(html), source);
+    const original = await getHTML(page);
+    await caret(page, 'parent', 3);
+    await execute(page, 'setCodeLanguage', 'ts');
+    expect(await getHTML(page)).toBe(original.replace('>parent<', '><pre data-language="ts">parent</pre><'));
+    expect(await active(page, 'ts')).toBe(true);
+    await undo(page);
+    expect(await getHTML(page)).toBe(original);
+  }
+});
+
+test('selecting a whole quote changes its paragraphs without turning the quote into code', async ({ page }) => {
+  await openHarness(page);
+  await page.evaluate(() => {
+    const { editors: { a }, extensions, CodeHighlight } = window.harness;
+    a.setOptions({ extensions: [CodeHighlight, ...extensions] });
+    a.setHTML('<blockquote><p>one</p><p>two</p></blockquote>');
+    getSelection()!.selectAllChildren(a.el!);
+  });
+  await execute(page, 'setCodeLanguage', 'ts');
+  expect(await getHTML(page)).toBe('<blockquote><pre data-language="ts">one</pre><pre data-language="ts">two</pre></blockquote>');
 });
 
 test('without CSS highlights, code still edits and deactivating the extension clears only its metadata', async ({ page }) => {

@@ -79,8 +79,11 @@ test('a custom toolbar action uses the restored link when activated by keyboard'
   });
   await expect(link).toHaveAttribute('aria-pressed', 'true');
   await link.focus();
-  await page.evaluate(() => getSelection()!.removeAllRanges());
-  await expect(link).toHaveAttribute('aria-pressed', 'false');
+  await page.evaluate(() => {
+    getSelection()!.removeAllRanges();
+    document.dispatchEvent(new Event('selectionchange'));
+  });
+  await expect(link).toHaveAttribute('aria-pressed', 'true');
   await link.press('Enter');
   await expect(editor).toBeFocused();
   await expect(editor.locator('a')).toHaveCount(0);
@@ -97,7 +100,10 @@ test('work title requires selected text and can be removed at a caret', async ({
     const start = text.textContent!.indexOf('햄릿');
     getSelection()!.setBaseAndExtent(text, start, text, start + 2);
   });
-  await button.click();
+  await expect(button).toBeEnabled();
+  await page.keyboard.press('Shift+Tab');
+  await expect(button).toBeFocused();
+  await page.keyboard.press('Enter');
   const citation = editor.locator('cite[data-id="42"]');
   await expect(citation).toHaveText('햄릿');
   await citation.evaluate(el => getSelection()!.collapse(el.firstChild, 1));

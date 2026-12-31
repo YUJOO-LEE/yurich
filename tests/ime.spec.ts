@@ -150,6 +150,41 @@ test('composing over a selection replaces it', async ({ page }) => {
   await expectHTML(page, '<p>hello 세계</p>');
 });
 
+test('Korean composition replaces selected cells on commit and undo restores them', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    const { editors: { a }, Table } = window.harness;
+    a.setOptions({ extensions: [Table] });
+    a.setHTML('<table><tr><td>Apple</td><td>Pear</td><td>Plum</td></tr></table>', { history: false });
+  });
+  const original = await getHTML(page);
+  await select(page, 'ple', 'Pl');
+  await compose(cdp, ['ㅎ', '하'], '한');
+  await expect(page.locator('.editor-a td')).toHaveText(['Ap한', '', 'um']);
+  await undo(page);
+  expect(await getHTML(page)).toBe(original);
+});
+
+test('Korean composition crossing either edge of a table preserves all its cells', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    const { editors: { a }, Table } = window.harness;
+    a.setOptions({ extensions: [Table] });
+    a.setHTML('<p>시작</p><table><tr><td>사과</td><td>포도</td></tr></table><p>오늘 날씨</p>', { history: false });
+  });
+  const before = await getHTML(page);
+  await select(page, '과', '오늘');
+  await compose(cdp, ['ㅌ', '타'], '탕');
+  await expect(page.locator('.editor-a p')).toHaveText(['시작', '사탕', '', '날씨']);
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+  await select(page, '작', '포');
+  await compose(cdp, ['ㅎ', '허'], '험');
+  await expect(page.locator('.editor-a p')).toHaveText(['시험', '', '도', '오늘 날씨']);
+  await undo(page);
+  expect(await getHTML(page)).toBe(before);
+});
+
 test('Korean composition over a selected mention ends on commit and cancellation', async ({ page }) => {
   await openHarness(page, '/tests/harness/?suggestions');
   const cdp = await page.context().newCDPSession(page);

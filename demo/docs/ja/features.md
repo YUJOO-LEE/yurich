@@ -31,7 +31,7 @@
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | 構文ハイライト |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | 整形済みブロック |
 
-ブロックのコマンドは選択中のブロックに適用されます。リストのコマンドは選択中の項目を変更し、必要に応じて前後のリストを分割します。項目を見出し、引用、コードブロックにすると、その項目がリストから外れます。
+ブロックのコマンドは選択中のブロックに適用されます。リストのコマンドは選択中の項目を変更し、必要に応じて前後のリストを分割します。テキストだけの項目を見出し、引用、コードブロックにすると、リストから外れます。項目に段落、子リスト、表がある場合は、項目をリストに残したまま、選択した本文だけを変更します。
 
 ## テキストの配置 {#text-alignment}
 
@@ -61,7 +61,7 @@
 [React の状態購読](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - `useEditor` のインスタンスを `EditorProvider` に渡し、`EditorContent` で編集領域を表示します。
-- Provider 内のコントロールは `useEditorContext` でインスタンスを取得します。`useIsActive` でボタンの状態を読み、`useEditorState` でエディターから導出した値を購読できます。
+- Provider 内では `useEditorContext` でエディターを取得し、`useToolbarButton` でボタンを設定します。現在の書式は `useIsActive`、エディターから計算した値は `useEditorState` で購読できます。
 - `className` で見た目を整え、`ariaLabel` または `ariaDescribedBy` で名前や説明を指定します。
 
 新しい書式やコマンドは[カスタム拡張](/yurich/extensions/)を参照してください。全シグネチャは [API リファレンス](/yurich/api/)にあります。

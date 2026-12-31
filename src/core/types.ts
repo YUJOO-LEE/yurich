@@ -22,17 +22,24 @@ export type BlockSpec = {
   /** @internal Structural nodes are not text formatting targets. */
   structure?: boolean;
   /** @internal Interpret only the attributes and structure owned by this block. */
-  read?: (source: Element, output: HTMLElement | NodeJSON, schema: Schema, editing?: boolean) => void;
+  read?: (source: Element, output: HTMLElement | NodeJSON, schema: Schema, editing?: boolean, context?: ReadContext) => void;
   /** @internal Maintain the editable DOM after native edits. */
   normalize?: (block: Element, schema: Schema) => void;
   /** @internal The table extension owns cell selection and span layout. */
   table?: {
-    prepareCells: (range: Range) => { first: HTMLTableCellElement; separators: number; clear: () => void } | undefined;
+    inputRange: (root: Node) => import('./selection').InputRange | null;
+    cellAt: (node: Node) => HTMLElement | null | undefined;
+    prepareCells: (range: Range) => { separators: number; clear: () => void } | undefined;
     focusEnd: (node: Node, collapse: typeof import('./selection').collapseToEnd) => void;
     grid: (table: HTMLTableElement) => { byRow: { cell: HTMLTableCellElement; left: number }[][]; width: number } | undefined;
   };
-  /** @internal Optional task list shortcut. */
-  taskInput?: (editor: EditorInstance, text: Text, end: number) => void;
+  /** @internal The task list owns its checkboxes, accessible names and input shortcut. */
+  task?: {
+    owns: (el: Element) => boolean;
+    history: (block: Element, blocks: Schema['blocks']) => string | undefined;
+    label: (node: Text) => void;
+    input: (editor: EditorInstance, text: Text, end: number) => void;
+  };
   /** Fixed attributes added to the JSON node */
   attrs?: Record<string, unknown>;
 };
@@ -60,6 +67,13 @@ export type ImageSpec = {
   paste: (editor: EditorInstance, data: DataTransfer, context: ReadContext | DragEvent) => boolean;
 };
 
+/** @internal */
+export type ExtensionInput = {
+  composing?: boolean;
+  afterInput?: () => void;
+  liftBlock?: (event: Event, range: Range) => void;
+};
+
 export type Extension = {
   name: string;
   marks?: MarkSpec[];
@@ -70,11 +84,13 @@ export type Extension = {
   };
   /** @internal Attach optional editing behavior on mount or extension changes. */
   bind?: (
-    editor: EditorInstance, publish: (removed: boolean) => void, typing: { composing?: boolean },
+    editor: EditorInstance, publish: (removed: boolean) => void, typing: ExtensionInput,
     schema: Schema, notify: () => void,
   ) => void;
   /** @internal This extension can resolve native selections outside a single text range. */
   ownSelection?: boolean;
+  /** @internal Commands that need a particular selection to run. */
+  buttonState?: (editor: EditorInstance | null, command: string, value?: unknown) => { disabled?: boolean; pressed?: boolean };
   /** @internal Image integration supplied by yurich/image. */
   image?: ImageSpec;
   blocks?: BlockSpec[];
@@ -151,6 +167,8 @@ export type EditorInstance = {
   setEditable: (editable: boolean) => void;
   focus: () => void;
   getSelection: () => EditorSelection | null;
+  /** @internal Check a saved toolbar selection without moving focus. */
+  hasSelection: (selection: EditorSelection) => boolean;
   restoreSelection: (selection: EditorSelection | null) => boolean;
   getSelectedText: () => string;
   getSelectionRect: () => DOMRect | null;

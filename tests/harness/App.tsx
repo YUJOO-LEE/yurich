@@ -5,8 +5,10 @@ import {
   EditorContent,
   useEditorContext,
   useEditorState,
+  useIsActive,
   useCanUndo,
   useCanRedo,
+  mark,
   toHTML,
   toJSON,
   Bold,
@@ -56,9 +58,12 @@ declare global {
 const suggest = location.search.includes('suggestions');
 const inlineSearch = location.search.includes('inlineSearch');
 const direct = suggest && location.search.includes('direct');
+const customLink = location.search.includes('customLink');
 const extensions: Extension[] = direct ? suggestions : [
   Bold, Italic, Underline, Strikethrough, Heading, OrderedList, UnorderedList,
-  Link, Blockquote, Code, CodeBlock, TextAlign, Highlight, Callout, ...(suggest ? suggestions : [Mention]),
+  customLink ? mark({ name: 'link', tag: 'a' }) : Link,
+  Blockquote, Code, CodeBlock, TextAlign, Highlight, Callout, ...(suggest ? suggestions : [Mention]),
+  ...(location.search.includes('taskList') ? [TaskList] : []),
 ];
 
 window.harness = {
@@ -77,7 +82,7 @@ const COMMANDS: [string, unknown?][] = [
   ['toggleBold'], ['toggleItalic'], ['toggleHighlight'],
   ['setHeading', 1], ['setHeading', 2], ['removeHeading'],
   ['toggleOrderedList'], ['toggleUnorderedList'], ['toggleBlockquote'],
-  ['alignLeft'], ['alignCenter'],
+  ['alignLeft'], ['alignCenter'], ['toggleTaskChecked'], ['toggleTaskList'], ['insertTable'],
 ];
 
 function CommandButton({ command, value }: { command: string; value?: unknown }) {
@@ -87,6 +92,29 @@ function CommandButton({ command, value }: { command: string; value?: unknown })
     <button {...props} data-command={value === undefined ? command : `${command}:${value}`}>
       {command}
     </button>
+  );
+}
+
+function CustomButton() {
+  const editor = useEditorContext();
+  const action = useToolbarButton(editor, e => e.el!.dispatchEvent(new Event('toolbar-action')));
+  return <button {...action} data-command="custom">custom</button>;
+}
+
+function SelectionButtons() {
+  const editor = useEditorContext();
+  const clear = useToolbarButton(editor, 'clearFormatting');
+  const unlink = useToolbarButton(editor, 'removeLink');
+  const selected = useToolbarButton(editor, e => e.execute('toggleBold'), e => ({
+    disabled: !e.getSelectedText(),
+    pressed: e.isActive('bold'),
+  }));
+  return (
+    <>
+      <button {...clear} data-command="clearFormatting">clear</button>
+      <button {...unlink} data-command="removeLink">unlink</button>
+      <button {...selected} data-command="selected">selected</button>
+    </>
   );
 }
 
@@ -104,7 +132,9 @@ function HistoryButtons({ editor }: { editor: EditorInstance }) {
 function ContentStatus() {
   const editor = useEditorContext();
   const empty = useEditorState(editor, e => e.isEmpty());
-  return <output id="empty">{String(empty)}</output>;
+  const bold = useIsActive(editor, 'toggleBold');
+  const content = useEditorState(editor, e => e.getHTML());
+  return <output id="empty" data-bold={bold} data-content={content}>{String(empty)}</output>;
 }
 
 const readText = (editor: EditorInstance) => editor.getText();
@@ -129,13 +159,14 @@ function InlineExtensionOwner() {
       : [Highlight],
   });
   const revision = useEditorState(editor, e => e.revision);
+  const status = useEditorState(editor, e => ({ empty: e.isEmpty() }));
   useEffect(() => {
     window.harness.inlineCommits++;
   });
   return (
     <EditorProvider editor={editor}>
       <EditorContent ariaLabel="Inline extension" />
-      <button id="inline-revision" onClick={() => editor.setHTML('<p>edit</p>')}>{revision}</button>
+      <button id="inline-revision" data-empty={status.empty} onClick={() => editor.setHTML('<p>edit</p>')}>{revision}</button>
     </EditorProvider>
   );
 }
@@ -175,8 +206,11 @@ export function App({ markdown }: Partial<Pick<MarkdownEditorOptions, 'markdown'
   return (
     <>
       <EditorProvider editor={a}>
-        {location.search.includes('readOnly') && <ContentStatus />}
+        {location.search.match(/readOnly|commandState/) && <ContentStatus />}
         <div id="toolbar-a">
+          <CustomButton />
+          {customLink && <CommandButton command="toggleLink" />}
+          {location.search.includes('selectionButtons') && <SelectionButtons />}
           {COMMANDS.map(([command, value]) => (
             <CommandButton key={`${command}:${value}`} command={command} value={value} />
           ))}

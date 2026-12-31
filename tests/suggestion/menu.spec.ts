@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { getHTML, undo } from '../helpers';
 import { mention, openSuggestions } from './fixtures';
 
@@ -80,14 +80,18 @@ test('Backspace edits the live query and choosing a result keeps a suffix', asyn
   await expect(editor).toHaveText('Hello @유주!');
 });
 
-test('a mobile paragraph input selects a result without splitting the line', async ({ page }) => {
-  const editor = await openSuggestions(page);
-  await page.keyboard.insertText('@');
-  await expect(page.getByRole('option')).toHaveCount(2);
+async function mobileEnter(editor: Locator) {
   const cancelled = await editor.evaluate(el => !el.dispatchEvent(
     new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertParagraph' }),
   ));
   expect(cancelled).toBe(true);
+}
+
+test('a mobile paragraph input selects a result without splitting the line', async ({ page }) => {
+  const editor = await openSuggestions(page);
+  await page.keyboard.insertText('@');
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await mobileEnter(editor);
   expect(await getHTML(page)).toBe('<p>' + mention + '</p>');
 });
 
@@ -120,6 +124,28 @@ test('suggestions start on new lines inside nested blocks and after formatted br
     await expect(page.getByRole('option')).toHaveText(label);
     await page.keyboard.press('Escape');
   }
+});
+
+test('a task checkbox leaves room for mentions and slash commands at line start', async ({ page }) => {
+  const editor = await openSuggestions(page, '&taskList');
+  await page.evaluate(() => {
+    const { a } = window.harness.editors;
+    a.setHTML('<ul><li data-checked="true"><br></li><li data-checked="false"><br></li></ul>');
+    getSelection()!.collapse(a.el!.querySelector('li'), 1);
+  });
+  await page.keyboard.insertText('@유');
+  await expect(page.getByRole('option')).toHaveText('유주');
+  await mobileEnter(editor);
+  await expect(editor.locator('li')).toHaveCount(2);
+  await expect(editor.locator('li [data-mention-id="42"]')).toHaveText('@유주');
+  await expect(editor.getByRole('checkbox').first()).toBeChecked();
+
+  await editor.evaluate(el => getSelection()!.collapse(el.querySelector('li:last-child'), 1));
+  await page.keyboard.insertText('/h');
+  await expect(page.getByRole('option')).toHaveText('Heading');
+  await page.keyboard.press('Enter');
+  await page.keyboard.insertText('Title');
+  await expect(editor.locator('h2')).toHaveText('Title');
 });
 
 test('copied extensions retain the selected suggestion and exclude invalid mentions', async ({ page }) => {

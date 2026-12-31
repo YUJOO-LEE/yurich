@@ -10,7 +10,7 @@ Mit diesen Feldern definierst du ein `Extension`-Objekt. Ein Beispiel für Attri
 | `blockStyles` | Erlaubte CSS-Eigenschaften und Werte auf Blöcken |
 | `commands` | Verknüpft Befehlsnamen mit Funktionen, die Editor und Wert erhalten |
 | `keyboardShortcuts` | Ordnet Tastenkombinationen Befehlen zu |
-| `isActive` | Meldet den aktiven Zustand für die aktuelle Auswahl |
+| `isActive` | Gibt das aktive Format an. Für eigene Umschaltflächen, die du per Befehlsnamen einbindest, nutzt `useToolbarButton` diesen Wert für `aria-pressed`. |
 
 Eine Attributregel gibt den beizubehaltenden Wert oder `null` zurück. Verwende öffentliche Methoden wie `setMark`, `setBlock` und `setBlockStyle`. Direkte DOM-Änderungen führst du in [`editor.change(edit)`](/yurich/api/content/#change) aus, damit sie normalisiert und im Verlauf erfasst werden. Die [Erweiterungs-API](/yurich/api/commands-and-state/) listet alle Methoden.
 

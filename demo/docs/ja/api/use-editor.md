@@ -36,7 +36,7 @@ React コンポーネントのトップレベルでフックを呼び出しま�
 
 {{member:use-is-active}}
 
-書式やコマンドの有効状態を購読してボタンに反映します。
+ツールバーボタン以外でも現在の書式を表示したい場合に、その状態を購読します。
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ React コンポーネントのトップレベルでフックを呼び出しま�
 
 返されたプロパティを `<button>` に展開します。フックは `type="button"` を設定し、エディターが読み取り専用または未マウントのときはボタンを無効にします。選択範囲を維持し、エディターにフォーカスを移してからコマンドを実行します。
 
-コマンド名を渡すと `aria-pressed` も更新します。単発の操作には、フォーカスを受けたエディターを引数に取るコールバックを渡します。フォーカスを自分で制御する場合は、独自のイベントハンドラーで `editor.execute()` を呼び出します。
+| コマンド | ボタンの動作 |
+| --- | --- |
+| `toggleBold`, `setHeading` | 現在の書式に合わせて `aria-pressed` を更新します。`mark()` や `block()` で作成したトグルでも同様です。 |
+| `clearFormatting` | 範囲を選択すると有効になります。`pickImage` と同じく、単発の操作に `aria-pressed` は付きません。 |
+| `removeLink` | カーソル位置または選択範囲にリンクがあるときに有効になります。 |
+| `updateImage`, `removeImage` | 画像を選択すると有効になります。 |
+| `mergeCells`, `splitCell` | 2 つ以上のセルを長方形に選ぶと結合でき、結合済みのセルは分割できます。 |
+
+[カスタムボタン](/yurich/extensions/extension-object/)には `action` を渡し、必要に応じて `state` を追加します。両方とも同じエディターを受け取ります。`action` はフォーカスが戻った後に実行されます。
+
+`state` が返す `disabled` でボタンを無効にし、`pressed` で `aria-pressed` を設定できます。単発の操作では `pressed` を省略します。フォーカスを自分で管理する場合は独自のハンドラーで `editor.execute()` を呼び出します。
 
 {{example:use-toolbar-button}}
 

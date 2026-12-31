@@ -36,7 +36,7 @@ Merender ulang saat nilai pilihan berubah. Objek baru pada setiap panggilan meny
 
 {{member:use-is-active}}
 
-Memantau status perintah atau format untuk tombol bilah alat.
+Pantau format aktif saat perlu menampilkannya di luar tombol bilah alat.
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ Memantau status perintah atau format untuk tombol bilah alat.
 
 Terapkan properti yang dikembalikan ke `<button>`. Hook mengatur `type="button"` dan menonaktifkan tombol jika editor hanya bisa dibaca atau tidak terpasang. Hook mempertahankan pilihan dan memfokuskan editor sebelum menjalankan perintah.
 
-Nama perintah juga mengatur `aria-pressed`. Untuk tindakan sekali jalan, berikan fungsi yang menerima editor yang sudah mendapat fokus. Untuk mengatur fokus sendiri, panggil `editor.execute()` di penangan peristiwa Anda.
+| Perintah | Perilaku tombol |
+| --- | --- |
+| `toggleBold`, `setHeading` | Memperbarui `aria-pressed` sesuai format aktif, termasuk untuk tombol alih yang dibuat dengan `mark()` atau `block()`. |
+| `clearFormatting` | Memerlukan pilihan. Tindakan sekali jalan seperti ini dan `pickImage` tidak memakai `aria-pressed`. |
+| `removeLink` | Aktif jika kursor atau pilihan berada pada tautan. |
+| `updateImage`, `removeImage` | Aktif saat gambar dipilih. |
+| `mergeCells`, `splitCell` | Pilih setidaknya dua sel yang membentuk persegi panjang untuk menggabungkannya. Sel yang sudah digabung bisa dipisah. |
+
+Untuk [tombol kustom](/yurich/extensions/extension-object/), berikan `action` dan, bila perlu, `state`. Kedua fungsi menerima editor yang sama. `action` dijalankan setelah fokus kembali ke editor.
+
+`state` dapat mengembalikan `disabled` untuk menonaktifkan tombol dan `pressed` untuk mengatur `aria-pressed`. Hilangkan `pressed` untuk tindakan sekali jalan. Untuk mengatur fokus sendiri, panggil `editor.execute()` di penangan peristiwa Anda.
 
 {{example:use-toolbar-button}}
 

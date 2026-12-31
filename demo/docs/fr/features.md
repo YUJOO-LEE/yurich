@@ -31,7 +31,7 @@ Passez `{ href: 'https://example.com' }` à `editor.execute('setLink', value)`. 
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Coloration syntaxique |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Bloc préformaté |
 
-Les commandes de bloc s’appliquent aux blocs sélectionnés. Les commandes de liste agissent sur les éléments sélectionnés et scindent la liste si nécessaire. Transformer un élément en titre, citation ou bloc de code le retire de la liste.
+Les commandes de bloc s’appliquent aux blocs sélectionnés. Les commandes de liste agissent sur les éléments sélectionnés et scindent la liste si nécessaire. Transformer un élément de texte simple en titre, en citation ou en bloc de code le retire de la liste. Si l’élément contient un paragraphe, une sous-liste ou un tableau, il reste dans la liste. Seuls les blocs de texte sélectionnés changent.
 
 ## Alignement du texte {#text-alignment}
 
@@ -61,7 +61,7 @@ Consultez [Enregistrer et restaurer le HTML](/yurich/#save-and-restore-html) pou
 [État réactif dans React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Créez l’éditeur avec `useEditor`, transmettez-le à `EditorProvider` et montez la zone d’édition avec `EditorContent`.
-- Dans le provider, accédez à l’éditeur avec `useEditorContext` et synchronisez l’état des boutons avec `useIsActive`. `useEditorState` permet de suivre une valeur dérivée de l’état de l’éditeur.
+- Dans le provider, récupérez l’éditeur avec `useEditorContext` et reliez les boutons avec `useToolbarButton`. Suivez le format actif avec `useIsActive` ou une valeur calculée avec `useEditorState`.
 - Stylisez la zone avec `className` et donnez-lui un nom ou une description avec `ariaLabel` ou `ariaDescribedBy`.
 
 Pour ajouter un format, un bloc ou une commande, consultez les [extensions personnalisées](/yurich/extensions/). Les signatures figurent dans la [référence de l’API](/yurich/api/).

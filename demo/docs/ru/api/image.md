@@ -26,6 +26,8 @@
 | `updateImage` | `ImageUpdate` | Изменить выбранное изображение |
 | `removeImage` | — | Удалить выбранное изображение |
 
+При использовании [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) кнопки `updateImage` и `removeImage` доступны только при выборе изображения.
+
 Размеры задаются целыми положительными числами в пикселях. `updateImage` сохраняет пропущенные поля, а `null` возвращает автоматический размер. `removeImage` удаляет изображение только из документа.
 
 {{example:image-commands}}

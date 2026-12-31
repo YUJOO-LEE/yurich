@@ -36,7 +36,7 @@ Met à jour le composant lorsque la valeur choisie change. Renvoyer un nouvel ob
 
 {{member:use-is-active}}
 
-Suit l’état d’une commande ou d’un format pour un bouton de la barre d’outils.
+Suivez le format actif pour l’afficher ailleurs que sur un bouton.
 
 {{example:use-is-active}}
 
@@ -44,7 +44,17 @@ Suit l’état d’une commande ou d’un format pour un bouton de la barre d’
 
 Appliquez les propriétés renvoyées à un `<button>`. Le hook définit `type="button"` et désactive le bouton si l’éditeur est en lecture seule ou non monté. Il préserve la sélection et donne le focus à l’éditeur avant d’exécuter la commande.
 
-Avec un nom de commande, le hook met aussi à jour `aria-pressed`. Pour une action ponctuelle, passez une fonction qui reçoit l’éditeur avec le focus. Pour gérer le focus vous-même, appelez `editor.execute()` dans votre gestionnaire d’événements.
+| Commande | Comportement du bouton |
+| --- | --- |
+| `toggleBold`, `setHeading` | Met à jour `aria-pressed` selon le format actif, y compris pour les boutons à bascule créés avec `mark()` ou `block()`. |
+| `clearFormatting` | Nécessite une sélection. Comme `pickImage`, cette action ponctuelle ne définit pas `aria-pressed`. |
+| `removeLink` | Disponible si le curseur ou la sélection se trouve dans un lien. |
+| `updateImage`, `removeImage` | Disponible quand une image est sélectionnée. |
+| `mergeCells`, `splitCell` | Permet de fusionner au moins deux cellules sélectionnées en rectangle ou de scinder une cellule fusionnée. |
+
+Pour un [bouton personnalisé](/yurich/extensions/extension-object/), passez `action` et éventuellement `state`. Les deux fonctions reçoivent le même éditeur. `action` s’exécute une fois le focus revenu dans l’éditeur.
+
+`state` peut renvoyer `disabled` pour désactiver le bouton et `pressed` pour définir `aria-pressed`. Omettez `pressed` pour une action ponctuelle. Pour gérer le focus vous-même, appelez `editor.execute()` dans votre gestionnaire.
 
 {{example:use-toolbar-button}}
 

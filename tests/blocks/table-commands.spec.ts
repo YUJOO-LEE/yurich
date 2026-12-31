@@ -1,6 +1,112 @@
 import { expect, test } from '@playwright/test';
+import type { MarkdownEditorInstance } from '../../src';
 import { caret, execute, getHTML, getJSON, paste, redo, select, undo } from '../helpers';
 import { openBlock } from './fixtures';
+
+test('selecting a document that starts with a table formats its cells and following text', async ({ page }) => {
+  const root = await openBlock(page, 'Table', '<table><tr><td>A</td><td>B</td></tr></table><p>End</p>');
+  const original = await getHTML(page);
+  await root.evaluate(el => {
+    const { editors: { a }, extensions, Table } = window.harness;
+    a.setOptions({ extensions: [Table, ...extensions] });
+    getSelection()!.selectAllChildren(el);
+  });
+  await execute(page, 'setHeading', 2);
+  await expect(root.locator('h2')).toHaveText(['A', 'B', 'End']);
+  await expect(root.locator('td')).toHaveCount(2);
+  await undo(page);
+  expect(await getHTML(page)).toBe(original);
+});
+
+test('list commands inside a cell leave the surrounding task checked', async ({ page }) => {
+  const root = await openBlock(page, 'Table', '');
+  await page.evaluate(() => {
+    const { editors: { a }, TaskList, Table, extensions } = window.harness;
+    a.setOptions({ extensions: [TaskList, Table, ...extensions] });
+    a.setHTML('<ul><li data-checked="true">Tasks<table><tr><td>Apple</td></tr></table></li></ul>');
+  });
+  for (const command of ['toggleTaskList', 'toggleUnorderedList']) {
+    await caret(page, 'Apple', 'start');
+    await execute(page, command);
+    await expect(root.locator('li[data-checked=true] > table td li')).toHaveText('Apple');
+    await caret(page, 'Apple', 'start');
+    await page.keyboard.press('Backspace');
+    await expect(root.locator('li[data-checked=true] > table td > p')).toHaveText('Apple');
+    await undo(page);
+    await expect(root.locator('td li')).toHaveText('Apple');
+    await undo(page);
+    await expect(root.locator('td > p')).toHaveText('Apple');
+  }
+});
+
+test('Backspace and quote commands in a cell respect the table boundary', async ({ page }) => {
+  const root = await openBlock(page, 'Table', '');
+  const table = '<table><tr><td>Apple</td><td>Pear</td></tr></table>';
+  const quoted = () => page.evaluate(() => window.harness.editors.a.isActive('toggleBlockquote'));
+  for (const html of ['<ul><li>' + table + '</li></ul>', '<blockquote><p>Intro</p>' + table + '<p>End</p></blockquote>']) {
+    await page.evaluate(html => {
+      const { editors: { a }, Table, extensions } = window.harness;
+      a.setOptions({ extensions: [Table, ...extensions] });
+      a.setHTML(html);
+    }, html);
+    const original = await getHTML(page);
+    await caret(page, 'Apple', 'start');
+    await page.keyboard.press('Backspace');
+    expect(await getHTML(page)).toBe(original);
+    await caret(page, 'Pear', 'start');
+    expect(await quoted()).toBe(false);
+    await execute(page, 'toggleBlockquote');
+    await expect(root.locator('td > blockquote')).toHaveText('Pear');
+    expect(await quoted()).toBe(true);
+    await page.keyboard.press('Backspace');
+    expect(await getHTML(page)).toBe(original);
+    await undo(page);
+    await execute(page, 'toggleBlockquote');
+    expect(await getHTML(page)).toBe(original);
+  }
+});
+
+test('empty tables and tables with captions keep their text, counts and valid HTML on reload', async ({ page }) => {
+  await openBlock(page, 'Table', '', 'markdown');
+  for (const table of ['<table></table>', '<table><caption>과일</caption><tr><td>사과</td></tr></table>']) {
+    const result = await page.evaluate(table => {
+      const editor = window.harness.editors.a as MarkdownEditorInstance;
+      editor.setHTML('<p>A</p>' + table + '<p>B</p>');
+      const html = editor.getHTML();
+      const text = editor.getText();
+      const count = editor.getCharacterCount();
+      editor.setHTML(html);
+      return { html, text, count, reloaded: editor.getHTML(), markdown: editor.getMarkdown(), json: editor.getJSON() };
+    }, table);
+    expect(result.count).toBe(result.text.length);
+    expect(result.reloaded).toBe(result.html);
+    if (table === '<table></table>') {
+      expect(result.html).toBe('<p>A</p><table></table><p>B</p>');
+    } else {
+      expect(result.text).toContain('과일');
+      expect(result.markdown).toContain('과일\n\n| 사과 |');
+      expect(result.json.content[1].content?.[0].type).toBe('tableCaption');
+    }
+  }
+});
+
+test('a caption cannot insert a table or run commands on an enclosing cell', async ({ page }) => {
+  await openBlock(page, 'Table', '<p>before</p><table><tr><td>left<table><caption>Fruit</caption>' +
+    '<tr><td>Apple</td></tr></table></td><td>right</td></tr></table>');
+  const original = await getHTML(page);
+  const insert = page.locator('#toolbar-a [data-command="insertTable"]');
+  await caret(page, 'Fruit', 2);
+  await expect(insert).toBeDisabled();
+  await execute(page, 'insertTable');
+  await execute(page, 'deleteTable');
+  expect(await getHTML(page)).toBe(original);
+  await select(page, 'fore', 'Fr');
+  await expect(insert).toBeDisabled();
+  await execute(page, 'insertTable');
+  expect(await getHTML(page)).toBe(original);
+  await caret(page, 'before');
+  await expect(insert).toBeEnabled();
+});
 
 test('Table alone splits a paragraph, inserts cells, moves with Tab and edits both axes', async ({ page }) => {
   const root = await openBlock(page, 'Table', '<p>leftright</p>', 'markdown');

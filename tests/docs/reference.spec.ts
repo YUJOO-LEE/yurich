@@ -182,6 +182,9 @@ test('public exports and editor members appear in every localized API reference'
   for (const locale of localeIds) {
     const root = docsUrl + (locale === 'en' ? '' : locale + '/');
     const index = await (await request.get(root + 'api.md')).text();
+    for (const name of Object.keys(manifest.exports)) {
+      expect(index, locale).toContain(name.replace(/^\./, 'yurich'));
+    }
     const topics = [...index.matchAll(/^- .*?\/api\/([a-z-]+)\/\)$/gm)];
     const pages = await Promise.all(topics.map(async ([, id]) => (await request.get(root + 'api/' + id + '.md')).text()));
     const reference = pages.join('\n').replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, '');

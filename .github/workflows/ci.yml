@@ -24,5 +24,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
+      - name: Check published ESM and CommonJS declarations
+        run: pnpm exec tsc --noEmit --strict --module NodeNext --target ES2022 dist/*.d.ts dist/*.d.cts
       - run: pnpm exec playwright install --with-deps
       - run: pnpm test

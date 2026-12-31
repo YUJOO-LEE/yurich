@@ -31,7 +31,7 @@ Absätze und Zeilenumbrüche stehen standardmäßig zur Verfügung. Formate wie 
 | [`CodeHighlight`](/yurich/features/code-highlight/) | `toggleCodeBlock`, `setCodeLanguage` | Syntaxhervorhebung |
 | [`CodeBlock`](/yurich/features/code-block/) | `toggleCodeBlock` | Vorformatierter Block |
 
-Blockbefehle gelten für die ausgewählten Blöcke. Listenbefehle ändern die ausgewählten Einträge und teilen die umgebende Liste bei Bedarf auf. Wenn du einen Listeneintrag in eine Überschrift, ein Zitat oder einen Codeblock umwandelst, wird er aus der Liste entfernt.
+Blockbefehle gelten für die ausgewählten Blöcke. Listenbefehle ändern die ausgewählten Einträge und teilen die umgebende Liste bei Bedarf auf. Ein reiner Texteintrag verlässt die Liste, wenn du ihn in eine Überschrift, ein Zitat oder einen Codeblock umwandelst. Enthält der Eintrag einen Absatz, eine Unterliste oder eine Tabelle, bleibt er in der Liste. Nur der ausgewählte Textblock ändert sich.
 
 ## Textausrichtung {#text-alignment}
 
@@ -61,7 +61,7 @@ Das vollständige Beispiel steht unter [HTML speichern und wiederherstellen](/yu
 [Reaktiver Zustand in React](/yurich/features/react-state/) · [useToolbarButton](/yurich/api/use-editor/#use-toolbar-button)
 
 - Erstelle den Editor mit `useEditor`, gib ihn an `EditorProvider` weiter und binde den bearbeitbaren Bereich über `EditorContent` ein.
-- Innerhalb des Providers liest `useEditorContext` die Instanz und `useIsActive` den Zustand von Schaltflächen. `useEditorState` abonniert einen aus dem Editor abgeleiteten Wert.
+- Im Provider erhältst du den Editor über `useEditorContext`. Verbinde Schaltflächen mit `useToolbarButton`. Abonniere Formate mit `useIsActive` und abgeleitete Werte mit `useEditorState`.
 - Gestalte den Bereich mit `className` und beschrifte ihn mit `ariaLabel` oder `ariaDescribedBy`.
 
 Unter [Eigene Erweiterungen](/yurich/extensions/) erfährst du, wie du Formate, Blöcke und Befehle hinzufügst. Die Signaturen stehen in der [API-Referenz](/yurich/api/).

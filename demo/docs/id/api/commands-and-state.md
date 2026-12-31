@@ -23,7 +23,7 @@ Menghapus format sebaris dan tautan pada pilihan tanpa mengubah teks dan struktu
 
 {{member:is-active}}
 
-Memeriksa apakah perintah atau ekstensi aktif. Gunakan [useIsActive](/yurich/api/use-editor/#use-is-active) di React.
+Memeriksa apakah perintah atau ekstensi aktif. Gunakan [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) untuk menghubungkan tombol React. Gunakan [`useIsActive`](/yurich/api/use-editor/#use-is-active) jika hanya ingin memantau status aktif.
 
 {{example:is-active}}
 

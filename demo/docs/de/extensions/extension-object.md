@@ -6,6 +6,6 @@ Markiere **{{copy:citationTitle}}** und klicke auf **{{copy:citation}}**. Die HT
 
 {{example:citation}}
 
-Füge `Citation` zur Erweiterungsliste hinzu. Markiere Text, rufe `editor.execute('setCitation', '42')` auf und prüfe das Ergebnis mit `editor.getHTML()`. `useIsActive(editor, 'citation')` hält die Werkzeugleiste aktuell.
+Das dritte Argument von [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) steuert den Zustand der Schaltfläche. Eine Textauswahl aktiviert sie. Innerhalb eines Werktitels genügt der Cursor, um die Schaltfläche als gedrückt anzuzeigen und die Formatierung entfernen zu können.
 
 [Erweiterung überprüfen](/yurich/extensions/verify/)

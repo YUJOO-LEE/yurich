@@ -26,6 +26,8 @@ Enregistrez `Image` pour un aperçu local ou `image` ci-dessous pour l’envoi. 
 | `updateImage` | `ImageUpdate` | Modifier l’image sélectionnée |
 | `removeImage` | — | Retirer l’image sélectionnée |
 
+Avec [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button), les boutons `updateImage` et `removeImage` sont disponibles uniquement si une image est sélectionnée.
+
 Les dimensions sont des entiers positifs en pixels. `updateImage` conserve les champs omis et `null` rétablit une taille automatique. `removeImage` ne supprime l’image que du document.
 
 {{example:image-commands}}

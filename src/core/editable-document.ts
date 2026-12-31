@@ -1,8 +1,9 @@
 import { parseHTMLDocument } from './html-parser';
+import { isTextBlock } from './blocks';
 import { topLevelChild } from './dom';
 import { measureCharacters, wordCount } from './count';
 import { normalize } from './normalize';
-import { historyFragment, sanitizeFragment, sanitizeNodes } from './sanitize';
+import { historyFragment, preserveNewline, sanitizeFragment, sanitizeNodes } from './sanitize';
 import type { Schema } from './schema';
 import { nodesToJSON, plainText } from './serialize';
 import type { NodeJSON } from './types';
@@ -10,17 +11,14 @@ import type { NodeJSON } from './types';
 type Counts = { characters?: number; words?: number };
 type BlockCache = Counts & { raw?: string; html?: string; json?: NodeJSON[]; text?: string };
 
-// The HTML parser consumes the first newline after an opening pre tag.
-export const historyHTML = (blocks: string[]) => blocks.join('').replace(/<pre\b[^>]*>\n/g, '$&\n');
-
-export const createEditableDocument = (root: HTMLElement, onMutation: () => void) => {
+export const createEditableDocument = (root: HTMLElement, schema: Schema, onMutation: () => void) => {
   let cache = new WeakMap<Node, BlockCache>();
-  // null records a text-only edit that needs a history entry but no DOM repair.
-  const dirty = new Set<Node | null>();
+  const dirty = new Set<Node | MutationRecord>();
   let previousSelector: string | false = false;
   let totals: Counts & { text?: string } = {};
 
   const eachBlock = (visit: (block: Element, entry: BlockCache) => void): void => {
+    collect();
     for (let block = root.firstElementChild; block; block = block.nextElementSibling) {
       let entry = cache.get(block);
       if (!entry) cache.set(block, entry = {});
@@ -31,9 +29,9 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
   const collect = (records: MutationRecord[] = observer.takeRecords()): void => {
     for (const record of records) {
       if (record.target === root) {
-        if (record.type !== 'childList') continue;
-        dirty.add(root);
+        if (record.removedNodes.length) dirty.add(root);
         for (const node of record.addedNodes) {
+          if (!isTextBlock(node, schema)) dirty.add(root);
           dirty.add(node);
           cache.delete(node);
         }
@@ -42,7 +40,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       const block = topLevelChild(root, record.target);
       if (!block) continue;
       cache.delete(block);
-      dirty.add(record.target.nodeValue ? null : block);
+      dirty.add(record.target.nodeValue ? record : block);
     }
   };
 
@@ -51,7 +49,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     onMutation();
   });
 
-  observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true });
+  observer.observe(root, { childList: true, subtree: true, characterDataOldValue: true, attributes: true });
 
   // Reading from an input handler must not split typing into separate undo steps.
   const pending = (): boolean => {
@@ -71,8 +69,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
   };
 
   return {
-    collect,
-    normalize(schema: Schema, full = false): boolean {
+    normalize(full = false): boolean {
       if (!full) {
         collect();
         if (!dirty.size) return false;
@@ -88,14 +85,16 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
     },
     blocks(): string[] {
       const blocks: string[] = [];
-      eachBlock((child, entry) => blocks.push(entry.raw ??= child.outerHTML));
+      eachBlock((child, entry) => {
+        blocks.push(entry.raw ??= schema.blocks.get('li')?.task?.history(child, schema.blocks) ?? child.outerHTML);
+      });
       return blocks;
     },
-    getText(schema: Schema): string {
+    getText(): string {
       if (pending()) totals.text = undefined;
       return totals.text ??= plainText(root, schema, undefined, undefined, '');
     },
-    count(schema: Schema, byWord = false): number {
+    count(byWord = false): number {
       const measure = byWord ? wordCount : measureCharacters;
       const key = byWord ? 'words' : 'characters';
       if (pending() || previousSelector) return measure(plainText(root, schema));
@@ -109,7 +108,7 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       });
       return totals[key] = total;
     },
-    getHTML(schema: Schema, sanitize: boolean): string {
+    getHTML(sanitize: boolean): string {
       if (!sanitize) return schema.preview?.html() ?? root.innerHTML;
       let html = '';
       eachBlock((child, entry) => {
@@ -117,34 +116,34 @@ export const createEditableDocument = (root: HTMLElement, onMutation: () => void
       });
       return html;
     },
-    getJSON(schema: Schema): NodeJSON[] {
+    getJSON(): NodeJSON[] {
       const content: NodeJSON[] = [];
       eachBlock((child, entry) => {
         content.push(...(entry.json ??= nodesToJSON([child], schema)));
       });
       return content;
     },
-    replace(source: string | DocumentFragment, schema: Schema, beforeReplace?: () => void): void {
+    replace(source: string | DocumentFragment, beforeReplace?: () => void): void {
       const fragment = sanitizeFragment(source, schema);
       beforeReplace?.();
       previousSelector = false;
       root.textContent = '';
       root.append(fragment);
     },
-    restore(previous: string[], next: string[], schema: Schema, selector: string): boolean {
+    restore(previous: string[], next: string[], selector: string): boolean {
       let start = 0;
       let oldEnd = previous.length;
       let newEnd = next.length;
       // Unedited neighbors may still contain marks disabled since the last restore.
       if (!previousSelector) {
-        while (start < previous.length && previous[start] === next[start]) start++;
+        while (start < oldEnd && previous[start] === next[start]) start++;
         while (oldEnd > start && newEnd > start && previous[oldEnd - 1] === next[newEnd - 1]) {
           oldEnd--;
           newEnd--;
         }
       }
 
-      const body = parseHTMLDocument(historyHTML(next.slice(start, newEnd))).body;
+      const body = parseHTMLDocument(preserveNewline(next.slice(start, newEnd).join(''))).body;
       const fragment = historyFragment(body, schema, selector);
       // Unwrapping a disabled mark can leave adjacent text nodes that serialize as one.
       fragment.normalize();

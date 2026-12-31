@@ -1,6 +1,6 @@
-import { ensureBlock, enclosingFormat, innermostBlock } from './blocks';
-import { endsBlock, isBlock, type Schema } from './schema';
-import { isAtomic, topLevelChild, unwrap, wrapLooseContent } from './dom';
+import { emptyParagraph, ensureBlock, enclosingFormat, innermostBlock } from './blocks';
+import { isBlock, type Schema } from './schema';
+import { isAtomic, isList, repairBreak, topLevelChild, unwrap, wrapLooseContent } from './dom';
 import { sanitizeFragment, type ReadContext } from './sanitize';
 import { collapseToEnd } from './selection';
 import { linkFragment } from './auto-link';
@@ -12,10 +12,11 @@ const canJoin = (left: HTMLElement, right: HTMLElement, schema: Schema): boolean
   left.parentNode === right.parentNode && left.localName !== 'pre' && right.localName !== 'pre' &&
   !right.querySelector(schema.blockSelector);
 
-const hasContent = (node: Element | DocumentFragment) => node.querySelector('img') || node.textContent.trim();
+const hasContent = (node: Element | DocumentFragment, selector = 'img,table,li') =>
+  node.querySelector(selector) || node.textContent.trim();
 
 export const insertInline = (range: Range, fragment: DocumentFragment, schema: Schema, focus = true): void => {
-  schema.blocks.get('table')?.table?.prepareCells(range)?.clear();
+  schema.table?.prepareCells(range)?.clear();
   const parent = range.commonAncestorContainer;
   const last = fragment.lastChild;
   // Deleting across sibling blocks leaves the range between the two surviving halves.
@@ -34,18 +35,12 @@ export const insertInline = (range: Range, fragment: DocumentFragment, schema: S
   if (!last) return;
   range.insertNode(fragment);
 
-  // The browser's <br> that kept the empty line open is stale once content precedes it
-  const next = last.nextSibling;
-  if (last.nodeName === 'BR') {
-    last.parentNode!.normalize();
-    if (endsBlock(last, schema)) last.after(last.cloneNode());
-  } else if (next?.nodeName === 'BR' && !next.nextSibling) next.remove();
-
+  repairBreak(last, schema);
   if (focus) collapseToEnd(last);
 };
 
 export const insertText = (root: HTMLElement, range: Range, schema: Schema, text: string, requireSelection = false): void => {
-  if (range.collapsed && (requireSelection || !text)) return;
+  if (range.collapsed && (!text || requireSelection)) return;
   const parent = range.commonAncestorContainer;
   if (parent instanceof Text && !/[\r\n]/.test(text)) {
     const start = range.startOffset;
@@ -79,6 +74,8 @@ const pasteLength = (
 ): number => {
   const { startContainer, endContainer } = range;
   const remaining = (block: Node | null, before = false) => {
+    // Separators between sibling items already count toward the document length.
+    if (isList(block)) block = topLevelChild(block, before ? startContainer : endContainer);
     if (!block) return '';
     const side = new Range();
     side.selectNodeContents(block);
@@ -115,18 +112,18 @@ const pasteLength = (
 const trimFragment = (
   fragment: DocumentFragment, runs: [ChildNode, number][], end: number,
 ): ChildNode => {
+  // Keep the first list item if present. A list without items still consumes a newline.
   const [node, start] = runs.find(([node, start]) =>
-    start + (node instanceof Text ? node.length : Number(node.nodeName === 'BR' || node.nodeName === 'IMG')) >= end)!;
+    start + (node instanceof Text ? node.length : Number(node.nodeName === 'BR' || node.nodeName === 'IMG')) >= end &&
+    (!isList(node) || !node.firstElementChild))!;
   // A truncated label must not keep the identity of the complete token.
   if (node instanceof Text && end - start < node.length && isAtomic(node)) unwrap(node.parentElement!);
   const tail = new Range();
-  if (!(node instanceof Text) && start < end) tail.setStartAfter(node);
-  else tail.setStart(node, end - start);
+  if (node instanceof Text || start === end) tail.setStart(node, end - start);
+  else tail.setStartAfter(node);
   tail.setEnd(fragment, fragment.childNodes.length);
   tail.deleteContents();
-  if (start === end && (node instanceof Text || node.parentNode instanceof HTMLTableCellElement)) {
-    node.replaceWith(document.createElement('p'));
-  }
+  if (start === end && node.nodeName !== 'LI') node.replaceWith(emptyParagraph());
   return node;
 };
 
@@ -138,13 +135,13 @@ export const pasteContent = (
   const fragment = html ? sanitizeFragment(html, schema, context) :
     link && text.includes(':') ? textFragment(root, range, text) : null;
   if (context?.fallback?.()) return;
-  if (fragment && (!fragment.firstChild || (/<img\b/i.test(html) && !hasContent(fragment)))) return;
-  const table = schema.blocks.get('table')?.table;
+  if (fragment && (!fragment.firstChild || (/<img\b/i.test(html) && !hasContent(fragment, 'img')))) return;
+  const table = schema.table;
   const cells = table?.prepareCells(range);
   if (cells && available != null) available -= cells.separators;
   let blocks = false;
   if (fragment?.querySelector(schema.blockSelector)) {
-    root = cells?.first ?? enclosingFormat(range.commonAncestorContainer, root, ['td', 'th']) ?? root;
+    root = table?.cellAt(range.startContainer) ?? root;
     wrapLooseContent(fragment, schema);
     // Decide whether the paste splits the current line before clipping any later paragraphs.
     const only = fragment.firstChild;
@@ -178,11 +175,14 @@ export const pasteContent = (
   const end = fragment.lastChild!;
   range.deleteContents();
   if (first && first === last && isBlock(first, schema)) {
+    const split = range.startContainer !== first;
     range.setEnd(first, first.childNodes.length);
     last = first.cloneNode(false);
     last.appendChild(range.extractContents());
-    const item = last.firstChild;
-    if (item instanceof HTMLLIElement && !hasContent(item)) item.remove();
+    // At a boundary between items neither neighbor is a split fragment.
+    if (split) for (const item of [first.lastChild, last.firstChild]) {
+      if (item instanceof HTMLLIElement && !hasContent(item)) item.remove();
+    }
     first.after(fragment, last);
   } else range.insertNode(fragment);
   for (const part of [first, last]) {

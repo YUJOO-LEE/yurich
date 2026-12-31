@@ -1,5 +1,6 @@
 import type { DocumentJSON, Extension, MarkJSON, NodeJSON } from './types';
 import type { Schema } from './schema';
+import type { InputRange } from './selection';
 import { blockSpec, createSchema, endsBlock } from './schema';
 import { readChildren, tagName } from './dom';
 import { readBlockStyles, validatedMarkAttributes, isDroppedTag } from './html-policy';
@@ -14,7 +15,7 @@ export const plainText = (
     if (range && !range.intersectsNode(node)) continue;
     const block = blockSpec(node, schema);
     // An empty table row can be fully covered by a cell in the preceding row.
-    if (block?.structure && !node.firstChild) continue;
+    if (block?.structure && !node.firstChild && !block.table) continue;
     if (afterBlock !== undefined && (afterBlock || block)) text += '\n';
     if (!block?.structure) runs?.push([node, text.length]);
     if (node instanceof Text) {
@@ -33,14 +34,12 @@ export const plainText = (
   return text;
 };
 
-export const selectedText = (range: Range | null, schema: Schema, image?: string): string => {
+export const selectedText = (range: InputRange | null, schema: Schema, image?: string): string => {
   if (!range || range.collapsed) return '';
+  if (range.cells) return range.cells(plainText, schema, image);
   const node = range.commonAncestorContainer;
   return node instanceof Text ? range.toString() : plainText(node, schema, range, undefined, image);
 };
-
-const camelCase = (property: string): string =>
-  property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 
 const appendNodes = (
   nodes: Iterable<Node>, output: NodeJSON[], marks: MarkJSON[], schema: Schema, atRoot = false,
@@ -49,7 +48,9 @@ const appendNodes = (
     if (node instanceof Text || node.nodeName === 'BR') {
       const text = node.nodeValue ?? '\n';
       if (atRoot ? text.trim() : text) {
-        output.push(marks.length ? { type: 'text', text, marks } : { type: 'text', text });
+        const entry: NodeJSON = { type: 'text', text };
+        if (marks.length) entry.marks = marks;
+        output.push(entry);
       }
       continue;
     }
@@ -76,7 +77,7 @@ const appendNodes = (
     const entry: NodeJSON = { type: spec.type };
     if (spec.attrs && Object.keys(spec.attrs).length) entry.attrs = { ...spec.attrs };
     for (const [property, value] of readBlockStyles(node, schema.blockStyles)) {
-      if (value) (entry.attrs ??= {})[camelCase(property)] = value;
+      if (value) (entry.attrs ??= {})[property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = value;
     }
     const content: NodeJSON[] = [];
     appendNodes(node.childNodes, content, marks, schema);

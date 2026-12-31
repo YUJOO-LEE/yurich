@@ -6,6 +6,6 @@ Selecione **{{copy:citationTitle}}** e clique em **{{copy:citation}}**. O HTML d
 
 {{example:citation}}
 
-Inclua `Citation` na lista de extensões. Selecione o texto, chame `editor.execute('setCitation', '42')` e confira com `editor.getHTML()`. Use `useIsActive(editor, 'citation')` para vincular o estado à barra de ferramentas.
+O terceiro argumento de [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) define o estado do botão. Selecionar texto habilita o botão. Com o cursor em um título já formatado, o botão aparece pressionado e permite remover a formatação.
 
 [Verificar uma extensão](/yurich/extensions/verify/)

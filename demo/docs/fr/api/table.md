@@ -8,6 +8,8 @@
 
 Par défaut, le tableau a deux lignes et deux colonnes. Utilisez des entiers positifs pour changer sa taille.
 
+Avant d’appeler `insertTable` directement, placez le curseur dans l’éditeur en dehors d’un tableau. Avec `useToolbarButton(editor, 'insertTable')`, le premier clic sur le bouton donne le focus à l’éditeur.
+
 {{example:grid}}
 
 {{member:merge-cells}}
@@ -16,6 +18,8 @@ Fusionne une sélection rectangulaire ou une zone de taille donnée à partir de
 Le contenu est repris ligne par ligne à partir du coin supérieur gauche. Chaque cellule remplie commence sur une nouvelle ligne et conserve ses images et sa mise en forme. Les cellules vides n’ajoutent pas de ligne vide.
 
 Sans taille explicite, sélectionnez au moins deux cellules. Utilisez `isActive('mergeCells')` pour vérifier si la sélection peut être fusionnée et `isActive('splitCell')` pour savoir si la cellule active peut être scindée.
+
+Dans la barre d’outils, [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) active `mergeCells` et `splitCell` selon la sélection.
 
 | Action | Résultat |
 | --- | --- |
@@ -28,5 +32,6 @@ Sans taille explicite, sélectionnez au moins deux cellules. Utilisez `isActive(
 | Format | Résultat |
 | --- | --- |
 | HTML | `rowspan` / `colspan` |
+| `<caption>` | `getJSON().content[0]` → `table` → `tableCaption` |
 | JSON | `getJSON().content[0]` → `table` → `tableHead` / `tableBody` / `tableFoot` → `tableRow` → `tableHeader` / `tableCell` (`attrs.rowSpan`, `attrs.colSpan`) |
 | Markdown | Enregistrez le HTML pour conserver les fusions. Markdown traite la première ligne comme en-tête et perd les fusions. |

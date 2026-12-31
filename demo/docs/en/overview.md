@@ -20,7 +20,7 @@ Enabled extensions define the permitted HTML. With only `Bold` enabled, a pasted
 
 ### Support keyboards and text composition
 
-The editor exposes an accessible multiline textbox and runs extension keyboard shortcuts. Use `ariaLabel` to name the field and `aria-pressed` on toolbar toggles. During Japanese, Korean, Chinese, or other IME composition, Yurich waits for composition to finish before cleaning up the edited block. [See IME behavior](/yurich/features/ime/)
+The editor exposes an accessible multiline textbox and runs extension keyboard shortcuts. Name the field with `ariaLabel`. The toolbar hook sets `aria-pressed` on toggles. During Japanese, Korean, Chinese, or other IME composition, Yurich waits for composition to finish before cleaning up the edited block. [See IME behavior](/yurich/features/ime/)
 
 ## What the bold button does {#architecture}
 

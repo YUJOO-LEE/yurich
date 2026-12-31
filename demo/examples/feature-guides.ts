@@ -27,7 +27,7 @@ export const featureGuides = {
   underline: toggleComponent('Underline', 'toggleUnderline', 'underline', 'underlineSample'),
   strikethrough: toggleComponent('Strikethrough', 'toggleStrikethrough', 'strike', 'strikeSample'),
   code: toggleComponent('Code', 'toggleCode', 'inlineCode', 'inlineCodeSample'),
-  link: `import { EditorContent, EditorProvider, Link, useEditor, useIsActive } from 'yurich';
+  link: `import { EditorContent, EditorProvider, Link, useEditor } from 'yurich';
 import { useToolbarButton } from 'yurich/toolbar';
 
 export function LinkEditor() {
@@ -35,27 +35,24 @@ export function LinkEditor() {
     extensions: [Link],
     initialValue: {{html:linkSample}},
   });
-  const active = useIsActive(editor, 'link');
 
   const addLink = useToolbarButton(editor, () => {
     const href = window.prompt({{js:linkURL}}, 'https://example.com');
     if (href) editor.execute('setLink', { href });
   });
-  const removeLink = useToolbarButton(editor, () => editor.execute('removeLink'));
+  const removeLink = useToolbarButton(editor, 'removeLink');
 
   return (
     <EditorProvider editor={editor}>
       <div role="group" aria-label="{{copy:link}}">
         <button {...addLink}>{{copy:addLink}}</button>
-        <button {...removeLink} disabled={removeLink.disabled || !active}>
-          {{copy:removeLink}}
-        </button>
+        <button {...removeLink}>{{copy:removeLink}}</button>
       </div>
       <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>
   );
 }`,
-  image: `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+  image: `import { EditorContent, EditorProvider, useEditor } from 'yurich';
 import { useToolbarButton } from 'yurich/toolbar';
 import { Image } from 'yurich/image';
 
@@ -68,37 +65,22 @@ export function ImageEditor() {
     extensions: [image],
     initialValue: {{html:imageSample}},
   });
-  const selected = useIsActive(editor, 'image');
-
-  const insert = useToolbarButton(editor, () => {
-    editor.execute('insertImage', {
-      src: new URL('/yurich/favicon.png', location.origin).href,
-      alt: {{js:imageAlt}},
-      width: 32,
-    });
+  const insert = useToolbarButton(editor, 'insertImage', {
+    src: new URL('/yurich/favicon.png', location.origin).href,
+    alt: {{js:imageAlt}},
+    width: 32,
   });
+  const resize = useToolbarButton(editor, 'updateImage', { width: 48, height: null });
+  const remove = useToolbarButton(editor, 'removeImage');
+  const pick = useToolbarButton(editor, 'pickImage');
 
   return (
     <EditorProvider editor={editor}>
-      <div role="group" aria-label="{{copy:imageLabel}}" onMouseDown={e => e.preventDefault()}>
+      <div role="group" aria-label="{{copy:imageLabel}}">
         <button {...insert}>{{copy:insertImage}}</button>
-        <button
-          type="button"
-          disabled={!selected}
-          onClick={() => editor.execute('updateImage', { width: 48, height: null })}
-        >
-          {{copy:resizeImage}}
-        </button>
-        <button
-          type="button"
-          disabled={!selected}
-          onClick={() => editor.execute('removeImage')}
-        >
-          {{copy:removeImage}}
-        </button>
-        <button type="button" onClick={() => editor.execute('pickImage')}>
-          {{copy:chooseImages}}
-        </button>
+        <button {...resize}>{{copy:resizeImage}}</button>
+        <button {...remove}>{{copy:removeImage}}</button>
+        <button {...pick}>{{copy:chooseImages}}</button>
       </div>
       <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>
@@ -149,7 +131,8 @@ export function ChecklistEditor() {
     </EditorProvider>
   );
 }`,
-  table: `import { EditorContent, EditorProvider, useEditor, useIsActive } from 'yurich';
+  table: `import { EditorContent, EditorProvider, useEditor } from 'yurich';
+import { useToolbarButton } from 'yurich/toolbar';
 import { Table } from 'yurich/table';
 
 export function TableEditor() {
@@ -157,31 +140,22 @@ export function TableEditor() {
     extensions: [Table],
     initialValue: {{js:tableSample}},
   });
-  const inTable = useIsActive(editor, 'table');
-  const canMerge = useIsActive(editor, 'mergeCells');
-  const canSplit = useIsActive(editor, 'splitCell');
+  const insert = useToolbarButton(editor, 'insertTable');
+  const addRow = useToolbarButton(editor, 'addRowAfter');
+  const addColumn = useToolbarButton(editor, 'addColumnAfter');
+  const merge = useToolbarButton(editor, 'mergeCells');
+  const split = useToolbarButton(editor, 'splitCell');
+  const remove = useToolbarButton(editor, 'deleteTable');
 
   return (
     <EditorProvider editor={editor}>
-      <div role="group" aria-label="{{copy:table}}" onMouseDown={e => e.preventDefault()}>
-        <button type="button" disabled={inTable} onClick={() => editor.execute('insertTable')}>
-          {{copy:insertTable}}
-        </button>
-        <button type="button" disabled={!inTable} onClick={() => editor.execute('addRowAfter')}>
-          {{copy:addRow}}
-        </button>
-        <button type="button" disabled={!inTable} onClick={() => editor.execute('addColumnAfter')}>
-          {{copy:addColumn}}
-        </button>
-        <button type="button" disabled={!canMerge} onClick={() => editor.execute('mergeCells')}>
-          {{copy:mergeCells}}
-        </button>
-        <button type="button" disabled={!canSplit} onClick={() => editor.execute('splitCell')}>
-          {{copy:splitCell}}
-        </button>
-        <button type="button" disabled={!inTable} onClick={() => editor.execute('deleteTable')}>
-          {{copy:deleteTable}}
-        </button>
+      <div role="group" aria-label="{{copy:table}}">
+        <button {...insert}>{{copy:insertTable}}</button>
+        <button {...addRow}>{{copy:addRow}}</button>
+        <button {...addColumn}>{{copy:addColumn}}</button>
+        <button {...merge}>{{copy:mergeCells}}</button>
+        <button {...split}>{{copy:splitCell}}</button>
+        <button {...remove}>{{copy:deleteTable}}</button>
       </div>
       <EditorContent ariaLabel="{{copy:editor}}" />
     </EditorProvider>

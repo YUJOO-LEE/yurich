@@ -6,6 +6,6 @@ Sélectionnez **{{copy:citationTitle}}** et cliquez sur **{{copy:citation}}**. L
 
 {{example:citation}}
 
-Ajoutez `Citation` à la liste des extensions. Sélectionnez du texte puis appelez `editor.execute('setCitation', '42')`. Vérifiez le résultat avec `editor.getHTML()` et synchronisez le bouton de la barre d’outils avec `useIsActive(editor, 'citation')`.
+Le troisième argument de [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) définit l’état du bouton. Sélectionner du texte active le bouton. Si le curseur est dans un titre déjà mis en forme, le bouton apparaît enfoncé et permet de retirer le format.
 
 [Vérifier une extension](/yurich/extensions/verify/)

@@ -23,7 +23,7 @@ Supprime la mise en forme en ligne et les liens de la sélection. Le texte et le
 
 {{member:is-active}}
 
-Vérifie si une commande ou une extension est active. Dans React, utilisez [useIsActive](/yurich/api/use-editor/#use-is-active).
+Vérifie si une commande ou une extension est active. Pour un bouton React, utilisez [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button). Pour suivre uniquement l’état actif, utilisez [`useIsActive`](/yurich/api/use-editor/#use-is-active).
 
 {{example:is-active}}
 

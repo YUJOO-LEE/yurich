@@ -23,3 +23,4 @@
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| 番号付きタスク | `TaskList` だけで `1. [x] {{copy:buy}}` の番号とチェック状態を保持します。 |

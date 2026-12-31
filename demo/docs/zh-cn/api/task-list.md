@@ -23,3 +23,4 @@
 | HTML | `<li data-checked="true">` |
 | JSON | `getJSON().content[0].content[0].attrs.checked` → `true` (`taskItem`) |
 | Markdown | `- [x] {{copy:buy}}` |
+| 编号任务 | 只注册 `TaskList` 即可保留 `1. [x] {{copy:buy}}` 的序号和勾选状态。 |

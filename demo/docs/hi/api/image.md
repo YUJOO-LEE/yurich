@@ -26,6 +26,8 @@
 | `updateImage` | `ImageUpdate` | चुना चित्र बदलें |
 | `removeImage` | — | चुना चित्र हटाएँ |
 
+[`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) से जोड़ने पर `updateImage` और `removeImage` के बटन तभी उपलब्ध होते हैं जब कोई इमेज चुनी गई हो।
+
 आकार पिक्सेल में धनात्मक पूर्णांक है। `updateImage` में छूटे फ़ील्ड वैसे ही रहते हैं। `null` से आकार अपने आप तय होता है। `removeImage` सिर्फ़ दस्तावेज़ से चित्र हटाता है।
 
 {{example:image-commands}}

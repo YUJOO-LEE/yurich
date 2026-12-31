@@ -23,7 +23,7 @@
 
 {{member:is-active}}
 
-Проверяет, активна ли команда или расширение. Для кнопок React используйте [useIsActive](/yurich/api/use-editor/#use-is-active).
+Проверяет, активна ли команда или расширение. Для кнопки React используйте [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button). Чтобы отслеживать только активное состояние, используйте [`useIsActive`](/yurich/api/use-editor/#use-is-active).
 
 {{example:is-active}}
 

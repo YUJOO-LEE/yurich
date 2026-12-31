@@ -23,7 +23,7 @@
 
 {{member:is-active}}
 
-指定したコマンドや拡張が有効かを調べます。React では [useIsActive](/yurich/api/use-editor/#use-is-active) を使います。
+指定したコマンドや拡張が有効かを調べます。React のボタンには [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) を使います。状態だけを購読する場合は [`useIsActive`](/yurich/api/use-editor/#use-is-active) を使います。
 
 {{example:is-active}}
 

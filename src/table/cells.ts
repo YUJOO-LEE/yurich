@@ -6,13 +6,14 @@ export const maxRowSpan = 65534;
 export const maxColSpan = 1000;
 
 export type Cell = HTMLTableCellElement;
+export type TableContent = Cell | HTMLTableCaptionElement;
 
 export function setSpan(cell: Cell, name: 'rowSpan' | 'colSpan', value: number) {
   if (value > 1) cell[name] = value;
   else cell.removeAttribute(name.toLowerCase());
 }
 
-export function appendParagraph(cell: Cell) {
+export function appendParagraph(cell: TableContent) {
   const p = cell.ownerDocument.createElement('p');
   p.append(cell.ownerDocument.createElement('br'));
   cell.append(p);
@@ -42,9 +43,10 @@ function rowSpan(cell: Cell) {
 }
 
 export function normalizeCell(cell: Element, schema: Schema) {
-  if (!(cell instanceof HTMLTableCellElement)) return;
-  const height = rowSpan(cell);
-  if (height !== cell.rowSpan) setSpan(cell, 'rowSpan', height);
+  if (cell instanceof HTMLTableCellElement) {
+    const height = rowSpan(cell);
+    if (height !== cell.rowSpan) setSpan(cell, 'rowSpan', height);
+  } else if (!(cell instanceof HTMLTableCaptionElement)) return;
   const first = cell.firstChild;
   if (!first) return appendParagraph(cell);
   if (first instanceof HTMLParagraphElement && !first.nextSibling) {
@@ -69,6 +71,7 @@ export function normalizeCell(cell: Element, schema: Schema) {
 }
 
 export const readCell: BlockSpec['read'] = (source, target, schema) => {
+  if (target instanceof HTMLElement) normalizeCell(target, schema);
   if (!(source instanceof HTMLTableCellElement)) return;
   for (const key of ['rowSpan', 'colSpan'] as const) {
     const value = key === 'rowSpan' ? rowSpan(source) : source.colSpan;
@@ -76,12 +79,15 @@ export const readCell: BlockSpec['read'] = (source, target, schema) => {
     if (target instanceof HTMLTableCellElement) target[key] = value;
     else if (!(target instanceof HTMLElement)) target.attrs = { ...target.attrs, [key]: value };
   }
-  if (target instanceof HTMLElement) normalizeCell(target, schema);
 };
 
-export const cleanStructure: BlockSpec['read'] = (_, target) => {
+export const cleanStructure: BlockSpec['read'] = (_, target, _schema, _editing, context) => {
   if (!(target instanceof HTMLElement)) return;
   for (const node of [...target.childNodes]) {
     if (node instanceof Text && !node.data.trim()) node.remove();
+  }
+  // A pasted table needs an editable endpoint, even when its HTML contains no cells.
+  if (context?.range && target instanceof HTMLTableElement && !target.querySelector('td,th,caption')) {
+    addCell(target.rows[0] ?? target.insertRow(), null);
   }
 };

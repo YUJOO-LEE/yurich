@@ -1,5 +1,5 @@
 import * as glyph from 'lucide-static';
-import { useCanRedo, useCanUndo, useEditorContext, useIsActive, type EditorInstance } from '../../src';
+import { useCanRedo, useCanUndo, useEditorContext, type EditorInstance } from '../../src';
 import { useToolbarButton } from '../../src/toolbar';
 import type { EditorCopy } from '../i18n/editor';
 
@@ -30,16 +30,14 @@ function ToolbarButton({
 
 function LinkButton({ copy }: { copy: EditorCopy }) {
   const editor = useEditorContext();
-  const active = useIsActive(editor, 'link');
-
-  const button = useToolbarButton(editor, () => {
-    if (editor.isActive('link')) return editor.execute('removeLink');
+  const button = useToolbarButton(editor, e => {
+    if (e.isActive('link')) return e.execute('removeLink');
     const href = prompt(copy.linkURL);
-    if (href) editor.execute('setLink', { href });
-  });
+    if (href) e.execute('setLink', { href });
+  }, e => ({ pressed: e.isActive('link') }));
 
   return (
-    <button {...button} aria-pressed={active} aria-label={copy.link} title={copy.link}>
+    <button {...button} aria-label={copy.link} title={copy.link}>
       <Icon svg={glyph.Link} />
     </button>
   );

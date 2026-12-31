@@ -26,6 +26,8 @@
 | `updateImage` | `ImageUpdate` | 修改选中图片 |
 | `removeImage` | — | 删除选中图片 |
 
+用 [`useToolbarButton`](/yurich/api/use-editor/#use-toolbar-button) 绑定 `updateImage` 和 `removeImage` 后，只有选中图片时按钮才可用。
+
 尺寸为正整数，单位为像素。`updateImage` 保留省略的字段，`null` 恢复自动尺寸。`removeImage` 仅从文档移除图片。
 
 {{example:image-commands}}
